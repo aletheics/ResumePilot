@@ -199,7 +199,7 @@ export function EditorPage() {
       </div>
 
       {atsReport ? (
-        <CheckPanel open={checkOpen} report={atsReport} onClose={() => setCheckOpen(false)} />
+        <CheckPanel open={checkOpen} report={atsReport} data={data} onClose={() => setCheckOpen(false)} />
       ) : null}
     </div>
   );

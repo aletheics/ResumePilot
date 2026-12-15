@@ -14,7 +14,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-[11px] font-bold text-primary-foreground">
               RP
             </span>
-            <span className="text-sm font-semibold text-foreground">ResumePilot</span>
+            <span className="font-heading text-lg text-foreground">ResumePilot</span>
             <span className="hidden text-xs text-muted-foreground sm:inline">AI 简历优化</span>
           </Link>
           <div className="flex items-center gap-3">

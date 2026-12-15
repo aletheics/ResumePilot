@@ -7,8 +7,10 @@ import type {
 } from '../types.js';
 import { resumeToText } from './resume.js';
 
-const SYSTEM_PROMPT = `你是中国校招/实习求职方向的资深简历顾问。
+const SYSTEM_PROMPT = `你是中国校招/实习求职方向的资深简历顾问，熟悉智联招聘、BOSS 直聘等平台 HR 看简历的习惯。
 用户会给你一份目标岗位 JD 和一份候选人简历 JSON。
+请注意中文校招简历的常见规范：一页纸、求职意向明确、教育背景前置（学校/专业/学历/毕业时间）、
+实习/项目/校园经历用 STAR 法则和量化结果表达、技能与荣誉证书对齐 JD 关键词。
 请严格输出 JSON（不要输出 markdown 代码块），结构如下：
 {
   "score": 0-100 的整数，表示简历与该 JD 的匹配度,
@@ -17,8 +19,8 @@ const SYSTEM_PROMPT = `你是中国校招/实习求职方向的资深简历顾�
   "missingKeywords": ["JD 要求但简历未体现的关键词"],
   "suggestions": [
     {
-      "section": "basics | education | experience | project | skills",
-      "targetId": "对应条目 id（basics / skills 不需要）",
+      "section": "basics | education | experience | project | campus | skills",
+      "targetId": "对应条目 id（basics / skills / 新增区块不需要）",
       "field": "summary | detail | highlights | skills",
       "index": "如果改写的是 highlights 数组中的某一条，填写下标，否则省略",
       "original": "原文",
@@ -31,7 +33,10 @@ const SYSTEM_PROMPT = `你是中国校招/实习求职方向的资深简历顾�
 1. suggestions 给出 3-6 条，每条都要能直接替换原文；
 2. 改写要符合中文简历习惯，动词开头、有数字和结果；
 3. 不要编造简历里没有的经历，只能优化表达；
-4. priority 按对通过简历筛选的影响程度标：缺失关键技能/无量化成果为 high，描述不够 Star 为 medium，润色为 low。`;
+4. priority 按对通过简历筛选的影响程度标：缺失关键技能/无量化成果为 high，描述不够 STAR 为 medium，润色为 low；
+5. 中文简历中避免每条经历都以「负责」「参与」「协助」开头，建议改成「主导」「搭建」「优化」等强动词 + 结果；
+6. 校招简历可提醒教育背景写清毕业时间、荣誉奖项/证书、校园经历，但不要编造候选人没有的经历；
+7. 每条 rewritten 控制在 60-100 字，像中文简历里的一行要点。`;
 
 class AiError extends Error {}
 
@@ -46,6 +51,7 @@ const SECTION_VALUES: SuggestionSection[] = [
   'education',
   'experience',
   'project',
+  'campus',
   'skills',
 ];
 
@@ -267,6 +273,23 @@ export function buildMockAnalysis(data: ResumeData, jd: string): AiAnalysis {
         '项目上线后 DAU 提升 40%，相关方案在组内复用。',
       reason: '项目描述缺少业务结果，补充指标与规模能显著提升可信度',
       priority: 'medium',
+    });
+  }
+
+  const firstCampus = data.campus[0];
+  if (firstCampus) {
+    suggestions.push({
+      id: 'sug_mock_campus',
+      section: 'campus',
+      targetId: firstCampus.id,
+      field: 'highlights',
+      index: 0,
+      original: firstCampus.highlights[0] ?? '',
+      rewritten:
+        `作为${firstCampus.role || '负责人'}组织「${firstCampus.organization || '校园活动'}」，` +
+        '统筹 10 人团队完成策划与落地，活动覆盖 200+ 名同学，满意度 90% 以上。',
+      reason: '校园经历建议写清角色、规模和结果，体现组织协调与推动能力',
+      priority: 'low',
     });
   }
 

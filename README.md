@@ -1,0 +1,58 @@
+# ResumePilot · AI 简历优化助手
+
+面向中国大学生校招/实习场景的简历编辑器与 AI 优化工具。
+
+## 功能
+
+- **简历编辑器**：左侧表单编辑，右侧 A4 实时预览；支持基本信息、教育背景、实习/工作经历、项目经历、校园经历、荣誉奖项 / 证书、技能标签。
+- **3 套模板**：经典单栏、左右分栏、现代细线，均遵循 A4 纸面规格，支持浏览器打印 / 导出 PDF。
+- **检查（Check）**：纯前端确定性 ATS 规则检查（不联网、不调用 AI），结合中文校招简历与智联招聘、BOSS 直聘的常见规范：
+  - 联系方式、11 位手机号格式、求职意向、期望城市
+  - 教育背景、毕业时间、时间顺序
+  - 要点是否为空、是否量化、是否使用「负责 / 参与」等弱动词
+  - 校园经历、荣誉奖项、技能标签
+- **岗位匹配**：粘贴 JD 后在本地做关键词覆盖分析，展示已覆盖 / 未体现关键词与覆盖率。
+- **AI 优化**：配置任意 OpenAI 兼容接口（支持 DeepSeek、通义千问等），得到匹配度评分、关键词缺口与逐条改写建议，可对比原文、查看原因并一键应用到简历；未配置 Key 时使用本地规则兜底。
+- **多版本管理**：每个岗位保存一个版本，支持复制、删除与自动保存。
+
+## 技术栈
+
+- 前端：React 18 + Vite + TypeScript + Tailwind CSS v4 + shadcn/ui
+- 后端：Express + TypeScript，数据存储在本地 JSON 文件
+- 包管理：pnpm workspace（`apps/web`、`apps/server`）
+
+## 本地运行
+
+```bash
+pnpm install
+pnpm dev
+```
+
+- 前端：http://localhost:5173
+- 后端：http://localhost:4000
+
+## 环境变量
+
+后端（`apps/server/.env.example`）：
+
+```
+PORT=4000
+CORS_ORIGIN=http://localhost:5173,http://localhost:5174
+JWT_SECRET=resumepilot-dev-secret
+```
+
+前端（`apps/web/.env.example`）：默认通过 Vite 代理访问 `/api`，部署时可设置 `VITE_API_BASE_URL`。
+
+AI 接口配置在应用内「AI 设置」中填写 Base URL、模型名与 API Key。
+
+## 目录结构
+
+```
+apps/
+  web/      前端应用
+    src/
+      components/   表单、预览、模板、检查面板
+      lib/          ATS 规则、JD 关键词匹配、简历工具
+      pages/        简历列表、编辑器、AI 优化、登录
+  server/   后端 API（认证、简历、AI 设置、AI 分析）
+```

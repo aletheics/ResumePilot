@@ -6,10 +6,15 @@ export interface PublicUser {
 
 export interface Basics {
   name: string;
+  gender: string;
   jobTitle: string;
   phone: string;
   email: string;
+  wechat: string;
   city: string;
+  expectedCity: string;
+  expectedSalary: string;
+  availability: string;
   github: string;
   website: string;
   summary: string;
@@ -43,11 +48,22 @@ export interface ProjectItem {
   highlights: string[];
 }
 
+export interface CampusItem {
+  id: string;
+  organization: string;
+  role: string;
+  startDate: string;
+  endDate: string;
+  highlights: string[];
+}
+
 export interface ResumeData {
   basics: Basics;
   education: EducationItem[];
   experiences: ExperienceItem[];
   projects: ProjectItem[];
+  campus: CampusItem[];
+  awards: string[];
   skills: string[];
 }
 
@@ -78,7 +94,7 @@ export interface ResumeSummary {
   updatedAt: string;
 }
 
-export type SuggestionSection = 'basics' | 'education' | 'experience' | 'project' | 'skills';
+export type SuggestionSection = 'basics' | 'education' | 'experience' | 'project' | 'campus' | 'skills';
 
 export interface AiSuggestion {
   id: string;
@@ -115,8 +131,9 @@ export interface AiSettingsView {
 
 export const SECTION_LABELS: Record<SuggestionSection, string> = {
   basics: '基本信息',
-  education: '教育经历',
+  education: '教育背景',
   experience: '实习/工作',
   project: '项目经历',
-  skills: '技能标签',
+  campus: '校园经历',
+  skills: '技能证书',
 };

@@ -91,7 +91,7 @@ export function ResumeListPage() {
     <AppShell>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-foreground">我的简历</h1>
+          <h1 className="font-heading text-2xl text-foreground">我的简历</h1>
           <p className="mt-1 text-xs text-muted-foreground">
             建议一岗一版：针对不同岗位 JD 复制版本，再各自做 AI 优化
           </p>

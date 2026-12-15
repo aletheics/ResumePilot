@@ -271,7 +271,7 @@ export function AiOptimizePage() {
             >
               ← 返回编辑器
             </Link>
-            <h1 className="line-clamp-1 text-sm font-semibold text-foreground">
+            <h1 className="font-heading line-clamp-1 text-base text-foreground">
               AI 优化 · {title}
             </h1>
           </div>

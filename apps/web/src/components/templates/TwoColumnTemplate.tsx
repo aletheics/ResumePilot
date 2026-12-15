@@ -1,5 +1,5 @@
 import type { ResumeData } from '../../types/resume';
-import { contactList, formatRange, hasContent } from './shared';
+import { RESUME_ACCENT, contactList, formatRange, hasContent, intentList } from './shared';
 
 function BulletList({ items }: { items: string[] }) {
   const list = items.filter((item) => item.trim());
@@ -20,7 +20,10 @@ function BulletList({ items }: { items: string[] }) {
 
 function SideHeading({ children }: { children: string }) {
   return (
-    <h2 className="mb-2 border-b border-neutral-400 pb-1 text-[10.5px] font-bold tracking-[0.12em] text-neutral-800 uppercase">
+    <h2
+      className="mb-2 border-b pb-1 text-[10.5px] font-bold tracking-[0.12em] uppercase"
+      style={{ borderColor: `${RESUME_ACCENT}55`, color: RESUME_ACCENT }}
+    >
       {children}
     </h2>
   );
@@ -29,7 +32,7 @@ function SideHeading({ children }: { children: string }) {
 function MainHeading({ children }: { children: string }) {
   return (
     <h2 className="mb-2 flex items-center gap-2 text-[12.5px] font-bold tracking-wide text-neutral-900">
-      <span className="h-0.5 w-4 bg-neutral-900" />
+      <span className="h-0.5 w-4" style={{ backgroundColor: RESUME_ACCENT }} />
       {children}
     </h2>
   );
@@ -38,6 +41,7 @@ function MainHeading({ children }: { children: string }) {
 export function TwoColumnTemplate({ data }: { data: ResumeData }) {
   const { basics } = data;
   const contacts = contactList(data);
+  const intents = intentList(data);
   const has = hasContent(data);
 
   return (
@@ -48,15 +52,26 @@ export function TwoColumnTemplate({ data }: { data: ResumeData }) {
         </div>
       ) : null}
 
-      <aside className="flex w-[30%] shrink-0 flex-col gap-5 border-r border-neutral-200 bg-neutral-50 px-6 py-9">
+      <aside className="flex w-[31%] shrink-0 flex-col gap-5 border-r border-neutral-200 bg-[#F8F7F3] px-6 py-9">
         <div>
           <h1 className="text-[21px] leading-tight font-bold text-neutral-900">
             {basics.name || '你的姓名'}
           </h1>
-          {basics.jobTitle ? (
-            <p className="mt-1 text-[11.5px] font-medium text-neutral-600">{basics.jobTitle}</p>
+          {basics.gender ? (
+            <p className="mt-0.5 text-[11px] text-neutral-500">{basics.gender}</p>
           ) : null}
         </div>
+
+        {intents.length > 0 ? (
+          <div>
+            <SideHeading>求职意向</SideHeading>
+            <div className="space-y-0.5 text-[11px] leading-[1.6] text-neutral-700">
+              {intents.map((item) => (
+                <p key={item}>{item}</p>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         {contacts.length > 0 ? (
           <div>
@@ -69,25 +84,9 @@ export function TwoColumnTemplate({ data }: { data: ResumeData }) {
           </div>
         ) : null}
 
-        {has.skills ? (
-          <div>
-            <SideHeading>专业技能</SideHeading>
-            <div className="flex flex-wrap gap-1">
-              {data.skills.map((skill) => (
-                <span
-                  key={skill}
-                  className="rounded border border-neutral-300 bg-white px-1.5 py-0.5 text-[10.5px] text-neutral-700"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </div>
-        ) : null}
-
         {has.education ? (
           <div>
-            <SideHeading>教育经历</SideHeading>
+            <SideHeading>教育背景</SideHeading>
             <div className="space-y-2.5">
               {data.education.map((item) => (
                 <div key={item.id}>
@@ -110,16 +109,38 @@ export function TwoColumnTemplate({ data }: { data: ResumeData }) {
             </div>
           </div>
         ) : null}
+
+        {has.skills ? (
+          <div>
+            <SideHeading>专业技能</SideHeading>
+            <div className="flex flex-wrap gap-1">
+              {data.skills.map((skill) => (
+                <span
+                  key={skill}
+                  className="rounded border border-neutral-300 bg-white px-1.5 py-0.5 text-[10.5px] text-neutral-700"
+                >
+                  {skill}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {has.awards ? (
+          <div>
+            <SideHeading>荣誉奖项 / 证书</SideHeading>
+            <ul className="space-y-1">
+              {data.awards.map((award) => (
+                <li key={award} className="text-[10.5px] leading-[1.55] text-neutral-600">
+                  {award}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col gap-5 px-7 py-9">
-        {basics.summary ? (
-          <section>
-            <MainHeading>个人简介</MainHeading>
-            <p className="text-[12px] leading-[1.65] text-neutral-700">{basics.summary}</p>
-          </section>
-        ) : null}
-
         {has.experience ? (
           <section>
             <MainHeading>实习 / 工作经历</MainHeading>
@@ -165,6 +186,37 @@ export function TwoColumnTemplate({ data }: { data: ResumeData }) {
                 </div>
               ))}
             </div>
+          </section>
+        ) : null}
+
+        {has.campus ? (
+          <section>
+            <MainHeading>校园经历</MainHeading>
+            <div className="space-y-3">
+              {data.campus.map((item) => (
+                <div key={item.id}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="text-[12px] font-semibold text-neutral-900">
+                      {item.organization || '组织名称'}
+                      {item.role ? (
+                        <span className="ml-2 font-normal text-neutral-600">{item.role}</span>
+                      ) : null}
+                    </p>
+                    <span className="shrink-0 text-[10.5px] text-neutral-400">
+                      {formatRange(item.startDate, item.endDate)}
+                    </span>
+                  </div>
+                  <BulletList items={item.highlights} />
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {basics.summary ? (
+          <section>
+            <MainHeading>自我评价</MainHeading>
+            <p className="text-[12px] leading-[1.65] text-neutral-700">{basics.summary}</p>
           </section>
         ) : null}
       </main>

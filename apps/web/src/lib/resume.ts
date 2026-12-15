@@ -1,5 +1,6 @@
 import type {
   AiSuggestion,
+  CampusItem,
   EducationItem,
   ExperienceItem,
   ProjectItem,
@@ -14,10 +15,15 @@ export function createEmptyResumeData(): ResumeData {
   return {
     basics: {
       name: '',
+      gender: '',
       jobTitle: '',
       phone: '',
       email: '',
+      wechat: '',
       city: '',
+      expectedCity: '',
+      expectedSalary: '',
+      availability: '',
       github: '',
       website: '',
       summary: '',
@@ -25,6 +31,8 @@ export function createEmptyResumeData(): ResumeData {
     education: [],
     experiences: [],
     projects: [],
+    campus: [],
+    awards: [],
     skills: [],
   };
 }
@@ -63,6 +71,17 @@ export function newProject(): ProjectItem {
   };
 }
 
+export function newCampus(): CampusItem {
+  return {
+    id: newId('cmp'),
+    organization: '',
+    role: '',
+    startDate: '',
+    endDate: '',
+    highlights: [''],
+  };
+}
+
 export function parseSkills(value: string): string[] {
   return value
     .split(/[,，、;；]/)
@@ -79,6 +98,8 @@ export function isEmptyResume(data: ResumeData): boolean {
     data.education.length === 0 &&
     data.experiences.length === 0 &&
     data.projects.length === 0 &&
+    data.campus.length === 0 &&
+    data.awards.length === 0 &&
     data.skills.length === 0
   );
 }
@@ -116,6 +137,12 @@ export function applySuggestion(data: ResumeData, suggestion: AiSuggestion): Res
     }
     case 'project': {
       const target = next.projects.find((item) => item.id === suggestion.targetId);
+      if (!target) return null;
+      target.highlights = replaceAt(target.highlights, suggestion.index ?? 0, suggestion.rewritten);
+      return next;
+    }
+    case 'campus': {
+      const target = next.campus.find((item) => item.id === suggestion.targetId);
       if (!target) return null;
       target.highlights = replaceAt(target.highlights, suggestion.index ?? 0, suggestion.rewritten);
       return next;

@@ -14,10 +14,15 @@ export interface PublicUser {
 
 export interface Basics {
   name: string;
+  gender: string;
   jobTitle: string;
   phone: string;
   email: string;
+  wechat: string;
   city: string;
+  expectedCity: string;
+  expectedSalary: string;
+  availability: string;
   github: string;
   website: string;
   summary: string;
@@ -51,11 +56,22 @@ export interface ProjectItem {
   highlights: string[];
 }
 
+export interface CampusItem {
+  id: string;
+  organization: string;
+  role: string;
+  startDate: string;
+  endDate: string;
+  highlights: string[];
+}
+
 export interface ResumeData {
   basics: Basics;
   education: EducationItem[];
   experiences: ExperienceItem[];
   projects: ProjectItem[];
+  campus: CampusItem[];
+  awards: string[];
   skills: string[];
 }
 
@@ -94,7 +110,7 @@ export interface DbShape {
   aiSettings: AiSettingsRecord[];
 }
 
-export type SuggestionSection = 'basics' | 'education' | 'experience' | 'project' | 'skills';
+export type SuggestionSection = 'basics' | 'education' | 'experience' | 'project' | 'campus' | 'skills';
 
 export interface AiSuggestion {
   id: string;

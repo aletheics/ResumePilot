@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { ExperienceItem, ProjectItem, ResumeData, ResumeTemplate } from '../types.js';
+import type { CampusItem, ExperienceItem, ProjectItem, ResumeData, ResumeTemplate } from '../types.js';
 
 export function createId(prefix: string): string {
   return `${prefix}_${randomUUID()}`;
@@ -9,10 +9,15 @@ export function createDefaultResumeData(): ResumeData {
   return {
     basics: {
       name: '',
+      gender: '',
       jobTitle: '',
       phone: '',
       email: '',
+      wechat: '',
       city: '',
+      expectedCity: '',
+      expectedSalary: '',
+      availability: '',
       github: '',
       website: '',
       summary: '',
@@ -20,6 +25,8 @@ export function createDefaultResumeData(): ResumeData {
     education: [],
     experiences: [],
     projects: [],
+    campus: [],
+    awards: [],
     skills: [],
   };
 }
@@ -84,13 +91,30 @@ export function normalizeResumeData(input: unknown): ResumeData {
     };
   });
 
+  const campus: CampusItem[] = asArray(raw.campus).map((item) => {
+    const row = (item ?? {}) as Record<string, unknown>;
+    return {
+      id: asString(row.id) || createId('cmp'),
+      organization: asString(row.organization),
+      role: asString(row.role),
+      startDate: asString(row.startDate),
+      endDate: asString(row.endDate),
+      highlights: asStringArray(row.highlights),
+    };
+  });
+
   return {
     basics: {
       name: asString(rawBasics.name),
+      gender: asString(rawBasics.gender),
       jobTitle: asString(rawBasics.jobTitle),
       phone: asString(rawBasics.phone),
       email: asString(rawBasics.email),
+      wechat: asString(rawBasics.wechat),
       city: asString(rawBasics.city),
+      expectedCity: asString(rawBasics.expectedCity),
+      expectedSalary: asString(rawBasics.expectedSalary),
+      availability: asString(rawBasics.availability),
       github: asString(rawBasics.github),
       website: asString(rawBasics.website),
       summary: asString(rawBasics.summary),
@@ -98,6 +122,8 @@ export function normalizeResumeData(input: unknown): ResumeData {
     education,
     experiences,
     projects,
+    campus,
+    awards: asStringArray(raw.awards),
     skills: asStringArray(raw.skills),
   };
 }
@@ -107,12 +133,18 @@ export function resumeToText(data: ResumeData): string {
   const { basics } = data;
   const lines: string[] = [
     basics.name,
+    basics.gender,
     basics.jobTitle,
     basics.summary,
     basics.city,
+    basics.expectedCity,
+    basics.expectedSalary,
+    basics.availability,
     ...data.education.map((item) => `${item.school} ${item.major} ${item.degree} ${item.detail}`),
     ...data.experiences.flatMap((item) => [item.company, item.role, ...item.highlights]),
     ...data.projects.flatMap((item) => [item.name, item.role, ...item.highlights]),
+    ...data.campus.flatMap((item) => [item.organization, item.role, ...item.highlights]),
+    ...data.awards,
     ...data.skills,
   ];
   return lines.filter(Boolean).join('\n');

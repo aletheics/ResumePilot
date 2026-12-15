@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ResumeData } from '../../types/resume';
-import { contactList, formatRange, hasContent } from './shared';
+import { RESUME_ACCENT, contactList, formatRange, hasContent, intentList } from './shared';
 
 function BulletList({ items }: { items: string[] }) {
   const list = items.filter((item) => item.trim());
@@ -21,8 +21,11 @@ function BulletList({ items }: { items: string[] }) {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-6 border-t border-neutral-200 pt-3">
-      <h2 className="mb-2.5 text-[10.5px] font-semibold tracking-[0.18em] text-neutral-500 uppercase">
+    <section className="mt-6 border-t pt-3" style={{ borderColor: `${RESUME_ACCENT}33` }}>
+      <h2
+        className="mb-2.5 text-[10.5px] font-semibold tracking-[0.18em] uppercase"
+        style={{ color: RESUME_ACCENT }}
+      >
         {title}
       </h2>
       {children}
@@ -33,6 +36,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function ModernTemplate({ data }: { data: ResumeData }) {
   const { basics } = data;
   const contacts = contactList(data);
+  const intents = intentList(data);
   const has = hasContent(data);
 
   return (
@@ -46,9 +50,16 @@ export function ModernTemplate({ data }: { data: ResumeData }) {
       <header>
         <h1 className="text-[30px] leading-none font-light tracking-tight text-neutral-900">
           {basics.name || '你的姓名'}
+          {basics.gender ? (
+            <span className="ml-2 text-[12px] font-normal text-neutral-500">{basics.gender}</span>
+          ) : null}
         </h1>
-        {basics.jobTitle ? (
-          <p className="mt-2 text-[12px] tracking-wide text-neutral-500">{basics.jobTitle}</p>
+        {intents.length > 0 ? (
+          <p className="mt-2 flex flex-wrap gap-x-3 text-[11.5px] tracking-wide text-neutral-600">
+            {intents.map((item) => (
+              <span key={item}>{item}</span>
+            ))}
+          </p>
         ) : null}
         {contacts.length > 0 ? (
           <p className="mt-3 text-[11px] leading-relaxed text-neutral-400">
@@ -57,14 +68,8 @@ export function ModernTemplate({ data }: { data: ResumeData }) {
         ) : null}
       </header>
 
-      {basics.summary ? (
-        <Section title="简介">
-          <p className="text-[11.5px] leading-[1.75] text-neutral-600">{basics.summary}</p>
-        </Section>
-      ) : null}
-
       {has.education ? (
-        <Section title="教育">
+        <Section title="教育背景">
           <div className="space-y-2.5">
             {data.education.map((item) => (
               <div key={item.id}>
@@ -94,7 +99,7 @@ export function ModernTemplate({ data }: { data: ResumeData }) {
       ) : null}
 
       {has.experience ? (
-        <Section title="经历">
+        <Section title="实习 / 工作经历">
           <div className="space-y-3">
             {data.experiences.map((item) => (
               <div key={item.id}>
@@ -117,7 +122,7 @@ export function ModernTemplate({ data }: { data: ResumeData }) {
       ) : null}
 
       {has.projects ? (
-        <Section title="项目">
+        <Section title="项目经历">
           <div className="space-y-3">
             {data.projects.map((item) => (
               <div key={item.id}>
@@ -139,9 +144,44 @@ export function ModernTemplate({ data }: { data: ResumeData }) {
         </Section>
       ) : null}
 
+      {has.campus ? (
+        <Section title="校园经历">
+          <div className="space-y-3">
+            {data.campus.map((item) => (
+              <div key={item.id}>
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="text-[12px] font-medium text-neutral-900">
+                    {item.organization || '组织名称'}
+                    {item.role ? (
+                      <span className="ml-2 font-normal text-neutral-500">{item.role}</span>
+                    ) : null}
+                  </p>
+                  <span className="shrink-0 text-[10.5px] text-neutral-400">
+                    {formatRange(item.startDate, item.endDate)}
+                  </span>
+                </div>
+                <BulletList items={item.highlights} />
+              </div>
+            ))}
+          </div>
+        </Section>
+      ) : null}
+
+      {has.awards ? (
+        <Section title="荣誉奖项 / 证书">
+          <p className="text-[11.5px] leading-relaxed text-neutral-600">{data.awards.join('  ·  ')}</p>
+        </Section>
+      ) : null}
+
       {has.skills ? (
-        <Section title="技能">
+        <Section title="专业技能">
           <p className="text-[11.5px] leading-relaxed text-neutral-600">{data.skills.join(' / ')}</p>
+        </Section>
+      ) : null}
+
+      {basics.summary ? (
+        <Section title="自我评价">
+          <p className="text-[11.5px] leading-[1.75] text-neutral-600">{basics.summary}</p>
         </Section>
       ) : null}
     </div>

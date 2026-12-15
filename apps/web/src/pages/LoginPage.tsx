@@ -60,7 +60,7 @@ export function LoginPage() {
           <span className="text-sm font-semibold tracking-wide">ResumePilot</span>
         </div>
         <div>
-          <h1 className="text-3xl leading-snug font-semibold">
+          <h1 className="font-heading text-4xl leading-snug">
             让每一份简历
             <br />
             都对齐目标岗位
@@ -91,7 +91,7 @@ export function LoginPage() {
             </TabsList>
           </Tabs>
 
-          <h2 className="text-xl font-semibold text-foreground">
+          <h2 className="font-heading text-2xl text-foreground">
             {mode === 'login' ? '欢迎回来' : '创建账号'}
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">

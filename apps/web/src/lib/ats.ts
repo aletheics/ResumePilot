@@ -22,20 +22,30 @@ type AtsRuleCode =
   | 'MISSING_EMAIL'
   | 'MALFORMED_EMAIL'
   | 'MISSING_PHONE'
+  | 'INVALID_PHONE'
+  | 'MISSING_JOB_TITLE'
+  | 'MISSING_EXPECTED_CITY'
+  | 'MISSING_EDUCATION'
+  | 'MISSING_GRADUATION_DATE'
   | 'EMPTY_PERIOD'
   | 'REVERSED_PERIOD'
   | 'MISSING_EXPERIENCE_DESCRIPTION'
+  | 'WEAK_VERB'
   | 'NO_QUANTIFIED_RESULT'
   | 'SHORT_SUMMARY'
+  | 'MISSING_CAMPUS'
+  | 'MISSING_AWARDS'
   | 'MISSING_SKILLS';
 
-export type AtsCategory = 'contact' | 'dates' | 'writing' | 'skills';
+export type AtsCategory = 'contact' | 'intent' | 'dates' | 'writing' | 'campus' | 'skills';
 
 export const ATS_CATEGORY_LABELS: Record<AtsCategory, string> = {
   contact: '联系方式',
+  intent: '求职意向',
   dates: '时间信息',
   writing: '内容表达',
-  skills: '技能标签',
+  campus: '校园与荣誉',
+  skills: '技能证书',
 };
 
 const RULE_META: Record<AtsRuleCode, { severity: AtsSeverity; category: AtsCategory }> = {
@@ -43,17 +53,29 @@ const RULE_META: Record<AtsRuleCode, { severity: AtsSeverity; category: AtsCateg
   MISSING_EMAIL: { severity: 'error', category: 'contact' },
   MALFORMED_EMAIL: { severity: 'error', category: 'contact' },
   MISSING_PHONE: { severity: 'warning', category: 'contact' },
+  INVALID_PHONE: { severity: 'warning', category: 'contact' },
+  MISSING_JOB_TITLE: { severity: 'warning', category: 'intent' },
+  MISSING_EXPECTED_CITY: { severity: 'info', category: 'intent' },
+  MISSING_EDUCATION: { severity: 'warning', category: 'dates' },
+  MISSING_GRADUATION_DATE: { severity: 'warning', category: 'dates' },
   EMPTY_PERIOD: { severity: 'warning', category: 'dates' },
   REVERSED_PERIOD: { severity: 'error', category: 'dates' },
   MISSING_EXPERIENCE_DESCRIPTION: { severity: 'warning', category: 'writing' },
+  WEAK_VERB: { severity: 'info', category: 'writing' },
   NO_QUANTIFIED_RESULT: { severity: 'warning', category: 'writing' },
   SHORT_SUMMARY: { severity: 'warning', category: 'writing' },
+  MISSING_CAMPUS: { severity: 'info', category: 'campus' },
+  MISSING_AWARDS: { severity: 'info', category: 'campus' },
   MISSING_SKILLS: { severity: 'info', category: 'skills' },
 };
 
 const SEVERITY_ORDER: Record<AtsSeverity, number> = { error: 0, warning: 1, info: 2 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** 中国大陆手机号：去空格/短横后 1 开头 11 位 */
+const CN_MOBILE_PATTERN = /^1[3-9]\d{9}$/;
+/** 中文简历常见弱动词开头：负责 / 参与 / 协助 / 帮助 / 配合 / 完成 */
+const WEAK_VERB_PATTERN = /^(负责|参与|协助|帮助|配合|完成|做了)/;
 const ONGOING_PATTERN = /^(至今|现在|目前|present|now|current)$/i;
 const YEAR_MONTH_PATTERN = /^(\d{4})(?:[./-](\d{1,2}))?$/;
 const QUANTIFIED_PATTERN = /[0-9０-９]|[%％]/;
@@ -139,10 +161,42 @@ export function checkResume(data: ResumeData): AtsReport {
     push('MISSING_EMAIL', 'basics.email', false, '还没有填写邮箱，HR 无法回复你');
   }
 
+  const jobTitle = text(basics.jobTitle);
+  push(
+    'MISSING_JOB_TITLE',
+    'basics.jobTitle',
+    Boolean(jobTitle),
+    '还没有填写求职意向：BOSS 直聘、智联招聘等平台的 HR 首先看「求职意向」是否和岗位匹配，建议写明具体岗位名称',
+  );
+
+  push(
+    'MISSING_EXPECTED_CITY',
+    'basics.expectedCity',
+    Boolean(text(basics.expectedCity)),
+    '还没有填写期望城市：校招 HR 常按城市筛选简历，写明期望城市可以减少沟通成本',
+  );
+
   const phone = text(basics.phone);
   push('MISSING_PHONE', 'basics.phone', Boolean(phone), '还没有填写手机号，建议补充方便 HR 直接联系');
+  if (phone) {
+    const digits = phone.replace(/[\s-]/g, '');
+    push(
+      'INVALID_PHONE',
+      'basics.phone',
+      CN_MOBILE_PATTERN.test(digits),
+      `手机号「${phone}」不是标准的 11 位中国大陆手机号，招聘系统或 HR 可能无法联系到你`,
+    );
+  }
 
-  // 教育经历的时间
+  // 教育背景（校招简历重点）
+  const filledEducation = data.education.filter((item) => !isBlankEducation(item));
+  push(
+    'MISSING_EDUCATION',
+    'education',
+    filledEducation.length > 0,
+    '还没有填写教育背景：应届生校招简历中教育背景是 HR 重点查看的部分，建议写清学校、专业、学历和起止时间',
+  );
+
   for (const item of data.education) {
     if (isBlankEducation(item)) continue;
     const label = text(item.school) || '这条教育经历';
@@ -153,6 +207,13 @@ export function checkResume(data: ResumeData): AtsReport {
       `education.${item.id}`,
       hasPeriod,
       `「${label}」没有填写起止时间，招聘系统无法推算你的在读或毕业时间`,
+    );
+
+    push(
+      'MISSING_GRADUATION_DATE',
+      `education.${item.id}`,
+      Boolean(text(item.endDate)),
+      `「${label}」没有写明毕业时间（结束时间），校招 HR 需要知道你是哪一届、何时可以到岗`,
     );
 
     const reversed = isReversedPeriod(item.startDate, item.endDate);
@@ -227,8 +288,78 @@ export function checkResume(data: ResumeData): AtsReport {
     );
   }
 
+  // 校园经历与荣誉奖项（应届生常见加分项）
+  const filledCampus = data.campus.filter(
+    (item) => text(item.organization) || text(item.role) || item.highlights.some((h) => text(h)),
+  );
+  for (const item of data.campus) {
+    const hasAny = text(item.organization) || text(item.role) || item.highlights.some((h) => text(h));
+    if (!hasAny) continue;
+    const label = text(item.organization) || '这条校园经历';
+    push(
+      'EMPTY_PERIOD',
+      `campus.${item.id}`,
+      Boolean(text(item.startDate) || text(item.endDate)),
+      `「${label}」没有填写起止时间，建议补充时间范围`,
+    );
+    push(
+      'MISSING_EXPERIENCE_DESCRIPTION',
+      `campus.${item.id}`,
+      item.highlights.some((h) => text(h)),
+      `「${label}」还没有写任何要点，建议按「做了什么 + 怎么做 + 结果」补充`,
+    );
+  }
+
+  push(
+    'MISSING_CAMPUS',
+    'campus',
+    filledCampus.length > 0,
+    '没有填写校园经历：应届生可以补充学生会、社团、志愿服务、竞赛团队等经历，体现组织协调能力',
+  );
+
+  push(
+    'MISSING_AWARDS',
+    'awards',
+    data.awards.length > 0,
+    '没有填写荣誉奖项 / 证书：奖学金、竞赛获奖、英语四六级、计算机等级证书都可以写在这里',
+  );
+
+  // 弱动词开头（中文简历常见建议：用「主导 / 搭建 / 优化 / 设计」替代「负责 / 参与」）
+  const weakVerbSources: Array<{ path: string; label: string; highlights: string[] }> = [
+    ...data.experiences.map((item) => ({
+      path: `experience.${item.id}`,
+      label: text(item.company) || '这条实习经历',
+      highlights: item.highlights,
+    })),
+    ...data.projects.map((item) => ({
+      path: `project.${item.id}`,
+      label: text(item.name) || '这个项目',
+      highlights: item.highlights,
+    })),
+    ...data.campus.map((item) => ({
+      path: `campus.${item.id}`,
+      label: text(item.organization) || '这条校园经历',
+      highlights: item.highlights,
+    })),
+  ];
+
+  for (const source of weakVerbSources) {
+    const weakCount = source.highlights.filter((highlight) => WEAK_VERB_PATTERN.test(text(highlight))).length;
+    if (weakCount === 0) continue;
+    push(
+      'WEAK_VERB',
+      source.path,
+      false,
+      `「${source.label}」有 ${weakCount} 条要点以「负责 / 参与 / 协助」等弱动词开头，建议改为「主导 / 搭建 / 优化 / 设计」等强动词，并写出量化结果`,
+    );
+  }
+
   // 量化结果（全篇至少有一条带数字/百分比的要点）
-  const highlights = [...data.experiences.flatMap((item) => item.highlights), ...data.projects.flatMap((item) => item.highlights)]
+  const highlights = [
+    ...data.experiences.flatMap((item) => item.highlights),
+    ...data.projects.flatMap((item) => item.highlights),
+    ...data.campus.flatMap((item) => item.highlights),
+  ]
     .map(text)
     .filter(Boolean);
 
@@ -275,8 +406,10 @@ export function checkResume(data: ResumeData): AtsReport {
 
   const categories: Record<string, { total: number; passed: number }> = {
     contact: { total: 0, passed: 0 },
+    intent: { total: 0, passed: 0 },
     dates: { total: 0, passed: 0 },
     writing: { total: 0, passed: 0 },
+    campus: { total: 0, passed: 0 },
     skills: { total: 0, passed: 0 },
   };
 

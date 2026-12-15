@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { EducationItem, ExperienceItem, ProjectItem, ResumeData } from '../types/resume';
-import { newEducation, newExperience, newProject } from '../lib/resume';
+import { newCampus, newEducation, newExperience, newProject } from '../lib/resume';
+import type { CampusItem } from '../types/resume';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,6 +10,69 @@ import { SectionCard, TextAreaField, TextField } from './ui-legacy';
 interface ResumeFormProps {
   data: ResumeData;
   onChange: (next: ResumeData) => void;
+}
+
+
+function AwardEditor({
+  awards,
+  onChange,
+}: {
+  awards: string[];
+  onChange: (next: string[]) => void;
+}) {
+  const [input, setInput] = useState('');
+
+  function addAward() {
+    const value = input.trim();
+    if (!value) return;
+    if (!awards.includes(value)) onChange([...awards, value]);
+    setInput('');
+  }
+
+  return (
+    <div>
+      <div className="flex gap-2">
+        <Input
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              addAward();
+            }
+          }}
+          placeholder="例如：国家奖学金、CET-6 560、蓝桥杯省一等奖"
+          className="h-9"
+        />
+        <Button variant="outline" onClick={addAward} className="h-9 shrink-0">
+          添加
+        </Button>
+      </div>
+      {awards.length === 0 ? (
+        <p className="mt-2 text-xs text-muted-foreground">还没有荣誉或证书</p>
+      ) : (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {awards.map((award) => (
+            <span
+              key={award}
+              className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs text-foreground"
+            >
+              {award}
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => onChange(awards.filter((item) => item !== award))}
+                aria-label={`删除 ${award}`}
+                className="text-muted-foreground"
+              >
+                ×
+              </Button>
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function ResumeForm({ data, onChange }: ResumeFormProps) {
@@ -42,8 +106,14 @@ export function ResumeForm({ data, onChange }: ResumeFormProps) {
     });
   }
 
+  function updateCampus(id: string, patchItem: Partial<CampusItem>) {
+    patch({
+      campus: data.campus.map((item) => (item.id === id ? { ...item, ...patchItem } : item)),
+    });
+  }
+
   function setHighlight(
-    kind: 'experiences' | 'projects',
+    kind: 'experiences' | 'projects' | 'campus',
     id: string,
     index: number,
     value: string,
@@ -56,7 +126,7 @@ export function ResumeForm({ data, onChange }: ResumeFormProps) {
           itemIndex === index ? value : item,
         ),
       });
-    } else {
+    } else if (kind === 'projects') {
       const target = data.projects.find((item) => item.id === id);
       if (!target) return;
       updateProject(id, {
@@ -64,29 +134,45 @@ export function ResumeForm({ data, onChange }: ResumeFormProps) {
           itemIndex === index ? value : item,
         ),
       });
+    } else {
+      const target = data.campus.find((item) => item.id === id);
+      if (!target) return;
+      updateCampus(id, {
+        highlights: target.highlights.map((item, itemIndex) =>
+          itemIndex === index ? value : item,
+        ),
+      });
     }
   }
 
-  function addHighlight(kind: 'experiences' | 'projects', id: string) {
+  function addHighlight(kind: 'experiences' | 'projects' | 'campus', id: string) {
     if (kind === 'experiences') {
       const target = data.experiences.find((item) => item.id === id);
       if (target) updateExperience(id, { highlights: [...target.highlights, ''] });
-    } else {
+    } else if (kind === 'projects') {
       const target = data.projects.find((item) => item.id === id);
       if (target) updateProject(id, { highlights: [...target.highlights, ''] });
+    } else {
+      const target = data.campus.find((item) => item.id === id);
+      if (target) updateCampus(id, { highlights: [...target.highlights, ''] });
     }
   }
 
-  function removeHighlight(kind: 'experiences' | 'projects', id: string, index: number) {
+  function removeHighlight(kind: 'experiences' | 'projects' | 'campus', id: string, index: number) {
     if (kind === 'experiences') {
       const target = data.experiences.find((item) => item.id === id);
       if (target) {
         updateExperience(id, { highlights: target.highlights.filter((_, i) => i !== index) });
       }
-    } else {
+    } else if (kind === 'projects') {
       const target = data.projects.find((item) => item.id === id);
       if (target) {
         updateProject(id, { highlights: target.highlights.filter((_, i) => i !== index) });
+      }
+    } else {
+      const target = data.campus.find((item) => item.id === id);
+      if (target) {
+        updateCampus(id, { highlights: target.highlights.filter((_, i) => i !== index) });
       }
     }
   }
@@ -110,7 +196,14 @@ export function ResumeForm({ data, onChange }: ResumeFormProps) {
             placeholder="张同学"
           />
           <TextField
+            label="性别"
+            value={data.basics.gender}
+            onChange={(value) => updateBasics({ gender: value })}
+            placeholder="男 / 女（选填）"
+          />
+          <TextField
             label="求职意向"
+            id="ats-basics-jobTitle"
             value={data.basics.jobTitle}
             onChange={(value) => updateBasics({ jobTitle: value })}
             placeholder="前端开发工程师"
@@ -130,10 +223,35 @@ export function ResumeForm({ data, onChange }: ResumeFormProps) {
             placeholder="you@example.com"
           />
           <TextField
-            label="所在城市"
+            label="微信号"
+            value={data.basics.wechat}
+            onChange={(value) => updateBasics({ wechat: value })}
+            placeholder="微信同号（选填）"
+          />
+          <TextField
+            label="现居城市"
             value={data.basics.city}
             onChange={(value) => updateBasics({ city: value })}
             placeholder="杭州"
+          />
+          <TextField
+            label="期望城市"
+            id="ats-basics-expectedCity"
+            value={data.basics.expectedCity}
+            onChange={(value) => updateBasics({ expectedCity: value })}
+            placeholder="杭州 / 上海"
+          />
+          <TextField
+            label="期望薪资"
+            value={data.basics.expectedSalary}
+            onChange={(value) => updateBasics({ expectedSalary: value })}
+            placeholder="8k-12k / 面议"
+          />
+          <TextField
+            label="到岗时间"
+            value={data.basics.availability}
+            onChange={(value) => updateBasics({ availability: value })}
+            placeholder="可立即到岗 / 实习 6 个月"
           />
           <TextField
             label="GitHub / 作品集"
@@ -162,8 +280,9 @@ export function ResumeForm({ data, onChange }: ResumeFormProps) {
       </SectionCard>
 
       <SectionCard
-        title="教育经历"
-        description="学校、专业、GPA、奖项都可以写"
+        title="教育背景"
+        id="ats-education"
+        description="校招简历重点：写清学校、专业、学历、起止时间，GPA/排名可放在详情里"
         action={
           <Button
             size="sm"
@@ -236,7 +355,7 @@ export function ResumeForm({ data, onChange }: ResumeFormProps) {
                     label="在校经历 / 成绩"
                     value={item.detail}
                     onChange={(value) => updateEducation(item.id, { detail: value })}
-                    placeholder="GPA 3.8/4.0（专业前 10%）；获国家奖学金"
+                    placeholder="GPA 3.8/4.0（专业前 10%）；主修课程：数据结构、计算机网络"
                     className="col-span-2"
                     rows={2}
                   />
@@ -250,7 +369,7 @@ export function ResumeForm({ data, onChange }: ResumeFormProps) {
       <SectionCard
         title="实习 / 工作经历"
         id="ats-experiences"
-        description="每条要点 = 动作 + 方法 + 量化结果"
+        description="中文简历建议：强动词开头（主导/搭建/优化）+ 方法 + 量化结果，少用「负责」「参与」"
         action={
           <Button
             size="sm"
@@ -450,6 +569,120 @@ export function ResumeForm({ data, onChange }: ResumeFormProps) {
             ))}
           </div>
         )}
+      </SectionCard>
+
+
+      <SectionCard
+        title="校园经历"
+        id="ats-campus"
+        description="学生会、社团、志愿服务、竞赛团队等，应届生重点补充"
+        action={
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => patch({ campus: [...data.campus, newCampus()] })}
+          >
+            + 添加
+          </Button>
+        }
+      >
+        {data.campus.length === 0 ? (
+          <p className="text-xs text-muted-foreground">暂无校园经历，没有实习的同学可以重点写这里</p>
+        ) : (
+          <div className="space-y-3">
+            {data.campus.map((item, index) => (
+              <div
+                key={item.id}
+                id={`ats-campus-${item.id}`}
+                tabIndex={-1}
+                className="rounded-lg border border-border bg-muted/40 p-3 scroll-mt-24"
+              >
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    校园经历 {index + 1}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      patch({ campus: data.campus.filter((row) => row.id !== item.id) })
+                    }
+                  >
+                    删除
+                  </Button>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <TextField
+                    label="组织 / 社团"
+                    value={item.organization}
+                    onChange={(value) => updateCampus(item.id, { organization: value })}
+                    placeholder="校学生会 / 计算机协会"
+                  />
+                  <TextField
+                    label="担任角色"
+                    value={item.role}
+                    onChange={(value) => updateCampus(item.id, { role: value })}
+                    placeholder="技术部部长"
+                  />
+                  <TextField
+                    label="开始"
+                    value={item.startDate}
+                    onChange={(value) => updateCampus(item.id, { startDate: value })}
+                    placeholder="2023.09"
+                  />
+                  <TextField
+                    label="结束"
+                    value={item.endDate}
+                    onChange={(value) => updateCampus(item.id, { endDate: value })}
+                    placeholder="2024.06"
+                  />
+                </div>
+                <div className="mt-3 space-y-2">
+                  <span className="text-xs font-medium text-muted-foreground">经历要点</span>
+                  {item.highlights.map((highlight, highlightIndex) => (
+                    <div key={`${item.id}-${highlightIndex}`} className="flex items-start gap-2">
+                      <Textarea
+                        rows={2}
+                        value={highlight}
+                        onChange={(event) =>
+                          setHighlight('campus', item.id, highlightIndex, event.target.value)
+                        }
+                        placeholder="组织 3 场技术分享活动，累计参与 200+ 人"
+                        className="resize-y"
+                      />
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="mt-1 shrink-0"
+                        onClick={() => removeHighlight('campus', item.id, highlightIndex)}
+                      >
+                        移除
+                      </Button>
+                    </div>
+                  ))}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => addHighlight('campus', item.id)}
+                  >
+                    + 添加要点
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </SectionCard>
+
+      <SectionCard
+        title="荣誉奖项 / 证书"
+        id="ats-awards"
+        description="奖学金、竞赛奖项、英语四六级、计算机等级、职业资格证，回车添加"
+      >
+        <AwardEditor
+          awards={data.awards}
+          onChange={(awards) => patch({ awards })}
+        />
       </SectionCard>
 
       <SectionCard title="技能标签" id="ats-skills" description="按 JD 里出现的技术名词填写，回车添加">
