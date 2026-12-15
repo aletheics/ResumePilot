@@ -5,74 +5,32 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: 'Figtree', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+  --font-sans: 'Inter', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+
+  /* ResumePilot Brand tokens */
+  --color-brand: #6254F5;
+  --color-brand-hover: #5144E5;
+  --color-brand-light: #EEECFF;
+  --color-brand-soft: #F5F3FF;
+  --color-violet-2: #9690FF;
+  --color-violet-deep: #514DE8;
+  --color-mint: #9ADFD1;
+  --color-mint-light: #E8F8F3;
+  --color-peach: #FFB29C;
+  --color-peach-light: #FFF0EA;
+  --color-sky: #A9C8FF;
 }
 
-@layer base {
-  html {
-    -webkit-text-size-adjust: 100%;
-    @apply font-sans;
-  }
-
-  body {
-    @apply antialiased bg-background text-foreground;
-    font-family: var(--font-sans);
-  }
-
-  input,
-  textarea,
-  select,
-  button {
-    font: inherit;
-  }
-  * {
-    @apply border-border outline-ring/50;
-  }
-}
-
-@layer utilities {
-  .scrollbar-thin {
-    scrollbar-width: thin;
-  }
-}
-
-/* 打印 / 导出 PDF：只保留 A4 纸面内容 */
-@media print {
-  @page {
-    size: A4;
-    margin: 0;
-  }
-
-  html,
-  body {
-    background: #fff;
-  }
-
-  body * {
-    visibility: hidden !important;
-  }
-
-  #resume-paper,
-  #resume-paper * {
-    visibility: visible !important;
-  }
-
-  #resume-paper {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 210mm !important;
-    min-height: 297mm !important;
-    margin: 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    transform: none !important;
-  }
+:root {
+  /* 品牌渐变 */
+  --gradient-brand: linear-gradient(135deg, #6254F5 0%, #9690FF 45%, #A9C8FF 100%);
+  --gradient-growth: linear-gradient(135deg, #9ADFD1 0%, #A9C8FF 100%);
+  --gradient-warm: linear-gradient(135deg, #FFB29C 0%, #FFD2C5 100%);
+  --gradient-hero: linear-gradient(135deg, #F1EEFF 0%, #F7F7FD 55%, #EAF7FA 100%);
 }
 
 @theme inline {
-  --font-heading: var(--font-serif);
+  --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -114,71 +72,186 @@
 }
 
 :root {
-  --background: #F8F7F3;
-  --foreground: #1C1B15;
-  --card: #FEFDFC;
-  --card-foreground: #1C1B15;
+  --background: #F7F7FD;
+  --foreground: #252640;
+  --card: #FFFFFF;
+  --card-foreground: #252640;
   --popover: #FFFFFF;
-  --popover-foreground: #1C1B15;
-  --primary: #337344;
-  --primary-foreground: #F7FEF8;
-  --secondary: #F0EFEB;
-  --secondary-foreground: #1C1B15;
-  --muted: #F0EFEB;
-  --muted-foreground: #6D6C65;
-  --accent: #DCF2DF;
-  --accent-foreground: #195C2E;
-  --destructive: #BA3630;
-  --border: #DFDEDA;
-  --input: #C5C4BE;
-  --ring: #337344;
-  --chart-1: #5590CC;
-  --chart-2: #00A0A6;
-  --chart-3: #AF8433;
-  --chart-4: #579F68;
-  --chart-5: #C67067;
+  --popover-foreground: #252640;
+  --primary: #6254F5;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F2F2FA;
+  --secondary-foreground: #252640;
+  --muted: #F2F2FA;
+  --muted-foreground: #777991;
+  --accent: #EEECFF;
+  --accent-foreground: #5144E5;
+  --destructive: #E5484D;
+  --destructive-foreground: #FFFFFF;
+  --border: #EAEAF2;
+  --input: #EAEAF2;
+  --ring: #6254F5;
+  --chart-1: #6254F5;
+  --chart-2: #9690FF;
+  --chart-3: #9ADFD1;
+  --chart-4: #A9C8FF;
+  --chart-5: #FFB29C;
   --radius: 0.75rem;
-  --sidebar: #F0EFEB;
-  --sidebar-foreground: #1C1B15;
-  --sidebar-primary: #337344;
-  --sidebar-primary-foreground: #F7FEF8;
-  --sidebar-accent: #DCF2DF;
-  --sidebar-accent-foreground: #195C2E;
-  --sidebar-border: #DFDEDA;
-  --sidebar-ring: #337344;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #252640;
+  --sidebar-primary: #6254F5;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #EEECFF;
+  --sidebar-accent-foreground: #5144E5;
+  --sidebar-border: #EAEAF2;
+  --sidebar-ring: #6254F5;
 }
 
-
 .dark {
-  --background: #100F0C;
-  --foreground: #EFEEEB;
-  --card: #171613;
-  --card-foreground: #EFEEEB;
-  --popover: #1F1E1A;
-  --popover-foreground: #EFEEEB;
-  --primary: #6FC082;
-  --primary-foreground: #07150A;
-  --secondary: #1F1E1A;
-  --secondary-foreground: #EFEEEB;
-  --muted: #1F1E1A;
-  --muted-foreground: #979590;
-  --accent: #1A3520;
-  --accent-foreground: #8FD89E;
-  --destructive: #D9544B;
-  --border: #2C2B27;
-  --input: #494843;
-  --ring: #6FC082;
-  --chart-1: #5590CC;
-  --chart-2: #00A0A6;
-  --chart-3: #AF8433;
-  --chart-4: #579F68;
-  --chart-5: #C67067;
-  --sidebar: #171613;
-  --sidebar-foreground: #EFEEEB;
-  --sidebar-primary: #6FC082;
-  --sidebar-primary-foreground: #07150A;
-  --sidebar-accent: #1A3520;
-  --sidebar-accent-foreground: #8FD89E;
-  --sidebar-border: #2C2B27;
-  --sidebar-ring: #6FC082;
+  --background: #18182B;
+  --foreground: #F3F3FB;
+  --card: #20203A;
+  --card-foreground: #F3F3FB;
+  --popover: #24243F;
+  --popover-foreground: #F3F3FB;
+  --primary: #8E83FF;
+  --primary-foreground: #14132B;
+  --secondary: #2A2A47;
+  --secondary-foreground: #F3F3FB;
+  --muted: #2A2A47;
+  --muted-foreground: #A3A5C2;
+  --accent: #2E2A5A;
+  --accent-foreground: #C9C2FF;
+  --destructive: #F0777B;
+  --border: #33335A;
+  --input: #3B3B63;
+  --ring: #8E83FF;
+  --chart-1: #8E83FF;
+  --chart-2: #B4AEFF;
+  --chart-3: #9ADFD1;
+  --chart-4: #A9C8FF;
+  --chart-5: #FFB29C;
+  --sidebar: #20203A;
+  --sidebar-foreground: #F3F3FB;
+  --sidebar-primary: #8E83FF;
+  --sidebar-primary-foreground: #14132B;
+  --sidebar-accent: #2E2A5A;
+  --sidebar-accent-foreground: #C9C2FF;
+  --sidebar-border: #33335A;
+  --sidebar-ring: #8E83FF;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    @apply font-sans;
+  }
+
+  body {
+    @apply antialiased bg-background text-foreground;
+    font-family: var(--font-sans);
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  ::selection {
+    background: #EEECFF;
+    color: #252640;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+
+  .bg-gradient-brand {
+    background-image: var(--gradient-brand);
+  }
+
+  .bg-gradient-growth {
+    background-image: var(--gradient-growth);
+  }
+
+  .bg-gradient-warm {
+    background-image: var(--gradient-warm);
+  }
+
+  .bg-gradient-hero {
+    background-image: var(--gradient-hero);
+  }
+
+  .text-gradient-brand {
+    background-image: var(--gradient-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .card-hover {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px -18px rgba(98, 84, 245, 0.35);
+  }
+}
+
+/* 支持 prefers-reduced-motion：关闭非必要的位移和动画 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 打印 / 导出 PDF：只保留 A4 纸面内容 */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #fff;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #resume-paper,
+  #resume-paper * {
+    visibility: visible !important;
+  }
+
+  #resume-paper {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 210mm !important;
+    min-height: 297mm !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
 }

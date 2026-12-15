@@ -91,12 +91,12 @@ export function ResumeListPage() {
     <AppShell>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl text-foreground">我的简历</h1>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">简历管理</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             建议一岗一版：针对不同岗位 JD 复制版本，再各自做 AI 优化
           </p>
         </div>
-        <Button onClick={() => void handleCreate()} disabled={busy}>
+        <Button onClick={() => void handleCreate()} disabled={busy} className="h-10 px-5">
           + 新建简历
         </Button>
       </div>
@@ -105,7 +105,7 @@ export function ResumeListPage() {
         {loading ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2].map((index) => (
-              <div key={index} className="rounded-xl border border-border bg-card p-4">
+              <div key={index} className="rounded-2xl border border-border bg-card p-5">
                 <Skeleton className="h-4 w-2/3" />
                 <Skeleton className="mt-2 h-3 w-1/2" />
                 <Skeleton className="mt-4 h-3 w-1/3" />
@@ -114,7 +114,7 @@ export function ResumeListPage() {
             ))}
           </div>
         ) : loadFailed ? (
-          <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card/60 px-6 py-12 text-center">
+          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
             <p className="text-sm font-medium text-foreground">简历列表加载失败</p>
             <p className="max-w-sm text-xs text-muted-foreground">
               请确认后端服务已启动（默认 http://localhost:4000）
@@ -124,7 +124,7 @@ export function ResumeListPage() {
             </Button>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-card/60 px-6 py-12 text-center">
+          <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
             <p className="text-sm font-medium text-foreground">还没有简历</p>
             <p className="max-w-sm text-xs text-muted-foreground">
               新建一份简历，填好基本信息后上传目标岗位 JD，让 AI 帮你逐条改写
@@ -138,14 +138,14 @@ export function ResumeListPage() {
             {items.map((item) => (
               <li
                 key={item.id}
-                className="flex flex-col rounded-xl border border-border bg-card p-4 shadow-xs transition-shadow hover:shadow-sm"
+                className="card-hover flex flex-col rounded-2xl border border-border bg-card p-5"
               >
                 <button
                   type="button"
                   onClick={() => navigate(`/resumes/${item.id}/edit`)}
                   className="text-left"
                 >
-                  <h2 className="line-clamp-1 text-sm font-semibold text-foreground">
+                  <h2 className="line-clamp-1 text-base font-semibold text-foreground">
                     {item.title}
                   </h2>
                   <p className="mt-1 min-h-4 text-xs text-muted-foreground">

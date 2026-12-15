@@ -89,7 +89,7 @@ function ScoreRing({ score }: { score: number }) {
   const offset = circumference * (1 - Math.min(100, Math.max(0, score)) / 100);
 
   return (
-    <div className="relative h-32 w-32">
+    <div className="relative h-32 w-32 shrink-0">
       <svg viewBox="0 0 100 100" className="h-32 w-32 -rotate-90">
         <circle cx="50" cy="50" r={radius} fill="none" strokeWidth="9" className="stroke-border" />
         <circle
@@ -101,7 +101,7 @@ function ScoreRing({ score }: { score: number }) {
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          className="stroke-foreground transition-[stroke-dashoffset] duration-700"
+          className="stroke-primary transition-[stroke-dashoffset] duration-700"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">

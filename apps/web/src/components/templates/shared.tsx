@@ -1,7 +1,7 @@
 import type { ResumeData } from '../../types/resume';
 
-/** Calm 主题的苔绿强调色，用于模板中的栏目标记与分隔 */
-export const RESUME_ACCENT = '#337344';
+/** 品牌靛紫强调色，用于模板中的栏目标记与分隔 */
+export const RESUME_ACCENT = '#6254F5';
 
 export function formatRange(start: string, end: string): string {
   if (!start && !end) return '';

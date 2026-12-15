@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../auth/context';
+import { BrandLogo } from '@/components/BrandLogo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,7 +12,7 @@ import { ApiError } from '../lib/api';
 
 type Mode = 'login' | 'register';
 
-const FIELD_LABEL_CLASS = 'text-xs font-medium text-muted-foreground';
+const FIELD_LABEL_CLASS = 'text-xs font-medium text-foreground/80';
 
 export function LoginPage() {
   const { user, loading, login, register } = useAuth();
@@ -51,53 +52,78 @@ export function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen grid-cols-1 lg:grid-cols-2">
-      <aside className="hidden flex-col justify-between bg-primary p-12 text-primary-foreground lg:flex">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-foreground/15 text-xs font-bold">
-            RP
+    <div className="grid min-h-screen grid-cols-1 bg-background lg:grid-cols-2">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-hero p-12 lg:flex">
+        <div className="absolute -top-24 -left-16 size-72 rounded-full bg-gradient-brand opacity-20 blur-3xl" />
+        <div className="absolute -right-10 bottom-24 size-64 rounded-full bg-gradient-warm opacity-30 blur-3xl" />
+
+        <BrandLogo size="md" className="relative z-10" />
+
+        <div className="relative z-10">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-card/80 px-3 py-1 text-xs font-medium text-primary shadow-xs">
+            <Sparkles className="size-3.5" />
+            面向中国大学生的 AI 职业成长平台
           </span>
-          <span className="text-sm font-semibold tracking-wide">ResumePilot</span>
-        </div>
-        <div>
-          <h1 className="font-heading text-4xl leading-snug">
-            让每一份简历
+          <h1 className="mt-5 text-4xl leading-snug font-bold tracking-tight text-foreground">
+            去更大的世界
             <br />
-            都对齐目标岗位
+            发光吧
           </h1>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-primary-foreground/70">
-            为中国大学生求职场景打造：粘贴 JD、AI 分析匹配度、逐条改写、一键应用到简历，导出 A4
+          <p className="mt-3 text-sm text-muted-foreground">Make Your Next Move Matter.</p>
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            从一份更好的简历开始：粘贴 JD、AI 分析匹配度、逐条改写、一键应用到简历，导出 A4
             PDF。
           </p>
-          <ul className="mt-8 space-y-2 text-sm text-primary-foreground/80">
-            <li>· 左侧表单编辑，右侧 A4 实时预览</li>
-            <li>· 匹配度评分 + 关键词缺口提示</li>
-            <li>· 多版本简历管理，一岗一版</li>
+          <ul className="mt-8 space-y-2.5 text-sm text-foreground/80">
+            <li className="flex items-center gap-2">
+              <span className="size-1.5 rounded-full bg-primary" />
+              左侧表单编辑，右侧 A4 实时预览
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="size-1.5 rounded-full bg-[#9ADFD1]" />
+              匹配度评分 + 关键词缺口提示
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="size-1.5 rounded-full bg-[#FFB29C]" />
+              本地 ATS 检查，中文校招简历规范
+            </li>
           </ul>
         </div>
-        <p className="text-xs text-primary-foreground/50">数据保存在你自己的服务端 JSON 文件里</p>
+
+        <div className="relative z-10 flex items-center gap-3">
+          <img src="/icon.png" alt="" aria-hidden="true" className="size-14 rounded-[28%] object-contain" />
+          <p className="text-xs text-muted-foreground">数据保存在你自己的服务端文件里</p>
+        </div>
       </aside>
 
-      <main className="flex items-center justify-center bg-muted/30 px-6 py-12">
+      <main className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
+          <div className="mb-8 lg:hidden">
+            <BrandLogo size="md" />
+          </div>
+
           <Tabs
             value={mode}
             onValueChange={(value) => setMode(value as Mode)}
             className="mb-6 w-full"
           >
             <TabsList className="w-full">
-              <TabsTrigger value="login">登录</TabsTrigger>
-              <TabsTrigger value="register">注册</TabsTrigger>
+              <TabsTrigger value="login" className="flex-1">
+                登录
+              </TabsTrigger>
+              <TabsTrigger value="register" className="flex-1">
+                注册
+              </TabsTrigger>
             </TabsList>
           </Tabs>
 
-          <h2 className="font-heading text-2xl text-foreground">
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">
             {mode === 'login' ? '欢迎回来' : '创建账号'}
           </h2>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             {mode === 'login'
               ? '使用邮箱和密码登录 ResumePilot'
-              : '本地账号密码即可，后续可换成 Supabase'}
+              : '注册后即可创建简历、做 ATS 检查和 AI 优化'}
           </p>
 
           <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
@@ -144,13 +170,13 @@ export function LoginPage() {
               ) : null}
             </div>
 
-            <Button type="submit" className="w-full" disabled={submitting}>
+            <Button type="submit" className="h-10 w-full" disabled={submitting}>
               {submitting ? '处理中…' : mode === 'login' ? '登录' : '注册并开始'}
             </Button>
           </form>
 
           <p className="mt-6 text-center text-xs text-muted-foreground">
-            第一个账号会自动写入本地 db.json，无需额外配置数据库
+            第一个账号会自动写入本地数据文件，无需额外配置数据库
           </p>
         </div>
       </main>
