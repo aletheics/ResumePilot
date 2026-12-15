@@ -801,7 +801,7 @@ export function AssistantPanel({
           }}
           placeholder="给 AI 发送消息，修改你的简历…"
           rows={2}
-          className="min-h-[66px] resize-none border-0 bg-transparent px-3 pt-2.5 pb-1 text-[12.5px] leading-relaxed shadow-none focus-visible:ring-0"
+          className="scrollbar-thin max-h-[148px] min-h-[66px] resize-none overflow-y-auto border-0 bg-transparent px-3 pt-2.5 pb-1 text-[12.5px] leading-relaxed shadow-none focus-visible:ring-0"
           aria-label="告诉 AI 你想怎么改简历"
         />
 
