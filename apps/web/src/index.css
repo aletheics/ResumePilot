@@ -19,6 +19,21 @@
   --color-peach: #FFB29C;
   --color-peach-light: #FFF0EA;
   --color-sky: #A9C8FF;
+
+  /* 登录后工作台外壳与语义色（均由品牌色系派生） */
+  --color-shell: #EFEFFC;
+  --color-dash: #F5F4FE;
+  --color-ink: #1E1F3D;
+  --color-coral: #FF8B78;
+  --color-success: #2E9A86;
+  --color-warning: #C96A52;
+
+  /* 阴影层级 */
+  --shadow-soft: 0 6px 20px -12px rgba(37, 38, 64, 0.22);
+  --shadow-card: 0 18px 36px -24px rgba(55, 50, 130, 0.2), 0 2px 8px -4px rgba(55, 50, 130, 0.06);
+  --shadow-shell: 0 32px 80px -38px rgba(78, 66, 190, 0.34);
+  --shadow-cta: 0 12px 24px -12px rgba(98, 84, 245, 0.58);
+  --shadow-panel: 0 24px 60px -28px rgba(31, 32, 64, 0.38);
 }
 
 :root {
@@ -27,6 +42,16 @@
   --gradient-growth: linear-gradient(135deg, #9ADFD1 0%, #A9C8FF 100%);
   --gradient-warm: linear-gradient(135deg, #FFB29C 0%, #FFD2C5 100%);
   --gradient-hero: linear-gradient(135deg, #F1EEFF 0%, #F7F7FD 55%, #EAF7FA 100%);
+  --gradient-shell:
+    radial-gradient(60% 85% at 100% 0%, rgba(255, 178, 156, 0.18) 0%, rgba(255, 178, 156, 0) 60%),
+    radial-gradient(70% 75% at 0% 100%, rgba(169, 200, 255, 0.28) 0%, rgba(169, 200, 255, 0) 65%),
+    linear-gradient(180deg, #F1F0FD 0%, #ECECFA 100%);
+  --gradient-dashboard:
+    radial-gradient(58% 46% at 86% 4%, rgba(169, 200, 255, 0.22) 0%, rgba(169, 200, 255, 0) 72%),
+    radial-gradient(46% 42% at 8% 100%, rgba(154, 223, 209, 0.12) 0%, rgba(154, 223, 209, 0) 70%),
+    linear-gradient(120deg, #F5F4FE 0%, #F7F6FE 46%, #F3F2FE 100%);
+  --gradient-cta: linear-gradient(180deg, #6F61F7 0%, #5B4CF2 100%);
+  --gradient-bar: linear-gradient(180deg, #6254F5 0%, #9B94FF 100%);
 }
 
 @theme inline {
@@ -83,7 +108,7 @@
   --secondary: #F2F2FA;
   --secondary-foreground: #252640;
   --muted: #F2F2FA;
-  --muted-foreground: #777991;
+  --muted-foreground: #6B6D86;
   --accent: #EEECFF;
   --accent-foreground: #5144E5;
   --destructive: #E5484D;
@@ -190,6 +215,22 @@
     background-image: var(--gradient-hero);
   }
 
+  .bg-gradient-shell {
+    background-image: var(--gradient-shell);
+  }
+
+  .bg-gradient-dashboard {
+    background-image: var(--gradient-dashboard);
+  }
+
+  .bg-gradient-cta {
+    background-image: var(--gradient-cta);
+  }
+
+  .bg-gradient-bar {
+    background-image: var(--gradient-bar);
+  }
+
   .text-gradient-brand {
     background-image: var(--gradient-brand);
     -webkit-background-clip: text;
@@ -207,6 +248,17 @@
   .card-hover:hover {
     transform: translateY(-2px);
     box-shadow: 0 10px 30px -18px rgba(98, 84, 245, 0.35);
+  }
+
+  /* 视口较矮时隐藏侧边栏底部装饰，避免与导航项重叠 */
+  .sidebar-deco {
+    display: none;
+  }
+}
+
+@media (min-height: 700px) {
+  .sidebar-deco {
+    display: block;
   }
 }
 

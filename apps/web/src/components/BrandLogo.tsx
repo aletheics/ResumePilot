@@ -12,19 +12,19 @@ export function BrandLogo({
   subtitle?: string;
   className?: string;
 }) {
-  const iconSize = size === 'lg' ? 'h-12 w-12' : size === 'sm' ? 'h-7 w-7' : 'h-9 w-9';
-  const textSize = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-base' : 'text-lg';
+  const iconSize = size === 'lg' ? 'h-11 w-11' : size === 'sm' ? 'h-8 w-8' : 'h-9 w-9';
+  const textSize = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-[17px]' : 'text-lg';
 
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
       <img
         src="/icon.png"
-        alt="ResumePilot"
-        className={cn(iconSize, 'shrink-0 rounded-[26%] object-contain')}
+        alt={showText ? '' : 'ResumePilot'}
+        className={cn(iconSize, 'shrink-0 rounded-[28%] object-contain')}
       />
       {showText ? (
         <span className="flex flex-col leading-tight">
-          <span className={cn('font-bold tracking-tight text-foreground', textSize)}>
+          <span className={cn('font-bold tracking-[-0.01em] text-ink', textSize)}>
             ResumePilot
           </span>
           {subtitle ? (

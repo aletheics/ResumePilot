@@ -43,11 +43,22 @@ Token 定义在 `src/index.css` 的 `:root` 和 `@theme` 中。**不要写死新
 | `--secondary` / `--muted` | `#F2F2FA` | 次级容器 |
 | `--border` / `--input` | `#EAEAF2` | 分割线、边框 |
 | `--foreground` | `#252640` | 标题、主要内容 |
-| `--muted-foreground` | `#777991` | 描述、辅助信息 |
+| `--muted-foreground` | `#6B6D86` | 描述、辅助信息（保证在白色与浅紫底上 ≥ 4.5:1） |
 | 占位文字 | `#A3A5B8` | placeholder |
 | Disabled | `#D5D5E2` | 禁用状态 |
 
 避免纯黑大面积使用，避免大面积灰色背景导致沉闷。
+
+### 工作台外壳与语义色（由品牌色派生）
+
+| Token | HEX | 用途 |
+| --- | --- | --- |
+| `--color-shell` | `#EFEFFC` | 登录后外壳画布背景 |
+| `--color-dash` | `#F5F4FE` | 工作台主面板背景 |
+| `--color-ink` | `#1E1F3D` | 强调标题文字 |
+| `--color-coral` | `#FF8B78` | AI 星芒等暖色点缀 |
+| `--color-success` | `#2E9A86` | 成长正向提示文字 |
+| `--color-warning` | `#C96A52` | 回落 / 提醒文字 |
 
 ## 2. 渐变（克制使用）
 
@@ -89,17 +100,18 @@ font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui,
 
 ## 5. 布局与间距
 
-现代 SaaS Dashboard：左侧固定 232px 导航栏（`AppShell`）+ 顶部 64px 工具栏 + 主内容区最大宽度 1440px
-（`max-w-[1440px]`，padding `px-4 lg:px-8 py-6`）。列表/卡片网格间距 `gap-4`（16px），区块间距 `space-y-5`。
-4px 基准。
+现代 SaaS 工作台（对齐 `UI.png`）：外层为浅紫渐变画布（`bg-gradient-shell`），内层是最大宽度 1520px 的圆角应用画框（桌面端 28px 圆角、轻阴影，高度撑满视口，内容在画框内滚动）；画框内左侧固定 216px 导航栏（`AppShell`），主面板使用 `bg-gradient-dashboard`，顶部 64px 工具栏承载全局搜索、通知面板与账号菜单，主内容区最大宽度 1360px（padding `px-4 py-4 md:px-6 md:py-5 lg:px-8 lg:pt-4 lg:pb-6`）。列表 / 卡片网格间距 `gap-4`（16px），区块间距 `space-y-4`。4px 基准。
 
 | 元素 | 尺寸 |
 | --- | --- |
-| Sidebar | 232px |
+| 应用画框 | 最大宽度 1520px，圆角 28px |
+| Sidebar | 216px（`lg` 以下改为左侧抽屉，抽屉内含搜索、账号与退出）|
 | Topbar | 64px（`h-16`）|
-| 卡片圆角 | `rounded-2xl`（16px）|
-| 按钮 / 输入框圆角 | `rounded-[10px]`（shadcn 组件已统一）|
-| 卡片内边距 | `p-5` / `p-6` |
+| 卡片圆角 | Dashboard 卡片 `rounded-[20px]`，其他页面 `rounded-2xl`（16px）|
+| 按钮 / 输入框圆角 | `rounded-[10px]`（shadcn 组件已统一；Dashboard 主 CTA 用全圆角）|
+| 卡片内边距 | `p-4 xl:p-5` / `p-5` / `p-6` |
+
+顶栏交互：搜索框提交后跳转 `/internships?q=` 并按关键词过滤；通知面板根据真实简历完成度、AI 配置与热招岗位生成可点击提醒；头像菜单提供「个人中心」与「退出登录」。
 
 编辑器页（`/resumes/:id/edit`）是例外：全屏三栏（顶部 64px 工具栏 + 左 460px 面板 + 右侧纸面预览），不套
 `AppShell`。
@@ -132,8 +144,7 @@ font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui,
 
 ## 9. 页面规范
 
-- **Dashboard（`/`）**：渐变 Hero 欢迎语 + CTA；三张状态卡（简历管理完成度环 / AI 优化建议 / 实习准备）；
-  职业成长柱状图、热门机会、口号卡；「最近使用的简历」列表。
+- **Dashboard（`/`）**：按 `UI.png` 实现。Hero 为「你好，开启职业新旅程」+ 副标题 + 主 CTA「开始制作简历」+ 右侧三色丝带主视觉；三张快捷卡片（简历管理完成度环 / AI 优化建议 / 实习准备）；下方三栏为「职业成长」（近 7 天完成度快照，按真实数据记录在本地，无历史时如实显示起步状态）、「热门机会」（腾讯 / 字节跳动 / 阿里巴巴，点击打开岗位详情并引导去 AI 优化）、品牌海报（`public/dashboard/slogan-poster.png`，由 `UI.png` 裁切）。
 - **简历管理（`/resumes`）**：信息结构清晰、版本管理、模板徽章；偏专业，少装饰。
 - **编辑器（`/resumes/:id/edit`）**：写简历 / 设计 / 检查 / 分享 四标签页；设计页用模板画廊卡片。
 - **AI 优化（`/resumes/:id/ai`）**：浅紫作为 AI 识别色；不是聊天机器人界面，而是「匹配度评分 + 关键词 +

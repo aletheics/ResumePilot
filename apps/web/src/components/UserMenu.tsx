@@ -1,0 +1,97 @@
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { LogOut, User } from 'lucide-react';
+import { useAuth } from '../auth/context';
+
+export function UserMenu() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  const initial = (user?.name || user?.email || '同').trim().slice(0, 1).toUpperCase();
+
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function handlePointerDown(event: PointerEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
+  function handleLogout() {
+    setOpen(false);
+    logout();
+  }
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label="打开账号菜单"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className="flex size-10 items-center justify-center rounded-full bg-gradient-brand text-[13px] font-semibold text-white ring-2 ring-white transition-shadow hover:shadow-cta focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-dash focus-visible:outline-none lg:size-9"
+      >
+        {initial}
+      </button>
+
+      {open ? (
+        <div
+          role="menu"
+          aria-label="账号菜单"
+          className="absolute top-[calc(100%+8px)] right-0 z-50 w-60 rounded-2xl border border-border bg-card p-2 shadow-panel"
+        >
+          <div className="px-3 py-2">
+            <p className="truncate text-sm font-semibold text-ink">{user?.name || '同学'}</p>
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">{user?.email}</p>
+          </div>
+          <div className="my-1 h-px bg-border" role="separator" />
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              navigate('/profile');
+            }}
+            className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm text-foreground/80 transition-colors hover:bg-brand-soft hover:text-primary focus-visible:bg-brand-soft focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+          >
+            <User className="size-4" strokeWidth={1.8} />
+            个人中心
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={handleLogout}
+            className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm text-destructive transition-colors hover:bg-destructive/10 focus-visible:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-destructive/40 focus-visible:outline-none"
+          >
+            <LogOut className="size-4" strokeWidth={1.8} />
+            退出登录
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}

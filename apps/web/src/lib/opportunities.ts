@@ -1,5 +1,7 @@
 export type OpportunityCategory = '技术' | '产品' | '设计' | '运营' | '金融';
 
+export type CompanyLogo = 'tencent' | 'bytedance' | 'alibaba';
+
 export interface Opportunity {
   id: string;
   company: string;
@@ -12,6 +14,7 @@ export interface Opportunity {
   hot?: boolean;
   initial: string;
   color: string;
+  logo?: CompanyLogo;
   summary: string;
 }
 
@@ -32,6 +35,7 @@ export const OPPORTUNITIES: Opportunity[] = [
     hot: true,
     initial: '腾',
     color: '#6254F5',
+    logo: 'tencent',
     summary: '参与产品需求调研、竞品分析与原型设计，跟进版本迭代与数据复盘。',
   },
   {
@@ -39,13 +43,14 @@ export const OPPORTUNITIES: Opportunity[] = [
     company: '字节跳动',
     title: '算法实习生',
     city: '北京',
-    degree: '硕士及以上',
+    degree: '本科及以上',
     salary: '300-500/天',
     category: '技术',
     tags: ['热招', '大模型方向', '餐补房补'],
     hot: true,
     initial: '字',
     color: '#5144E5',
+    logo: 'bytedance',
     summary: '参与推荐 / 大模型相关算法研发，负责数据处理、模型训练与效果评估。',
   },
   {
@@ -60,6 +65,7 @@ export const OPPORTUNITIES: Opportunity[] = [
     hot: true,
     initial: '阿',
     color: '#FFB29C',
+    logo: 'alibaba',
     summary: '负责业务前端页面开发与性能优化，参与组件库建设与工程化实践。',
   },
   {
