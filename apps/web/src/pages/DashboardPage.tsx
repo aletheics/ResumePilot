@@ -380,9 +380,9 @@ export function DashboardPage() {
 
   return (
     <AppShell>
-      <div>
+      <div className="flex flex-1 flex-col lg:justify-between">
         {/* Hero */}
-        <section className="relative isolate pb-1">
+        <section className="relative isolate flex flex-col justify-center pb-1 lg:min-h-[186px] lg:pt-1 lg:pb-4">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -inset-x-4 -top-3 bottom-0 -z-10 overflow-hidden sm:-inset-x-6"
@@ -426,7 +426,7 @@ export function DashboardPage() {
         {/* 三张快捷卡片 */}
         <section className="mt-3 grid gap-4 md:grid-cols-3" aria-label="简历与求职快捷入口">
           {/* 简历管理 */}
-          <article className="card-hover relative flex items-center gap-3 overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card xl:gap-4">
+          <article className="card-hover relative flex items-center gap-3 overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card xl:gap-4 xl:p-5">
             {loading ? (
               <Skeleton className="size-[84px] shrink-0 rounded-full xl:size-[96px]" />
             ) : (
@@ -456,7 +456,7 @@ export function DashboardPage() {
           </article>
 
           {/* AI 优化建议 */}
-          <article className="card-hover relative flex items-center gap-3 overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card xl:gap-4">
+          <article className="card-hover relative flex items-center gap-3 overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card xl:gap-4 xl:p-5">
             <AiDecor />
             <SparkleMark />
             <div className="relative z-10 min-w-0">
@@ -476,7 +476,7 @@ export function DashboardPage() {
           </article>
 
           {/* 实习准备 */}
-          <article className="card-hover relative flex items-center gap-3 overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card xl:gap-4">
+          <article className="card-hover relative flex items-center gap-3 overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card xl:gap-4 xl:p-5">
             <InternDecor />
             <span
               className="relative z-10 flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-gradient-cta text-white shadow-cta xl:size-10"
@@ -503,11 +503,11 @@ export function DashboardPage() {
 
         {/* 成长、机会与品牌海报 */}
         <section
-          className="mt-3 grid gap-4 md:grid-cols-2 xl:grid-cols-[1.05fr_1.45fr_1.2fr]"
+          className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-[1.05fr_1.45fr_1.2fr]"
           aria-label="职业成长与热门机会"
         >
           {/* 职业成长 */}
-          <article className="relative flex flex-col overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card">
+          <article className="relative flex flex-col overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card xl:p-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[18px] leading-tight font-semibold tracking-[-0.01em] text-ink xl:text-[19px]">
                 职业成长
@@ -520,7 +520,7 @@ export function DashboardPage() {
             </div>
 
             <div
-              className="mt-3 flex h-[68px] items-end gap-2 xl:h-[76px] xl:gap-3"
+              className="mt-3 flex h-[72px] items-end gap-2 xl:h-[84px] xl:gap-3"
               role="img"
               aria-label={`近 7 天简历完成度。${chartSummary}`}
             >
@@ -547,7 +547,7 @@ export function DashboardPage() {
           </article>
 
           {/* 热门机会 */}
-          <article className="relative flex flex-col overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card">
+          <article className="relative flex flex-col overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card xl:p-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[18px] leading-tight font-semibold tracking-[-0.01em] text-ink xl:text-[19px]">
                 热门机会
@@ -597,7 +597,7 @@ export function DashboardPage() {
           </article>
 
           {/* 品牌海报 */}
-          <div className="relative mx-auto aspect-[312/236] w-full max-w-[420px] md:col-span-2 xl:col-span-1 xl:mx-0 xl:aspect-auto xl:min-h-[204px] xl:max-w-none">
+          <div className="relative mx-auto aspect-[312/236] w-full max-w-[420px] md:col-span-2 xl:col-span-1 xl:mx-0 xl:aspect-auto xl:min-h-[224px] xl:max-w-none">
             <button
               type="button"
               onClick={() => navigate('/internships')}
