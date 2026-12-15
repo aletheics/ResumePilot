@@ -348,7 +348,7 @@ export function LettersPage() {
                 value={form.content}
                 onChange={(event) => updateForm('content', event.target.value)}
                 placeholder="可以手动撰写，也可以点击上方「AI 生成求职信」自动起草后修改"
-                className="resize-y text-xs leading-relaxed"
+                className="max-h-[42vh] resize-y overflow-y-auto text-xs leading-relaxed [field-sizing:fixed]"
               />
             </div>
 
