@@ -37,7 +37,7 @@ pnpm dev
 
 ```
 PORT=4000
-CORS_ORIGIN=http://localhost:5173,http://localhost:5174
+CORS_ORIGIN=http://localhost:5173
 JWT_SECRET=resumepilot-dev-secret
 ```
 
