@@ -16,36 +16,36 @@ Token 定义在 `src/index.css` 的 `:root` 和 `@theme` 中。**不要写死新
 
 | Token | HEX | 用途 |
 | --- | --- | --- |
-| `--primary` | `#6254F5` | 品牌主色、主要按钮、选中状态、Focus 环 |
-| `--color-brand-hover` | `#5144E5` | Primary 按钮 Hover |
-| `--accent`（Primary Light） | `#EEECFF` | 浅紫背景：选中导航项、标签、AI 识别色 |
-| `--color-brand-soft`（Primary Soft） | `#F5F3FF` | 柔和背景：提示条、已应用项 |
-| `--color-violet-2`（Secondary） | `#9690FF` | 辅助紫：图表、次级强调 |
-| `--color-violet-deep`（Secondary Deep） | `#514DE8` | 强调区域 |
+| `--primary` | `#0E9F8E` | 品牌主色、主要按钮、选中状态、Focus 环 |
+| `--color-brand-hover` | `#0B8577` | Primary 按钮 Hover |
+| `--accent`（Primary Light） | `#DFF5F1` | 浅青绿背景：选中导航项、标签、AI 识别色 |
+| `--color-brand-soft`（Primary Soft） | `#EEF9F7` | 柔和背景：提示条、已应用项 |
+| `--color-violet-2`（Secondary） | `#5CC9BB` | 辅助紫：图表、次级强调 |
+| `--color-violet-deep`（Secondary Deep） | `#0A7C70` | 强调区域 |
 
 ### Accent
 
 | Token | HEX | 用途 |
 | --- | --- | --- |
-| `--color-mint` / `--color-mint-light` | `#9ADFD1` / `#E8F8F3` | 成长、成功、积极状态 |
-| `--color-peach` / `--color-peach-light` | `#FFB29C` / `#FFF0EA` | 温暖强调、活动提示 |
+| `--color-mint` / `--color-mint-light` | `#7EE0D2` / `#E6F8F4` | 成长、成功、积极状态 |
+| `--color-peach` / `--color-peach-light` | `#FF8E72` / `#FFF0EA` | 温暖强调、活动提示 |
 | `--color-sky` | `#A9C8FF` | 辅助视觉、信息提示 |
 
-原则：紫色承担主要交互，薄荷绿表达积极成长，珊瑚橙少量强调，天蓝辅助信息；不要让多种强调色同时争夺焦点。
+原则：青绿色承担主要交互，薄荷绿表达积极成长，珊瑚橙少量强调，天蓝辅助信息；不要让多种强调色同时争夺焦点。
 成功提示的薄荷色文字用 `#2E9A86`，警告文字用 `#C96A52`，错误用 `#D93A3F`（与 `--destructive` 同色系）。
 
 ### Neutral
 
 | Token | HEX | 用途 |
 | --- | --- | --- |
-| `--background` | `#F7F7FD` | 全局页面背景 |
+| `--background` | `#F5FAF9` | 全局页面背景 |
 | `--card` | `#FFFFFF` | 卡片、弹窗 |
 | `--secondary` / `--muted` | `#F2F2FA` | 次级容器 |
 | `--border` / `--input` | `#EAEAF2` | 分割线、边框 |
-| `--foreground` | `#252640` | 标题、主要内容 |
-| `--muted-foreground` | `#6B6D86` | 描述、辅助信息（保证在白色与浅紫底上 ≥ 4.5:1） |
-| 占位文字 | `#A3A5B8` | placeholder |
-| Disabled | `#D5D5E2` | 禁用状态 |
+| `--foreground` | `#1D2E2C` | 标题、主要内容 |
+| `--muted-foreground` | `#6B6D86` | 描述、辅助信息（保证在白色与浅青绿底上 ≥ 4.5:1） |
+| 占位文字 | `#8FA3A1` | placeholder |
+| Disabled | `#CFDEDB` | 禁用状态 |
 
 避免纯黑大面积使用，避免大面积灰色背景导致沉闷。
 
@@ -74,12 +74,12 @@ Token 定义在 `src/index.css` 的 `:root` 和 `@theme` 中。**不要写死新
 `.bg-gradient-cta` / `.bg-auth-canvas` / `.text-gradient-brand`。
 
 ```css
---gradient-brand: linear-gradient(135deg, #6254F5 0%, #9690FF 45%, #A9C8FF 100%);
---gradient-growth: linear-gradient(135deg, #9ADFD1 0%, #A9C8FF 100%);
---gradient-warm: linear-gradient(135deg, #FFB29C 0%, #FFD2C5 100%);
---gradient-hero: linear-gradient(135deg, #F1EEFF 0%, #F7F7FD 55%, #EAF7FA 100%);
+--gradient-brand: linear-gradient(135deg, #0E9F8E 0%, #5CC9BB 45%, #A9C8FF 100%);
+--gradient-growth: linear-gradient(135deg, #7EE0D2 0%, #A9C8FF 100%);
+--gradient-warm: linear-gradient(135deg, #FF8E72 0%, #FFD2C5 100%);
+--gradient-hero: linear-gradient(135deg, #F1EEFF 0%, #F5FAF9 55%, #EAF7FA 100%);
 --gradient-cta: linear-gradient(180deg, #6F61F7 0%, #5B4CF2 100%);
---gradient-auth: 浅紫 / 天蓝 / 暖桃多层径向渐变 + 斜向底色（登录注册页画布）；
+--gradient-auth: 浅青绿 / 天蓝 / 暖桃多层径向渐变 + 斜向底色（登录注册页画布）；
 ```
 
 允许位置：首页 Hero、AI 功能重点卡片、品牌 Logo 背景、登录注册页画布、主 CTA 与选中态、少量重点数据可视化、空状态插画、头像底色。
@@ -111,7 +111,7 @@ font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui,
 
 ## 5. 布局与间距
 
-现代 SaaS 工作台（对齐品牌设计稿）：外层为浅紫渐变画布（`bg-gradient-shell`），内层是最大宽度 1520px 的圆角应用画框（桌面端 28px 圆角、轻阴影，高度撑满视口，内容在画框内滚动）；画框内左侧固定 216px 导航栏（`AppShell`），主面板使用 `bg-gradient-dashboard`，顶部 64px 工具栏承载全局搜索、通知面板与账号菜单，主内容区最大宽度 1360px（padding `px-4 py-4 md:px-6 md:py-5 lg:px-8 lg:pt-4 lg:pb-6`）。列表 / 卡片网格间距 `gap-4`（16px），区块间距 `space-y-4`。4px 基准。
+现代 SaaS 工作台（对齐品牌设计稿）：外层为浅青绿渐变画布（`bg-gradient-shell`），内层是最大宽度 1520px 的圆角应用画框（桌面端 28px 圆角、轻阴影，高度撑满视口，内容在画框内滚动）；画框内左侧固定 216px 导航栏（`AppShell`），主面板使用 `bg-gradient-dashboard`，顶部 64px 工具栏承载全局搜索、通知面板与账号菜单，主内容区最大宽度 1360px（padding `px-4 py-4 md:px-6 md:py-5 lg:px-8 lg:pt-4 lg:pb-6`）。列表 / 卡片网格间距 `gap-4`（16px），区块间距 `space-y-4`。4px 基准。
 
 | 元素 | 尺寸 |
 | --- | --- |
@@ -130,11 +130,11 @@ font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui,
 ## 6. 组件规则
 
 - 通用组件在 `src/components/ui/*`（shadcn/ui，基于 `radix-ui` + `cn` 包）。不要引入 clsx / tailwind-merge。
-- **Button**：Primary `bg-primary` hover `bg-brand-hover`；Secondary/Outline 白底浅灰边框，hover 浅紫底
-  （`--accent`）；Ghost hover 浅紫；Destructive 浅红底。点击有 `scale-[0.98]` 反馈，Focus 用 `ring-ring/50`。
+- **Button**：Primary `bg-primary` hover `bg-brand-hover`；Secondary/Outline 白底浅灰边框，hover 浅青绿底
+  （`--accent`）；Ghost hover 浅青绿；Destructive 浅红底。点击有 `scale-[0.98]` 反馈，Focus 用 `ring-ring/50`。
 - **Card**：白底、`rounded-2xl`、边框 `--border`、极轻阴影；带交互的卡片用 `.card-hover`（hover 上浮 2px +
   淡紫阴影）。不要让所有卡片都有明显阴影。
-- **Input / Textarea**：白底、边框 `--input`、Focus 品牌紫边框 + `ring-ring/50`、placeholder `#A3A5B8`。
+- **Input / Textarea**：白底、边框 `--input`、Focus 品牌紫边框 + `ring-ring/50`、placeholder `#8FA3A1`。
 - **Navigation**：默认中性色；当前项 `bg-accent` + `text-primary` + 图标主色。
 - **Dialog**：白底、`rounded-2xl`、柔和阴影；标题 / 描述 / 操作区清晰。
 - 过渡期封装 `components/ui-legacy.tsx`（`SectionCard` / `TextField` / `TextAreaField` / `Spinner` / `EmptyState`）
@@ -158,11 +158,11 @@ font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui,
 - **Dashboard（`/`）**：按品牌设计稿实现。Hero 为「你好，开启职业新旅程」+ 副标题 + 主 CTA「开始制作简历」+ 右侧三色丝带主视觉；三张快捷卡片（简历管理完成度环 / AI 优化建议 / 实习准备）；下方三栏为「职业成长」（近 7 天完成度快照，按真实数据记录在本地，无历史时如实显示起步状态）、「热门机会」（腾讯 / 字节跳动 / 阿里巴巴，点击打开岗位详情并引导去 AI 优化）、品牌海报（`public/dashboard/slogan-poster.png`，由品牌海报设计稿裁切）。
 - **简历管理（`/resumes`）**：信息结构清晰、版本管理、模板徽章；偏专业，少装饰。
 - **编辑器（`/resumes/:id/edit`）**：写简历 / 设计 / 检查 / 分享 四标签页；设计页用模板画廊卡片。
-- **AI 优化（`/resumes/:id/ai`）**：浅紫作为 AI 识别色；不是聊天机器人界面，而是「匹配度评分 + 关键词 +
+- **AI 优化（`/resumes/:id/ai`）**：浅青绿作为 AI 识别色；不是聊天机器人界面，而是「匹配度评分 + 关键词 +
   原文/改写对比 + 逐条应用」的分析工作台。
 - **实习机会（`/internships`）**：公司头像色块、城市/学历/薪资标签、收藏与投递入口、简洁分类筛选。
-- **职业规划（`/career`）**：成长路径、指标卡、技能画像，紫色 / 薄荷绿 / 天蓝适度区分。
-- **登录与注册（`/login`、`/register`）**：按参考图实现双模式认证页。浅紫渐变画布叠加柔光波浪与左下角城市天际线（`components/auth/AuthBackdrop.tsx`）；左侧为三色丝带 + 环绕轨道 + 「Make Your Next Move Matter. / 去更大的世界发光吧。」主视觉（`components/auth/AuthHeroVisual.tsx`），右侧为半透明圆角卡片（`.auth-card`）。顶部为「登录 / 注册」系统切换（支持左右方向键与 Home / End），切换时同步路由并保留 `from` 回跳地址；输入框使用 `AuthField`（常驻标签 + 图标 + 失焦校验 + 错误提示）。登录模式包含「记住登录状态」（勾选写入 `localStorage`，取消写入 `sessionStorage`）、密码显示切换与「忘记密码？」说明弹窗；注册模式包含昵称、确认密码、密码强度条、用户协议 / 隐私政策弹窗与必选勾选；第三方登录按钮以弹窗说明暂未接入 OAuth。提交时校验全部字段，多字段错误显示顶部摘要并可点击定位，服务端错误在表单顶部提示。
+- **职业规划（`/career`）**：成长路径、指标卡、技能画像，青绿色 / 薄荷绿 / 天蓝适度区分。
+- **登录与注册（`/login`、`/register`）**：按参考图实现双模式认证页。浅青绿渐变画布叠加柔光波浪与左下角城市天际线（`components/auth/AuthBackdrop.tsx`）；左侧为三色丝带 + 环绕轨道 + 「Make Your Next Move Matter. / 去更大的世界发光吧。」主视觉（`components/auth/AuthHeroVisual.tsx`），右侧为半透明圆角卡片（`.auth-card`）。顶部为「登录 / 注册」系统切换（支持左右方向键与 Home / End），切换时同步路由并保留 `from` 回跳地址；输入框使用 `AuthField`（常驻标签 + 图标 + 失焦校验 + 错误提示）。登录模式包含「记住登录状态」（勾选写入 `localStorage`，取消写入 `sessionStorage`）、密码显示切换与「忘记密码？」说明弹窗；注册模式包含昵称、确认密码、密码强度条、用户协议 / 隐私政策弹窗与必选勾选；第三方登录按钮以弹窗说明暂未接入 OAuth。提交时校验全部字段，多字段错误显示顶部摘要并可点击定位，服务端错误在表单顶部提示。
 
 ## 10. 响应式与无障碍
 

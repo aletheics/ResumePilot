@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { ResumeData } from '../../types/resume';
 import { contactList, formatRange, hasContent, intentList } from './shared';
 
-const ACCENT = '#6254F5';
+const ACCENT = '#0E9F8E';
 
 function BulletList({ items }: { items: string[] }) {
   const list = items.filter((item) => item.trim());
@@ -28,7 +28,7 @@ function BulletList({ items }: { items: string[] }) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-4">
-      <h2 className="mb-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-bold tracking-wide text-[#5144E5] ring-1 ring-[#6254F5]/20" style={{ backgroundColor: '#EEECFF' }}>
+      <h2 className="mb-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-bold tracking-wide text-[#0B8577] ring-1 ring-[#0E9F8E]/20" style={{ backgroundColor: '#DFF5F1' }}>
         {title}
       </h2>
       {children}
@@ -50,7 +50,7 @@ export function CampusTemplate({ data }: { data: ResumeData }) {
         </div>
       ) : null}
 
-      <header className="rounded-2xl px-5 py-4" style={{ backgroundColor: '#F1EFFE' }}>
+      <header className="rounded-2xl px-5 py-4" style={{ backgroundColor: '#E6F8F4' }}>
         <div className="flex items-start justify-between gap-5">
           <div>
             <h1 className="text-[24px] leading-tight font-bold text-neutral-900">
@@ -196,8 +196,8 @@ export function CampusTemplate({ data }: { data: ResumeData }) {
             {data.skills.map((skill) => (
               <span
                 key={skill}
-                className="rounded-full px-2 py-0.5 text-[11.5px] text-[#5144E5]"
-                style={{ backgroundColor: '#F5F3FF' }}
+                className="rounded-full px-2 py-0.5 text-[11.5px] text-[#0B8577]"
+                style={{ backgroundColor: '#EEF9F7' }}
               >
                 {skill}
               </span>

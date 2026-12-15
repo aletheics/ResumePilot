@@ -127,21 +127,21 @@ export function CareerPage() {
               value={stats.completion}
               suffix="%"
               hint="信息越完整，越容易通过筛选"
-              color="#6254F5"
+              color="#0E9F8E"
             />
             <MetricCard
               label="格式健康度"
               value={stats.report.score}
               suffix="分"
               hint={`${stats.report.findings.length} 条待处理建议`}
-              color="#9690FF"
+              color="#5CC9BB"
             />
             <MetricCard
               label="技能储备"
               value={stats.skills}
               suffix="项"
               hint="与目标岗位对齐的技能关键词"
-              color="#9ADFD1"
+              color="#7EE0D2"
             />
             <MetricCard
               label="成果量化率"

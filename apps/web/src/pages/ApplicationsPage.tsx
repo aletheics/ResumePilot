@@ -51,7 +51,7 @@ const EMPTY_FORM: FormState = {
   notes: '',
 };
 
-const AVATAR_COLORS = ['#6254F5', '#9690FF', '#FFB29C', '#9ADFD1', '#A9C8FF', '#514DE8'];
+const AVATAR_COLORS = ['#0E9F8E', '#5CC9BB', '#FF8E72', '#7EE0D2', '#A9C8FF', '#0A7C70'];
 const FIELD_LABEL = 'text-xs font-medium text-muted-foreground';
 
 function colorFor(text: string): string {
@@ -229,7 +229,7 @@ export function ApplicationsPage() {
                 <ul className="space-y-2.5">
                   {column.items.map((item) => (
                     <li key={item.id}>
-                      <article className="card-hover group rounded-xl border border-border/80 bg-card p-3 shadow-[0_6px_18px_-16px_rgba(55,50,130,0.3)]">
+                      <article className="card-hover group rounded-xl border border-border/80 bg-card p-3 shadow-[0_6px_18px_-16px_rgba(14,80,72,0.26)]">
                         <div className="flex items-start gap-2.5">
                           <span
                             className="flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white"

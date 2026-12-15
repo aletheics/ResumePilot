@@ -1,7 +1,7 @@
 import type { ResumeData } from '../../types/resume';
 import { contactList, formatRange, hasContent, intentList } from './shared';
 
-const SIDEBAR_BG = '#252640';
+const SIDEBAR_BG = '#1D2E2C';
 const ACCENT = '#A9C8FF';
 
 function BulletList({ items }: { items: string[] }) {

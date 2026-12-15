@@ -11,8 +11,8 @@ export function AuthHeroVisual() {
             <linearGradient id="orbit-stroke" x1="40" y1="300" x2="520" y2="100" gradientUnits="userSpaceOnUse">
               <stop stopColor="#FFFFFF" stopOpacity="0.9" />
               <stop offset="0.45" stopColor="#FFD3C6" stopOpacity="0.78" />
-              <stop offset="0.72" stopColor="#C9C3FA" stopOpacity="0.68" />
-              <stop offset="1" stopColor="#A9B8FF" stopOpacity="0.2" />
+              <stop offset="0.72" stopColor="#A6E6DC" stopOpacity="0.68" />
+              <stop offset="1" stopColor="#A9C8FF" stopOpacity="0.2" />
             </linearGradient>
             <linearGradient id="spark-auth" x1="0" y1="0" x2="1" y2="1">
               <stop stopColor="#FFEDE6" />
@@ -21,8 +21,8 @@ export function AuthHeroVisual() {
             </linearGradient>
             <radialGradient id="ribbon-glow" cx="0.5" cy="0.5" r="0.5">
               <stop stopColor="#FFFFFF" stopOpacity="0.88" />
-              <stop offset="0.55" stopColor="#D9D6FF" stopOpacity="0.36" />
-              <stop offset="1" stopColor="#D9D6FF" stopOpacity="0" />
+              <stop offset="0.55" stopColor="#D3F4EE" stopOpacity="0.36" />
+              <stop offset="1" stopColor="#D3F4EE" stopOpacity="0" />
             </radialGradient>
           </defs>
 

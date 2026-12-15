@@ -135,7 +135,7 @@ export interface SectionCardProps {
 
 export function SectionCard({ title, description, action, children, id }: SectionCardProps) {
   return (
-    <Card id={id} className="scrollbar-none gap-0 rounded-2xl border border-border/70 bg-card p-0 shadow-[0_10px_28px_-24px_rgba(55,50,130,0.28)] ring-0 scroll-mt-24">
+    <Card id={id} className="scrollbar-none gap-0 rounded-2xl border border-border/70 bg-card p-0 shadow-[0_10px_28px_-24px_rgba(14,80,72,0.24)] ring-0 scroll-mt-24">
       <CardHeader className="p-4 pb-3">
         <CardTitle className="text-sm">{title}</CardTitle>
         {description ? <CardDescription className="text-xs">{description}</CardDescription> : null}

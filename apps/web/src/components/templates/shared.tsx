@@ -1,7 +1,7 @@
 import type { ResumeData } from '../../types/resume';
 
 /** 品牌靛紫强调色，用于模板中的栏目标记与分隔 */
-export const RESUME_ACCENT = '#6254F5';
+export const RESUME_ACCENT = '#0E9F8E';
 
 export function formatRange(start: string, end: string): string {
   if (!start && !end) return '';

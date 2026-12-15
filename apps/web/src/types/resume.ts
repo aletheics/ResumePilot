@@ -191,7 +191,7 @@ export const APPLICATION_STAGES: Array<{
   dot: string;
   badge: string;
 }> = [
-  { id: 'wishlist', label: '想投', dot: 'bg-[#9690FF]', badge: 'bg-brand-light text-primary' },
+  { id: 'wishlist', label: '想投', dot: 'bg-[#5CC9BB]', badge: 'bg-brand-light text-primary' },
   { id: 'applied', label: '已投递', dot: 'bg-[#6B93D6]', badge: 'bg-[#EAF1FF] text-[#4A7BD6]' },
   { id: 'screening', label: '笔试/筛选', dot: 'bg-primary', badge: 'bg-brand-light text-primary' },
   { id: 'interview', label: '面试中', dot: 'bg-[#E08A6F]', badge: 'bg-peach-light text-[#C96A52]' },

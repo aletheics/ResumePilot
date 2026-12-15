@@ -50,8 +50,8 @@ function SidebarDecoration() {
       >
         <defs>
           <linearGradient id="side-lavender" x1="24" y1="200" x2="128" y2="56" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#CEC7FF" />
-            <stop offset="1" stopColor="#DED9FF" stopOpacity="0.72" />
+            <stop stopColor="#B9EDE6" />
+            <stop offset="1" stopColor="#D6F5F0" stopOpacity="0.72" />
           </linearGradient>
           <linearGradient id="side-peach" x1="72" y1="80" x2="220" y2="176" gradientUnits="userSpaceOnUse">
             <stop stopColor="#FFC6B7" stopOpacity="0.8" />

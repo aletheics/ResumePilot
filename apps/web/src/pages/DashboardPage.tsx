@@ -108,7 +108,7 @@ function AiDecor() {
         </linearGradient>
         <linearGradient id="ai-decor-b" x1="20" y1="95" x2="115" y2="35" gradientUnits="userSpaceOnUse">
           <stop stopColor="#A99FFF" stopOpacity="0.48" />
-          <stop offset="1" stopColor="#F1EEFF" stopOpacity="0.05" />
+          <stop offset="1" stopColor="#E6F8F4" stopOpacity="0.05" />
         </linearGradient>
       </defs>
       <path d="M14 96C46 88 54 62 82 58C106 55 112 32 138 24L150 96H14Z" fill="url(#ai-decor-a)" />
@@ -134,7 +134,7 @@ function InternDecor() {
       <defs>
         <linearGradient id="intern-decor-a" x1="90" y1="96" x2="150" y2="38" gradientUnits="userSpaceOnUse">
           <stop stopColor="#A9E7DA" stopOpacity="0.78" />
-          <stop offset="1" stopColor="#E8F8F3" stopOpacity="0.08" />
+          <stop offset="1" stopColor="#E6F8F4" stopOpacity="0.08" />
         </linearGradient>
         <linearGradient id="intern-decor-b" x1="62" y1="96" x2="120" y2="42" gradientUnits="userSpaceOnUse">
           <stop stopColor="#C5F1E7" stopOpacity="0.62" />
@@ -146,7 +146,7 @@ function InternDecor() {
       <path
         d="M120 42C118 66 108 86 92 96"
         fill="none"
-        stroke="#9ADFD1"
+        stroke="#7EE0D2"
         strokeOpacity="0.5"
         strokeWidth="1.5"
       />
@@ -159,7 +159,7 @@ function SparkleMark({ className }: { className?: string }) {
     <svg viewBox="0 0 40 40" className={cn('size-8 shrink-0 xl:size-9', className)} aria-hidden="true">
       <defs>
         <linearGradient id="spark-coral" x1="4" y1="36" x2="34" y2="6" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#FFB29C" />
+          <stop stopColor="#FF8E72" />
           <stop offset="1" stopColor="#FF7F6C" />
         </linearGradient>
       </defs>
@@ -169,7 +169,7 @@ function SparkleMark({ className }: { className?: string }) {
       />
       <path
         d="M33 28C33.6 31 35 32.4 38 33C35 33.6 33.6 35 33 38C32.4 35 31 33.6 28 33C31 32.4 32.4 31 33 28Z"
-        fill="#FFB29C"
+        fill="#FF8E72"
         fillOpacity="0.8"
       />
     </svg>
@@ -191,9 +191,9 @@ function ProgressRing({ value }: { value: number | null }) {
       <svg viewBox="0 0 112 112" className="h-full w-full -rotate-90">
         <defs>
           <linearGradient id="completion-ring" x1="16" y1="96" x2="96" y2="16" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#6254F5" />
-            <stop offset="0.55" stopColor="#7D70FA" />
-            <stop offset="1" stopColor="#A7A0FF" />
+            <stop stopColor="#0E9F8E" />
+            <stop offset="0.55" stopColor="#2FBBA8" />
+            <stop offset="1" stopColor="#7EE0D2" />
           </linearGradient>
         </defs>
         <circle cx="56" cy="56" r={radius} fill="none" strokeWidth="10" className="stroke-brand-light" />
@@ -431,7 +431,7 @@ export function DashboardPage() {
                 alt=""
                 width={512}
                 height={512}
-                className="h-auto w-full select-none drop-shadow-[0_16px_30px_rgba(98,84,245,0.14)]"
+                className="h-auto w-full select-none drop-shadow-[0_16px_30px_rgba(14,159,142,0.16)]"
               />
               <SparkleMark className="absolute -top-1 -right-1 size-6 rotate-12 opacity-95 xl:size-7" />
             </div>

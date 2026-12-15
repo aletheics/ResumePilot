@@ -52,7 +52,7 @@ export function TwoColumnTemplate({ data }: { data: ResumeData }) {
         </div>
       ) : null}
 
-      <aside className="flex w-[31%] shrink-0 flex-col gap-5 border-r border-neutral-200 bg-[#F7F7FD] px-6 py-9">
+      <aside className="flex w-[31%] shrink-0 flex-col gap-5 border-r border-neutral-200 bg-[#F5FAF9] px-6 py-9">
         <div>
           <h1 className="text-[21px] leading-tight font-bold text-neutral-900">
             {basics.name || '你的姓名'}

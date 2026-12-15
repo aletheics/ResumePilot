@@ -57,20 +57,20 @@ function TemplateThumb({ template }: { template: TemplateId }) {
   if (template === 'two-column') {
     return (
       <div className="flex h-32 w-full overflow-hidden rounded-lg border border-border bg-white p-2">
-        <div className="flex w-[32%] flex-col gap-1 rounded-sm bg-[#F2F2FA] p-1.5">
-          <div className="h-2 w-3/4 rounded bg-[#6254F5]/70" />
-          <div className="h-1 w-full rounded bg-[#D5D5E2]" />
-          <div className="h-1 w-5/6 rounded bg-[#D5D5E2]" />
-          <div className="mt-1 h-1 w-2/3 rounded bg-[#9690FF]/60" />
-          <div className="h-1 w-full rounded bg-[#D5D5E2]" />
+        <div className="flex w-[32%] flex-col gap-1 rounded-sm bg-[#F1F6F5] p-1.5">
+          <div className="h-2 w-3/4 rounded bg-[#0E9F8E]/70" />
+          <div className="h-1 w-full rounded bg-[#CFDEDB]" />
+          <div className="h-1 w-5/6 rounded bg-[#CFDEDB]" />
+          <div className="mt-1 h-1 w-2/3 rounded bg-[#5CC9BB]/60" />
+          <div className="h-1 w-full rounded bg-[#CFDEDB]" />
         </div>
         <div className="flex flex-1 flex-col gap-1 p-1.5">
-          <div className="h-1.5 w-1/3 rounded bg-[#6254F5]/60" />
-          <div className="h-1 w-full rounded bg-[#E3E3EE]" />
-          <div className="h-1 w-5/6 rounded bg-[#E3E3EE]" />
-          <div className="mt-1 h-1.5 w-2/5 rounded bg-[#6254F5]/60" />
-          <div className="h-1 w-full rounded bg-[#E3E3EE]" />
-          <div className="h-1 w-11/12 rounded bg-[#E3E3EE]" />
+          <div className="h-1.5 w-1/3 rounded bg-[#0E9F8E]/60" />
+          <div className="h-1 w-full rounded bg-[#E2ECEA]" />
+          <div className="h-1 w-5/6 rounded bg-[#E2ECEA]" />
+          <div className="mt-1 h-1.5 w-2/5 rounded bg-[#0E9F8E]/60" />
+          <div className="h-1 w-full rounded bg-[#E2ECEA]" />
+          <div className="h-1 w-11/12 rounded bg-[#E2ECEA]" />
         </div>
       </div>
     );
@@ -78,30 +78,30 @@ function TemplateThumb({ template }: { template: TemplateId }) {
   if (template === 'modern') {
     return (
       <div className="flex h-32 w-full flex-col gap-1.5 rounded-lg border border-border bg-white p-2.5">
-        <div className="h-2.5 w-2/5 rounded bg-[#252640]" />
-        <div className="h-1 w-1/3 rounded bg-[#D5D5E2]" />
-        <div className="mt-1.5 h-px w-full bg-[#EAEAF2]" />
-        <div className="h-1 w-1/4 rounded bg-[#9690FF]/70" />
-        <div className="h-1 w-full rounded bg-[#E3E3EE]" />
-        <div className="h-1 w-5/6 rounded bg-[#E3E3EE]" />
-        <div className="mt-1 h-px w-full bg-[#EAEAF2]" />
-        <div className="h-1 w-1/4 rounded bg-[#9690FF]/70" />
-        <div className="h-1 w-11/12 rounded bg-[#E3E3EE]" />
+        <div className="h-2.5 w-2/5 rounded bg-[#1D2E2C]" />
+        <div className="h-1 w-1/3 rounded bg-[#CFDEDB]" />
+        <div className="mt-1.5 h-px w-full bg-[#E4EEEB]" />
+        <div className="h-1 w-1/4 rounded bg-[#5CC9BB]/70" />
+        <div className="h-1 w-full rounded bg-[#E2ECEA]" />
+        <div className="h-1 w-5/6 rounded bg-[#E2ECEA]" />
+        <div className="mt-1 h-px w-full bg-[#E4EEEB]" />
+        <div className="h-1 w-1/4 rounded bg-[#5CC9BB]/70" />
+        <div className="h-1 w-11/12 rounded bg-[#E2ECEA]" />
       </div>
     );
   }
   if (template === 'campus') {
     return (
       <div className="flex h-32 w-full flex-col gap-1.5 rounded-lg border border-border bg-white p-2.5">
-        <div className="flex items-center justify-between rounded-md bg-[#F1EFFE] px-1.5 py-1.5">
-          <div className="h-2 w-1/3 rounded bg-[#252640]" />
+        <div className="flex items-center justify-between rounded-md bg-[#E6F8F4] px-1.5 py-1.5">
+          <div className="h-2 w-1/3 rounded bg-[#1D2E2C]" />
           <div className="h-1 w-1/4 rounded bg-[#C5C4DE]" />
         </div>
-        <div className="h-1.5 w-1/4 rounded-full bg-[#6254F5]/70" />
-        <div className="h-1 w-full rounded bg-[#E3E3EE]" />
-        <div className="h-1 w-5/6 rounded bg-[#E3E3EE]" />
-        <div className="h-1.5 w-1/5 rounded-full bg-[#6254F5]/70" />
-        <div className="h-1 w-full rounded bg-[#E3E3EE]" />
+        <div className="h-1.5 w-1/4 rounded-full bg-[#0E9F8E]/70" />
+        <div className="h-1 w-full rounded bg-[#E2ECEA]" />
+        <div className="h-1 w-5/6 rounded bg-[#E2ECEA]" />
+        <div className="h-1.5 w-1/5 rounded-full bg-[#0E9F8E]/70" />
+        <div className="h-1 w-full rounded bg-[#E2ECEA]" />
       </div>
     );
   }
@@ -109,15 +109,15 @@ function TemplateThumb({ template }: { template: TemplateId }) {
     return (
       <div className="flex h-32 w-full overflow-hidden rounded-lg border border-border bg-white p-2">
         <div className="flex flex-1 flex-col gap-1 p-1.5">
-          <div className="h-2 w-1/2 rounded bg-[#252640]" />
-          <div className="h-1 w-1/3 rounded bg-[#D5D5E2]" />
-          <div className="mt-1 h-1.5 w-1/3 rounded bg-[#252640]/70" />
-          <div className="h-1 w-full rounded bg-[#E3E3EE]" />
-          <div className="h-1 w-5/6 rounded bg-[#E3E3EE]" />
-          <div className="h-1.5 w-1/3 rounded bg-[#252640]/70" />
-          <div className="h-1 w-full rounded bg-[#E3E3EE]" />
+          <div className="h-2 w-1/2 rounded bg-[#1D2E2C]" />
+          <div className="h-1 w-1/3 rounded bg-[#CFDEDB]" />
+          <div className="mt-1 h-1.5 w-1/3 rounded bg-[#1D2E2C]/70" />
+          <div className="h-1 w-full rounded bg-[#E2ECEA]" />
+          <div className="h-1 w-5/6 rounded bg-[#E2ECEA]" />
+          <div className="h-1.5 w-1/3 rounded bg-[#1D2E2C]/70" />
+          <div className="h-1 w-full rounded bg-[#E2ECEA]" />
         </div>
-        <div className="flex w-[30%] flex-col gap-1 rounded-sm bg-[#252640] p-1.5">
+        <div className="flex w-[30%] flex-col gap-1 rounded-sm bg-[#1D2E2C] p-1.5">
           <div className="h-1.5 w-2/3 rounded bg-white/60" />
           <div className="h-1 w-full rounded bg-white/25" />
           <div className="h-1 w-5/6 rounded bg-white/25" />
@@ -130,48 +130,48 @@ function TemplateThumb({ template }: { template: TemplateId }) {
   if (template === 'academic') {
     return (
       <div className="flex h-32 w-full flex-col gap-1.5 rounded-lg border border-border bg-white p-2.5">
-        <div className="mx-auto h-2 w-1/3 rounded bg-[#252640]" />
-        <div className="mx-auto h-1 w-1/2 rounded bg-[#D5D5E2]" />
-        <div className="mt-1 h-px w-full bg-[#252640]" />
-        <div className="h-1.5 w-1/4 rounded bg-[#252640]/75" />
-        <div className="h-1 w-full rounded bg-[#E3E3EE]" />
-        <div className="h-1 w-5/6 rounded bg-[#E3E3EE]" />
-        <div className="h-px w-full bg-[#252640]" />
-        <div className="h-1.5 w-1/4 rounded bg-[#252640]/75" />
-        <div className="h-1 w-11/12 rounded bg-[#E3E3EE]" />
+        <div className="mx-auto h-2 w-1/3 rounded bg-[#1D2E2C]" />
+        <div className="mx-auto h-1 w-1/2 rounded bg-[#CFDEDB]" />
+        <div className="mt-1 h-px w-full bg-[#1D2E2C]" />
+        <div className="h-1.5 w-1/4 rounded bg-[#1D2E2C]/75" />
+        <div className="h-1 w-full rounded bg-[#E2ECEA]" />
+        <div className="h-1 w-5/6 rounded bg-[#E2ECEA]" />
+        <div className="h-px w-full bg-[#1D2E2C]" />
+        <div className="h-1.5 w-1/4 rounded bg-[#1D2E2C]/75" />
+        <div className="h-1 w-11/12 rounded bg-[#E2ECEA]" />
       </div>
     );
   }
   if (template === 'mono') {
     return (
       <div className="flex h-32 w-full flex-col gap-1.5 rounded-lg border border-border bg-white p-2.5">
-        <div className="h-1 w-full bg-[#252640]" />
-        <div className="h-2 w-1/2 rounded bg-[#252640]" />
-        <div className="h-1 w-1/3 rounded bg-[#D5D5E2]" />
-        <div className="mt-1 h-1.5 w-1/4 border-b-2 border-[#252640]" />
-        <div className="h-1 w-full rounded bg-[#E3E3EE]" />
-        <div className="h-1 w-5/6 rounded bg-[#E3E3EE]" />
-        <div className="h-1.5 w-1/4 border-b-2 border-[#252640]" />
-        <div className="h-1 w-full rounded bg-[#E3E3EE]" />
+        <div className="h-1 w-full bg-[#1D2E2C]" />
+        <div className="h-2 w-1/2 rounded bg-[#1D2E2C]" />
+        <div className="h-1 w-1/3 rounded bg-[#CFDEDB]" />
+        <div className="mt-1 h-1.5 w-1/4 border-b-2 border-[#1D2E2C]" />
+        <div className="h-1 w-full rounded bg-[#E2ECEA]" />
+        <div className="h-1 w-5/6 rounded bg-[#E2ECEA]" />
+        <div className="h-1.5 w-1/4 border-b-2 border-[#1D2E2C]" />
+        <div className="h-1 w-full rounded bg-[#E2ECEA]" />
       </div>
     );
   }
   return (
     <div className="flex h-32 w-full flex-col gap-1.5 rounded-lg border border-border bg-white p-2.5">
-      <div className="h-2.5 w-1/2 rounded bg-[#252640]" />
-      <div className="h-1 w-1/3 rounded bg-[#D5D5E2]" />
+      <div className="h-2.5 w-1/2 rounded bg-[#1D2E2C]" />
+      <div className="h-1 w-1/3 rounded bg-[#CFDEDB]" />
       <div className="mt-1 flex items-center gap-1">
-        <div className="h-2 w-0.5 rounded bg-[#6254F5]" />
-        <div className="h-1.5 w-1/4 rounded bg-[#6254F5]/70" />
+        <div className="h-2 w-0.5 rounded bg-[#0E9F8E]" />
+        <div className="h-1.5 w-1/4 rounded bg-[#0E9F8E]/70" />
       </div>
-      <div className="h-1 w-full rounded bg-[#E3E3EE]" />
-      <div className="h-1 w-5/6 rounded bg-[#E3E3EE]" />
+      <div className="h-1 w-full rounded bg-[#E2ECEA]" />
+      <div className="h-1 w-5/6 rounded bg-[#E2ECEA]" />
       <div className="flex items-center gap-1">
-        <div className="h-2 w-0.5 rounded bg-[#6254F5]" />
-        <div className="h-1.5 w-1/4 rounded bg-[#6254F5]/70" />
+        <div className="h-2 w-0.5 rounded bg-[#0E9F8E]" />
+        <div className="h-1.5 w-1/4 rounded bg-[#0E9F8E]/70" />
       </div>
-      <div className="h-1 w-full rounded bg-[#E3E3EE]" />
-      <div className="h-1 w-2/3 rounded bg-[#E3E3EE]" />
+      <div className="h-1 w-full rounded bg-[#E2ECEA]" />
+      <div className="h-1 w-2/3 rounded bg-[#E2ECEA]" />
     </div>
   );
 }

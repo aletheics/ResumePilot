@@ -42,7 +42,7 @@ export function AuthBackdrop() {
         {/* 左下淡紫山丘 */}
         <path
           d="M-60 1040V920C120 850 300 878 490 946C640 998 790 1032 1040 1040Z"
-          fill="#D5D6FB"
+          fill="#CDEBE6"
           fillOpacity="0.5"
         />
         <path
@@ -110,11 +110,11 @@ function AuthSkyline() {
     >
       <defs>
         <linearGradient id="auth-city" x1="0" y1="60" x2="0" y2="250" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#BEC0EF" stopOpacity="0.58" />
+          <stop stopColor="#B7DAD4" stopOpacity="0.58" />
           <stop offset="1" stopColor="#E6E7FC" stopOpacity="0.24" />
         </linearGradient>
         <linearGradient id="auth-city-near" x1="0" y1="180" x2="0" y2="250" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#B2B4E9" stopOpacity="0.5" />
+          <stop stopColor="#A8CFC8" stopOpacity="0.5" />
           <stop offset="1" stopColor="#DEDFFA" stopOpacity="0.22" />
         </linearGradient>
         <filter id="auth-cloud-blur" x="-40%" y="-80%" width="180%" height="260%">

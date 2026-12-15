@@ -8,59 +8,59 @@
   --font-sans: 'Inter', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
 
   /* ResumePilot Brand tokens */
-  --color-brand: #6254F5;
-  --color-brand-hover: #5144E5;
-  --color-brand-light: #EEECFF;
-  --color-brand-soft: #F5F3FF;
-  --color-violet-2: #9690FF;
-  --color-violet-deep: #514DE8;
-  --color-mint: #9ADFD1;
-  --color-mint-light: #E8F8F3;
-  --color-peach: #FFB29C;
+  --color-brand: #0E9F8E;
+  --color-brand-hover: #0B8577;
+  --color-brand-light: #DFF5F1;
+  --color-brand-soft: #EEF9F7;
+  --color-violet-2: #5CC9BB;
+  --color-violet-deep: #0A7C70;
+  --color-mint: #7EE0D2;
+  --color-mint-light: #E6F8F4;
+  --color-peach: #FF8E72;
   --color-peach-light: #FFF0EA;
   --color-sky: #A9C8FF;
 
-  /* 登录后工作台外壳与语义色（均由品牌色系派生） */
-  --color-shell: #EFEFFC;
-  --color-dash: #F5F4FE;
-  --color-ink: #1E1F3D;
-  --color-coral: #FF8B78;
-  --color-success: #2E9A86;
-  --color-warning: #C96A52;
+  /* 登录后工作台外壳与语义色（均由青绿 + 珊瑚橙品牌色系派生） */
+  --color-shell: #E8F3F1;
+  --color-dash: #F4FBF9;
+  --color-ink: #172B29;
+  --color-coral: #FF8E72;
+  --color-success: #178C7B;
+  --color-warning: #C97A2B;
 
   /* 登录 / 注册页专用中性色（均落在品牌色系内） */
-  --color-auth-ink: #565B82;
-  --color-field: #D4D4EA;
-  --color-placeholder: #8E91AC;
+  --color-auth-ink: #47615E;
+  --color-field: #CBDAD7;
+  --color-placeholder: #8FA3A1;
 
   /* 阴影层级 */
-  --shadow-soft: 0 6px 20px -12px rgba(37, 38, 64, 0.22);
-  --shadow-card: 0 18px 36px -24px rgba(55, 50, 130, 0.2), 0 2px 8px -4px rgba(55, 50, 130, 0.06);
-  --shadow-shell: 0 32px 80px -38px rgba(78, 66, 190, 0.34);
-  --shadow-cta: 0 12px 24px -12px rgba(98, 84, 245, 0.58);
-  --shadow-panel: 0 24px 60px -28px rgba(31, 32, 64, 0.38);
-  --shadow-auth: 0 36px 80px -42px rgba(86, 82, 170, 0.42), 0 4px 16px -8px rgba(86, 82, 170, 0.12);
-  --shadow-field: 0 1px 2px rgba(37, 38, 64, 0.04);
+  --shadow-soft: 0 6px 20px -12px rgba(18, 52, 47, 0.2);
+  --shadow-card: 0 18px 36px -24px rgba(14, 80, 72, 0.18), 0 2px 8px -4px rgba(14, 80, 72, 0.06);
+  --shadow-shell: 0 32px 80px -38px rgba(12, 92, 82, 0.3);
+  --shadow-cta: 0 12px 24px -12px rgba(14, 159, 142, 0.5);
+  --shadow-panel: 0 24px 60px -28px rgba(15, 42, 39, 0.36);
+  --shadow-auth: 0 36px 80px -42px rgba(20, 96, 88, 0.36), 0 4px 16px -8px rgba(20, 96, 88, 0.12);
+  --shadow-field: 0 1px 2px rgba(18, 52, 47, 0.04);
 }
 
 :root {
   /* 品牌渐变 */
-  --gradient-brand: linear-gradient(135deg, #6254F5 0%, #9690FF 45%, #A9C8FF 100%);
-  --gradient-growth: linear-gradient(135deg, #9ADFD1 0%, #A9C8FF 100%);
-  --gradient-warm: linear-gradient(135deg, #FFB29C 0%, #FFD2C5 100%);
-  --gradient-hero: linear-gradient(135deg, #F1EEFF 0%, #F7F7FD 55%, #EAF7FA 100%);
+  --gradient-brand: linear-gradient(135deg, #0E9F8E 0%, #5CC9BB 45%, #A9C8FF 100%);
+  --gradient-growth: linear-gradient(135deg, #7EE0D2 0%, #A9C8FF 100%);
+  --gradient-warm: linear-gradient(135deg, #FF8E72 0%, #FFD2C5 100%);
+  --gradient-hero: linear-gradient(135deg, #E6F8F4 0%, #F5FAF9 55%, #FFF4EF 100%);
   --gradient-shell:
-    linear-gradient(180deg, #E9ECF7 0%, #F1F2FA 100%);
+    linear-gradient(180deg, #E7F2F0 0%, #F0F8F6 100%);
   --gradient-dashboard:
-    radial-gradient(rgba(98, 84, 245, 0.07) 1px, transparent 1.2px),
-    linear-gradient(180deg, #FCFCFF 0%, #F6F6FC 100%);
-  --gradient-cta: linear-gradient(180deg, #6F61F7 0%, #5B4CF2 100%);
-  --gradient-bar: linear-gradient(180deg, #6254F5 0%, #9B94FF 100%);
+    radial-gradient(rgba(14, 159, 142, 0.075) 1px, transparent 1.2px),
+    linear-gradient(180deg, #FCFEFE 0%, #F2FAF8 100%);
+  --gradient-cta: linear-gradient(180deg, #17B29F 0%, #0E9F8E 100%);
+  --gradient-bar: linear-gradient(180deg, #0E9F8E 0%, #66D7C8 100%);
   --gradient-auth:
-    radial-gradient(54% 62% at 90% 4%, rgba(190, 212, 255, 0.62) 0%, rgba(190, 212, 255, 0) 70%),
-    radial-gradient(52% 56% at 102% 100%, rgba(255, 188, 168, 0.52) 0%, rgba(255, 188, 168, 0) 72%),
-    radial-gradient(48% 42% at 0% 100%, rgba(182, 184, 255, 0.4) 0%, rgba(182, 184, 255, 0) 72%),
-    linear-gradient(124deg, #E7E7FC 0%, #E9EBFD 36%, #F0F0FD 66%, #F4EFFA 100%);
+    radial-gradient(54% 62% at 90% 4%, rgba(126, 224, 210, 0.55) 0%, rgba(126, 224, 210, 0) 70%),
+    radial-gradient(52% 56% at 102% 100%, rgba(255, 142, 114, 0.45) 0%, rgba(255, 142, 114, 0) 72%),
+    radial-gradient(48% 42% at 0% 100%, rgba(169, 200, 255, 0.4) 0%, rgba(169, 200, 255, 0) 72%),
+    linear-gradient(124deg, #E4F6F2 0%, #E9FAF7 36%, #F1FAF8 66%, #FBF3EF 100%);
 }
 
 @theme inline {
@@ -106,85 +106,85 @@
 }
 
 :root {
-  --background: #F7F7FD;
-  --foreground: #252640;
+  --background: #F5FAF9;
+  --foreground: #1D2E2C;
   --card: #FFFFFF;
-  --card-foreground: #252640;
+  --card-foreground: #1D2E2C;
   --popover: #FFFFFF;
-  --popover-foreground: #252640;
-  --primary: #6254F5;
+  --popover-foreground: #1D2E2C;
+  --primary: #0E9F8E;
   --primary-foreground: #FFFFFF;
-  --secondary: #F2F2FA;
-  --secondary-foreground: #252640;
-  --muted: #F2F2FA;
-  --muted-foreground: #6B6D86;
-  --accent: #EEECFF;
-  --accent-foreground: #5144E5;
+  --secondary: #F1F6F5;
+  --secondary-foreground: #1D2E2C;
+  --muted: #F1F6F5;
+  --muted-foreground: #5F7370;
+  --accent: #DFF5F1;
+  --accent-foreground: #0B8577;
   --destructive: #E5484D;
   --destructive-foreground: #FFFFFF;
-  --border: #EAEAF2;
-  --input: #EAEAF2;
-  --ring: #6254F5;
-  --chart-1: #6254F5;
-  --chart-2: #9690FF;
-  --chart-3: #9ADFD1;
+  --border: #E4EEEB;
+  --input: #E4EEEB;
+  --ring: #0E9F8E;
+  --chart-1: #0E9F8E;
+  --chart-2: #5CC9BB;
+  --chart-3: #7EE0D2;
   --chart-4: #A9C8FF;
-  --chart-5: #FFB29C;
+  --chart-5: #FF8E72;
   --radius: 0.75rem;
   --sidebar: #FFFFFF;
-  --sidebar-foreground: #252640;
-  --sidebar-primary: #6254F5;
+  --sidebar-foreground: #1D2E2C;
+  --sidebar-primary: #0E9F8E;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #EEECFF;
-  --sidebar-accent-foreground: #5144E5;
-  --sidebar-border: #EAEAF2;
-  --sidebar-ring: #6254F5;
+  --sidebar-accent: #DFF5F1;
+  --sidebar-accent-foreground: #0B8577;
+  --sidebar-border: #E4EEEB;
+  --sidebar-ring: #0E9F8E;
 }
 
 .dark {
-  --background: #18182B;
-  --foreground: #F3F3FB;
-  --card: #20203A;
-  --card-foreground: #F3F3FB;
-  --popover: #24243F;
-  --popover-foreground: #F3F3FB;
-  --primary: #8E83FF;
-  --primary-foreground: #14132B;
-  --secondary: #2A2A47;
-  --secondary-foreground: #F3F3FB;
-  --muted: #2A2A47;
-  --muted-foreground: #A3A5C2;
-  --accent: #2E2A5A;
-  --accent-foreground: #C9C2FF;
+  --background: #0F1B1A;
+  --foreground: #ECF5F3;
+  --card: #152624;
+  --card-foreground: #ECF5F3;
+  --popover: #1A2F2C;
+  --popover-foreground: #ECF5F3;
+  --primary: #2FC4B0;
+  --primary-foreground: #06201C;
+  --secondary: #1C3330;
+  --secondary-foreground: #ECF5F3;
+  --muted: #1C3330;
+  --muted-foreground: #9CB5B1;
+  --accent: #1E403B;
+  --accent-foreground: #8DE3D3;
   --destructive: #F0777B;
-  --border: #33335A;
-  --input: #3B3B63;
-  --ring: #8E83FF;
-  --chart-1: #8E83FF;
-  --chart-2: #B4AEFF;
-  --chart-3: #9ADFD1;
+  --border: #27423F;
+  --input: #2E4D49;
+  --ring: #2FC4B0;
+  --chart-1: #2FC4B0;
+  --chart-2: #6AD8C9;
+  --chart-3: #7EE0D2;
   --chart-4: #A9C8FF;
-  --chart-5: #FFB29C;
-  --sidebar: #20203A;
-  --sidebar-foreground: #F3F3FB;
-  --sidebar-primary: #8E83FF;
-  --sidebar-primary-foreground: #14132B;
-  --sidebar-accent: #2E2A5A;
-  --sidebar-accent-foreground: #C9C2FF;
-  --sidebar-border: #33335A;
-  --sidebar-ring: #8E83FF;
+  --chart-5: #FF8E72;
+  --sidebar: #152624;
+  --sidebar-foreground: #ECF5F3;
+  --sidebar-primary: #2FC4B0;
+  --sidebar-primary-foreground: #06201C;
+  --sidebar-accent: #1E403B;
+  --sidebar-accent-foreground: #8DE3D3;
+  --sidebar-border: #27423F;
+  --sidebar-ring: #2FC4B0;
   /* 自定义品牌 token 的暗色覆盖 */
-  --color-shell: #101022;
-  --color-dash: #16162C;
-  --color-ink: #F3F3FB;
-  --color-auth-ink: #C9CBE6;
-  --color-field: #3B3B63;
-  --color-placeholder: #8E90B0;
-  --gradient-shell: linear-gradient(180deg, #0F0F21 0%, #15152D 100%);
+  --color-shell: #0A1514;
+  --color-dash: #10201E;
+  --color-ink: #ECF5F3;
+  --color-auth-ink: #B7CCC8;
+  --color-field: #35524E;
+  --color-placeholder: #8AA6A2;
+  --gradient-shell: linear-gradient(180deg, #0A1413 0%, #112220 100%);
   --gradient-dashboard:
-    radial-gradient(rgba(142, 131, 255, 0.09) 1px, transparent 1.2px),
-    linear-gradient(180deg, #18182E 0%, #131327 100%);
-  --gradient-cta: linear-gradient(180deg, #7E70FF 0%, #6A5BF5 100%);
+    radial-gradient(rgba(47, 196, 176, 0.09) 1px, transparent 1.2px),
+    linear-gradient(180deg, #132523 0%, #0E1B1A 100%);
+  --gradient-cta: linear-gradient(180deg, #2FC4B0 0%, #1AAE99 100%);
 }
 
 @layer base {
@@ -210,8 +210,8 @@
   }
 
   ::selection {
-    background: #EEECFF;
-    color: #252640;
+    background: #DFF5F1;
+    color: #1D2E2C;
   }
 }
 
@@ -295,7 +295,7 @@
 
   .card-hover:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 30px -18px rgba(98, 84, 245, 0.35);
+    box-shadow: 0 10px 30px -18px rgba(14, 159, 142, 0.32);
   }
 
   /* 视口较矮时隐藏侧边栏底部装饰，避免与导航项重叠 */
