@@ -45,6 +45,13 @@ JWT_SECRET=resumepilot-dev-secret
 
 AI 接口配置在应用内「AI 设置」中填写 Base URL、模型名与 API Key。
 
+## 开发约定
+
+- `AGENTS.md`：给编码 Agent 的硬性规则、命令、归属表和注意事项
+- `CODING_STANDARDS.md`：改动评审规则
+- `apps/web/DESIGN.md`：品牌设计系统与 UI 约束
+- `.agents/docs/`：决策记录、操作手册；`.agents/skills/`：可复用流程（如新增简历字段）
+
 ## 目录结构
 
 ```

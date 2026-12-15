@@ -1,0 +1,167 @@
+# ResumePilot 设计系统（apps/web）
+
+> 品牌定位：面向中国大学生的 AI 职业成长平台
+> 品牌主张：去更大的世界发光吧。
+> English Slogan: Make Your Next Move Matter.
+> 风格：Young · Creative · Friendly · Modern · Professional
+> 主题：Light Theme（暗色 token 仅作兜底，不是默认主题）
+
+所有新增页面和组件必须遵循本文件。颜色、圆角、间距、交互规则全站一致。
+
+## 1. 品牌色彩
+
+Token 定义在 `src/index.css` 的 `:root` 和 `@theme` 中。**不要写死新的品牌色**。
+
+### Primary
+
+| Token | HEX | 用途 |
+| --- | --- | --- |
+| `--primary` | `#6254F5` | 品牌主色、主要按钮、选中状态、Focus 环 |
+| `--color-brand-hover` | `#5144E5` | Primary 按钮 Hover |
+| `--accent`（Primary Light） | `#EEECFF` | 浅紫背景：选中导航项、标签、AI 识别色 |
+| `--color-brand-soft`（Primary Soft） | `#F5F3FF` | 柔和背景：提示条、已应用项 |
+| `--color-violet-2`（Secondary） | `#9690FF` | 辅助紫：图表、次级强调 |
+| `--color-violet-deep`（Secondary Deep） | `#514DE8` | 强调区域 |
+
+### Accent
+
+| Token | HEX | 用途 |
+| --- | --- | --- |
+| `--color-mint` / `--color-mint-light` | `#9ADFD1` / `#E8F8F3` | 成长、成功、积极状态 |
+| `--color-peach` / `--color-peach-light` | `#FFB29C` / `#FFF0EA` | 温暖强调、活动提示 |
+| `--color-sky` | `#A9C8FF` | 辅助视觉、信息提示 |
+
+原则：紫色承担主要交互，薄荷绿表达积极成长，珊瑚橙少量强调，天蓝辅助信息；不要让多种强调色同时争夺焦点。
+成功提示的薄荷色文字用 `#2E9A86`，警告文字用 `#C96A52`，错误用 `#D93A3F`（与 `--destructive` 同色系）。
+
+### Neutral
+
+| Token | HEX | 用途 |
+| --- | --- | --- |
+| `--background` | `#F7F7FD` | 全局页面背景 |
+| `--card` | `#FFFFFF` | 卡片、弹窗 |
+| `--secondary` / `--muted` | `#F2F2FA` | 次级容器 |
+| `--border` / `--input` | `#EAEAF2` | 分割线、边框 |
+| `--foreground` | `#252640` | 标题、主要内容 |
+| `--muted-foreground` | `#777991` | 描述、辅助信息 |
+| 占位文字 | `#A3A5B8` | placeholder |
+| Disabled | `#D5D5E2` | 禁用状态 |
+
+避免纯黑大面积使用，避免大面积灰色背景导致沉闷。
+
+## 2. 渐变（克制使用）
+
+定义在 `:root`，工具类：`.bg-gradient-brand` / `.bg-gradient-growth` / `.bg-gradient-warm` / `.bg-gradient-hero` /
+`.text-gradient-brand`。
+
+```css
+--gradient-brand: linear-gradient(135deg, #6254F5 0%, #9690FF 45%, #A9C8FF 100%);
+--gradient-growth: linear-gradient(135deg, #9ADFD1 0%, #A9C8FF 100%);
+--gradient-warm: linear-gradient(135deg, #FFB29C 0%, #FFD2C5 100%);
+--gradient-hero: linear-gradient(135deg, #F1EEFF 0%, #F7F7FD 55%, #EAF7FA 100%);
+```
+
+允许位置：首页 Hero、AI 功能重点卡片、品牌 Logo 背景、少量重点数据可视化、空状态插画、头像底色。
+禁止：所有按钮都用渐变、每张卡片都用渐变、彩虹渐变、高饱和霓虹、渐变作为正文文字背景。
+
+## 3. Logo 与品牌图标
+
+- 图标文件：`public/icon.png`（品牌三色交织丝带），组件 `src/components/BrandLogo.tsx`，favicon 同一文件。
+- 不得重新设计或替换成别的图标风格；不拉伸、不压缩；周围保留留白。
+- 导航栏使用「图标 + ResumePilot 文字」组合；浅色主题用白色/透明底。
+
+## 4. 字体
+
+```css
+font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+```
+
+| 类型 | 字号 |
+| --- | --- |
+| 页面主标题 | 28–36px（`text-3xl` / `lg:text-4xl`，`font-bold`）|
+| 页面副标题 | 20–24px（`text-2xl`，`font-bold`）|
+| 卡片标题 | 16–20px（`text-base`，`font-semibold`）|
+| 正文 | 14–16px（`text-sm`）|
+| 辅助说明 | 12–13px（`text-xs` / `text-[11px]`）|
+| 按钮 | 14–15px（`text-sm`）|
+
+标题 600–700 字重，正文 400，辅助 400–500；不要过度使用粗体。
+
+## 5. 布局与间距
+
+现代 SaaS Dashboard：左侧固定 232px 导航栏（`AppShell`）+ 顶部 64px 工具栏 + 主内容区最大宽度 1440px
+（`max-w-[1440px]`，padding `px-4 lg:px-8 py-6`）。列表/卡片网格间距 `gap-4`（16px），区块间距 `space-y-5`。
+4px 基准。
+
+| 元素 | 尺寸 |
+| --- | --- |
+| Sidebar | 232px |
+| Topbar | 64px（`h-16`）|
+| 卡片圆角 | `rounded-2xl`（16px）|
+| 按钮 / 输入框圆角 | `rounded-[10px]`（shadcn 组件已统一）|
+| 卡片内边距 | `p-5` / `p-6` |
+
+编辑器页（`/resumes/:id/edit`）是例外：全屏三栏（顶部 64px 工具栏 + 左 460px 面板 + 右侧纸面预览），不套
+`AppShell`。
+
+## 6. 组件规则
+
+- 通用组件在 `src/components/ui/*`（shadcn/ui，基于 `radix-ui` + `cn` 包）。不要引入 clsx / tailwind-merge。
+- **Button**：Primary `bg-primary` hover `bg-brand-hover`；Secondary/Outline 白底浅灰边框，hover 浅紫底
+  （`--accent`）；Ghost hover 浅紫；Destructive 浅红底。点击有 `scale-[0.98]` 反馈，Focus 用 `ring-ring/50`。
+- **Card**：白底、`rounded-2xl`、边框 `--border`、极轻阴影；带交互的卡片用 `.card-hover`（hover 上浮 2px +
+  淡紫阴影）。不要让所有卡片都有明显阴影。
+- **Input / Textarea**：白底、边框 `--input`、Focus 品牌紫边框 + `ring-ring/50`、placeholder `#A3A5B8`。
+- **Navigation**：默认中性色；当前项 `bg-accent` + `text-primary` + 图标主色。
+- **Dialog**：白底、`rounded-2xl`、柔和阴影；标题 / 描述 / 操作区清晰。
+- 过渡期封装 `components/ui-legacy.tsx`（`SectionCard` / `TextField` / `TextAreaField` / `Spinner` / `EmptyState`）
+  只给 `ResumeForm` 用，新代码直接用 `@/components/ui/*`。
+
+## 7. 图标
+
+统一 `lucide-react`，线性、细笔画（`strokeWidth={1.8}` 左右），导航图标 `size-5`，功能图标 `size-4`/`size-[18px]`。
+不要混用其他图标库，不用 Emoji 代替功能图标。
+
+## 8. 动效
+
+- Hover / 状态：150–200ms（按钮、导航用 `transition-colors` / `transition-all`）。
+- 卡片 Hover：上浮 2px（`.card-hover`）。
+- 按钮点击：轻微缩放 `scale-[0.98]`。
+- Loading：`Skeleton` 骨架屏或 `Loader2` 旋转图标；AI 分析中用 `AnalysisSkeleton`。
+- 全局支持 `prefers-reduced-motion`（见 `index.css`）。避免弹跳、闪烁、粒子动画和影响效率的长动画。
+
+## 9. 页面规范
+
+- **Dashboard（`/`）**：渐变 Hero 欢迎语 + CTA；三张状态卡（简历管理完成度环 / AI 优化建议 / 实习准备）；
+  职业成长柱状图、热门机会、口号卡；「最近使用的简历」列表。
+- **简历管理（`/resumes`）**：信息结构清晰、版本管理、模板徽章；偏专业，少装饰。
+- **编辑器（`/resumes/:id/edit`）**：写简历 / 设计 / 检查 / 分享 四标签页；设计页用模板画廊卡片。
+- **AI 优化（`/resumes/:id/ai`）**：浅紫作为 AI 识别色；不是聊天机器人界面，而是「匹配度评分 + 关键词 +
+  原文/改写对比 + 逐条应用」的分析工作台。
+- **实习机会（`/internships`）**：公司头像色块、城市/学历/薪资标签、收藏与投递入口、简洁分类筛选。
+- **职业规划（`/career`）**：成长路径、指标卡、技能画像，紫色 / 薄荷绿 / 天蓝适度区分。
+- **登录（`/login`）**：左侧渐变 Hero + 品牌图标与口号，右侧登录/注册表单。
+
+## 10. 响应式与无障碍
+
+- 桌面完整侧边栏；`lg` 以下侧边栏改为抽屉（`AppShell` 已实现）；卡片单列/两列自适应。
+- 触控目标不小于 36px；图标按钮必须有 `aria-label`。
+- 正文与背景对比度足够；状态不能只靠颜色（配图标/文字）。
+- 所有交互元素有清晰 Focus 状态；表单错误提示明确。
+
+## 11. 严格执行规则
+
+1. 优先复用已有组件和设计 Token。
+2. 不随意创造新的品牌颜色，不在组件里写死十六进制色值（模板纸面内部除外）。
+3. 不随意改变 Logo。
+4. 不使用传统企业管理后台风格（大面积深色侧栏/高密度表格）。
+5. 不使用过度装饰的渐变。
+6. 不使用大面积深色背景作为默认主题。
+7. 不让所有卡片都拥有明显阴影。
+8. 不滥用 Emoji。
+9. 不随意改变全站圆角规范。
+10. 保持全站一致的字体、间距、颜色和交互规则。
+11. 新增页面必须遵循本 Design System。
+12. 优先保证用户体验和信息可读性，而不是单纯追求视觉效果。
+
+视觉关键词：**Fresh / Friendly / Creative / Elegant / Professional / Youthful**
