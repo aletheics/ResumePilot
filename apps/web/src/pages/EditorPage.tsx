@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -31,6 +31,14 @@ import { EditableResumePreview } from '../components/EditableResumePreview';
 import { ResumePreview } from '../components/ResumePreview';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { api, ApiError } from '../lib/api';
 import { checkResume } from '../lib/ats';
@@ -302,6 +310,8 @@ export function EditorPage() {
   const [templateFilter, setTemplateFilter] = useState<TemplateFilter>('all');
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [exporting, setExporting] = useState<'pdf' | 'word' | 'png' | 'jpg' | null>(null);
+  const [pdfDialogOpen, setPdfDialogOpen] = useState(false);
+  const [pdfFileName, setPdfFileName] = useState('');
   const exportMenuRef = useRef<HTMLDivElement>(null);
 
   const atsReport = useMemo(() => (data ? checkResume(data) : null), [data]);
@@ -543,7 +553,16 @@ export function EditorPage() {
 
   function handleExportPdf() {
     setExportMenuOpen(false);
-    printResumePdf(getExportPaper(), title || '简历');
+    setPdfFileName(title.trim() || '简历');
+    setPdfDialogOpen(true);
+  }
+
+  function confirmExportPdf(event?: FormEvent) {
+    event?.preventDefault();
+    const name = pdfFileName.trim().replace(/\.pdf$/i, '').trim() || title.trim() || '简历';
+    setPdfDialogOpen(false);
+    // 浏览器「另存为 PDF」默认使用 document.title 作为文件名，这里用用户输入的名字
+    printResumePdf(getExportPaper(), name);
   }
 
   async function handleExportWord() {
@@ -1170,6 +1189,49 @@ export function EditorPage() {
           </section>
         </div>
       </div>
+
+      <Dialog open={pdfDialogOpen} onOpenChange={setPdfDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <form onSubmit={confirmExportPdf}>
+            <DialogHeader>
+              <DialogTitle>导出 PDF</DialogTitle>
+              <DialogDescription>
+                输入你想保存的 PDF 文件名，确认后会打开打印对话框，选择「另存为 PDF」即可。
+              </DialogDescription>
+            </DialogHeader>
+            <div className="mt-4">
+              <label
+                htmlFor="pdf-file-name"
+                className="text-xs font-medium text-muted-foreground"
+              >
+                文件名称
+              </label>
+              <div className="mt-1 flex items-center gap-2">
+                <Input
+                  id="pdf-file-name"
+                  value={pdfFileName}
+                  onChange={(event) => setPdfFileName(event.target.value)}
+                  onFocus={(event) => event.currentTarget.select()}
+                  placeholder="例如：张三-前端实习-简历"
+                  maxLength={80}
+                  autoFocus
+                  className="flex-1"
+                />
+                <span className="shrink-0 text-sm text-muted-foreground">.pdf</span>
+              </div>
+            </div>
+            <DialogFooter className="mt-5">
+              <Button type="button" variant="outline" onClick={() => setPdfDialogOpen(false)}>
+                取消
+              </Button>
+              <Button type="submit">
+                <Download className="size-4" />
+                导出 PDF
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
