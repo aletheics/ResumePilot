@@ -1,4 +1,4 @@
-export type OpportunityCategory = '技术' | '产品' | '设计' | '运营' | '金融';
+export type OpportunityCategory = '技术' | '产品' | '设计' | '运营' | '金融' | '其他';
 
 export type CompanyLogo = 'tencent' | 'bytedance' | 'alibaba';
 
@@ -16,11 +16,33 @@ export interface Opportunity {
   color: string;
   logo?: CompanyLogo;
   summary: string;
+  /** 岗位来源渠道（如智联招聘、国聘、国家大学生就业服务平台）；示例数据为空 */
+  source?: string;
+  /** 原岗位详情页链接（公开来源） */
+  sourceUrl?: string;
+  publishedAt?: string;
+}
+
+export interface OpportunityProviderStatus {
+  id: string;
+  name: string;
+  ok: boolean;
+  count: number;
+  error?: string;
+}
+
+export interface OpportunityListResult {
+  items: Opportunity[];
+  total: number;
+  fetchedAt: string;
+  live: boolean;
+  providers: OpportunityProviderStatus[];
+  notice?: string;
 }
 
 /**
- * 实习机会示例数据：用于演示岗位浏览、筛选与搜索体验。
- * 真实岗位信息请以企业官方招聘渠道为准。
+ * 实习机会兜底示例数据：后端 /api/opportunities 实时源不可用时展示，
+ * 正常情况下页面使用后端聚合的实时岗位数据。
  */
 export const OPPORTUNITIES: Opportunity[] = [
   {
@@ -142,4 +164,44 @@ export const OPPORTUNITY_CATEGORIES: Array<'全部' | OpportunityCategory> = [
   '设计',
   '运营',
   '金融',
+  '其他',
 ];
+
+export interface ExternalPlatform {
+  id: string;
+  label: string;
+  /** 按关键词生成官方搜索跳转链接（只跳转，不抓取） */
+  buildUrl: (keyword: string) => string;
+}
+
+export const EXTERNAL_PLATFORMS: ExternalPlatform[] = [
+  {
+    id: 'zhipin',
+    label: 'BOSS直聘',
+    buildUrl: (keyword) =>
+      `https://www.zhipin.com/web/geek/jobs?query=${encodeURIComponent(keyword)}`,
+  },
+  {
+    id: 'zhaopin',
+    label: '智联招聘',
+    buildUrl: (keyword) => `https://sou.zhaopin.com/?kw=${encodeURIComponent(keyword)}`,
+  },
+  {
+    id: 'shixiseng',
+    label: '实习僧',
+    buildUrl: (keyword) =>
+      `https://www.shixiseng.com/interns?keyword=${encodeURIComponent(keyword)}`,
+  },
+  {
+    id: 'ncss',
+    label: '24365 国家大学生就业服务平台',
+    buildUrl: (keyword) =>
+      `https://www.ncss.cn/student/jobs/index.html?jobName=${encodeURIComponent(keyword)}`,
+  },
+];
+
+export function buildPlatformKeyword(query: string): string {
+  const q = query.trim();
+  if (!q) return '实习';
+  return q.includes('实习') ? q : `${q} 实习`;
+}

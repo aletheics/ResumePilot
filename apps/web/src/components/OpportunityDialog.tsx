@@ -1,4 +1,4 @@
-import { GraduationCap, Info, MapPin, Sparkles, Wallet } from 'lucide-react';
+import { ExternalLink, GraduationCap, Info, MapPin, Sparkles, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -47,7 +47,13 @@ export function OpportunityDialog({ opportunity, onClose, onOptimize }: Opportun
                     <span aria-hidden="true">·</span>
                     <span>{opportunity.category}方向</span>
                     <span aria-hidden="true">·</span>
-                    <span>示例岗位</span>
+                    <span>{opportunity.source ?? '示例岗位'}</span>
+                    {opportunity.publishedAt ? (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>发布于 {new Date(opportunity.publishedAt).toLocaleDateString('zh-CN')}</span>
+                      </>
+                    ) : null}
                   </DialogDescription>
                 </div>
               </div>
@@ -89,11 +95,19 @@ export function OpportunityDialog({ opportunity, onClose, onOptimize }: Opportun
               <ul className="mt-2 space-y-1.5">
                 <li>· 先用这份岗位的 JD 做一次 AI 优化，让简历关键词与岗位要求对齐。</li>
                 <li>· 建议一岗一版，把最能体现成果的经历放在前面。</li>
-                <li>· 岗位为演示数据，真实投递请以企业官方招聘渠道为准。</li>
+                <li>· 岗位来自公开渠道发布的信息，真实投递请前往原岗位详情页并核实企业信息。</li>
               </ul>
             </div>
 
             <DialogFooter>
+              {opportunity.sourceUrl ? (
+                <Button variant="outline" asChild>
+                  <a href={opportunity.sourceUrl} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="size-4" aria-hidden="true" />
+                    查看原岗位
+                  </a>
+                </Button>
+              ) : null}
               <Button variant="outline" onClick={onClose}>
                 关闭
               </Button>

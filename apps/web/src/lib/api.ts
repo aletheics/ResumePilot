@@ -14,6 +14,7 @@ import type {
   ResumeSummary,
   TemplateId,
 } from '../types/resume';
+import type { OpportunityListResult } from './opportunities';
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
 const TOKEN_KEY = 'resumepilot.token';
@@ -231,4 +232,9 @@ export const api = {
 
   analyze: (input: { resume: ResumeData; jd: string }) =>
     request<AnalyzeResult>('/ai/analyze', { method: 'POST', body: JSON.stringify(input) }),
+
+  listOpportunities: (q?: string) =>
+    request<OpportunityListResult>(
+      `/opportunities${q && q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`,
+    ),
 };
