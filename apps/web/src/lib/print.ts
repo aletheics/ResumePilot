@@ -42,12 +42,16 @@ export function printResumePdf(paperElement: HTMLElement | null, title = '简历
   };
   window.addEventListener('afterprint', cleanup);
 
-  // 等一帧确保克隆内容完成布局后再唤起打印
-  window.setTimeout(() => {
-    window.print();
-    // 某些浏览器不触发 afterprint，延迟兜底清理（打印对话框本身会阻塞脚本）
-    window.setTimeout(cleanup, 1500);
-  }, 60);
+  // 等两帧确保克隆内容完成布局后再唤起打印
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => {
+      window.print();
+    });
+  });
+
+  // 注意：打印根节点必须保留到 afterprint（打印/保存对话框关闭）之后再移除。
+  // 部分浏览器 window.print() 不会阻塞脚本，如果定时提前清理，#resume-print-root 被删掉，
+  // 打印预览/另存为 PDF 就会变成空白文件。下次导出时会先移除旧节点，无需超时兜底。
 }
 
 // 直接按 Ctrl/Cmd+P 或浏览器菜单打印时，也在打印前把纸面隔离到打印根节点里，
