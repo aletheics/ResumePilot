@@ -491,7 +491,8 @@ export function EditableResumePreview({
         <SectionTitle>荣誉奖项 / 证书</SectionTitle>
         <div className="space-y-1">
           {data.awards.map((award, index) => (
-            <div key={`${award}-${index}`} className="flex items-center gap-1">
+            // key 不能依赖输入内容，否则每次输入都会重新挂载输入框导致丢失焦点
+            <div key={index} className="flex items-center gap-1">
               <input
                 value={award}
                 onChange={(event) =>
@@ -530,7 +531,7 @@ export function EditableResumePreview({
         <div className="flex flex-wrap gap-1.5">
           {data.skills.map((skill, index) => (
             <span
-              key={`${skill}-${index}`}
+              key={index}
               className="inline-flex items-center gap-0.5 rounded-full border border-neutral-200 bg-neutral-50 pl-2"
             >
               <input
@@ -544,7 +545,7 @@ export function EditableResumePreview({
                   })
                 }
                 placeholder="技能"
-                className="w-[86px] bg-transparent py-0.5 text-[11px] outline-none"
+                className="field-sizing-content min-w-[42px] max-w-[260px] bg-transparent py-0.5 text-[11px] outline-none"
               />
               <DeleteButton
                 label="删除这个技能标签"
