@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, X } from 'lucide-react';
 import type {
   Basics,
   CampusItem,
@@ -119,6 +119,20 @@ export function EditableResumePreview({
                 placeholder={placeholder}
                 className={`${inputClass} w-full`}
               />
+              {String(data.basics[field] ?? '').trim() ? (
+                <button
+                  type="button"
+                  aria-label={`清空${placeholder}`}
+                  title={`清空${placeholder}`}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    updateBasics({ [field]: '' });
+                  }}
+                  className="flex size-5 shrink-0 items-center justify-center rounded-full text-neutral-300 transition-colors hover:bg-rose-50 hover:text-rose-500"
+                >
+                  <X className="size-3" />
+                </button>
+              ) : null}
             </label>
           ))}
         </div>

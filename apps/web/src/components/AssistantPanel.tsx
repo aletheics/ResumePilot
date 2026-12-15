@@ -31,7 +31,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { api, ApiError } from '../lib/api';
-import { applySuggestion } from '../lib/resume';
+import { applySuggestion, deleteResumeContentByInstruction } from '../lib/resume';
 import {
   SECTION_LABELS,
   type AiSettingsView,
@@ -131,6 +131,7 @@ type ChatTurn = {
   error?: string;
   templateText?: string;
   templateImage?: string;
+  localDelete?: boolean;
 };
 
 function applyManySuggestions(suggestions: AiSuggestion[], sourceData: ResumeData) {
@@ -334,6 +335,24 @@ export function AssistantPanel({
     // 发送后立即清空输入框，继续修改时直接输入新要求，无需手动删除上一句
     setInstruction('');
     setAnswers('');
+
+    // 「删除联系方式 / 教育背景 / 专业技能 / 荣誉奖项」等删除指令直接本地执行并保存
+    const deletion = deleteResumeContentByInstruction(dataRef.current, text);
+    if (deletion) {
+      onApply(deletion.data);
+      updateTurn(turnId, {
+        result: {
+          reply: `已删除并保存：${deletion.removed.join('、')}`,
+          suggestions: [],
+          provider: 'mock',
+        },
+        appliedIds: [],
+        snapshot: null,
+        localDelete: true,
+      });
+      return;
+    }
+
     setLoading(true);
     try {
       const response = await api.assistant({
@@ -770,7 +789,9 @@ export function AssistantPanel({
                           </>
                         ) : null}
 
-                        {!hasQuestions && turn.result.suggestions.length === 0 ? (
+                        {!hasQuestions &&
+                        turn.result.suggestions.length === 0 &&
+                        !turn.localDelete ? (
                           <div className="rounded-2xl rounded-tl-sm border border-dashed border-border bg-card px-3 py-3 text-[11.5px] leading-relaxed text-muted-foreground">
                             没有生成可应用的修改，换个说法试试。
                           </div>
