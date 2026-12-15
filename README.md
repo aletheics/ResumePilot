@@ -50,6 +50,16 @@ CORS_ORIGIN=http://localhost:5173
 JWT_SECRET=resumepilot-dev-secret
 ```
 
+### Supabase 云数据库（部署用）
+
+后端支持三种存储后端，按以下优先级自动选择（都不配置时用本地 `db.json`，本地开发无需任何设置）：
+
+1. **Supabase Postgres（推荐）**：配置 `DATABASE_URL`（Supabase 项目 Settings → Database → Connection string，URI 格式）。启动时自动建表（`resumepilot_users / resumepilot_resumes / resumepilot_ai_settings / resumepilot_applications / resumepilot_cover_letters`），首次为空且本地有 `apps/server/data/db.json` 时会自动把本地数据迁移上去。
+2. **Supabase REST**：只配置 `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` 时使用，数据存于 `resumepilot_state` 单表（jsonb）；需先在 Supabase SQL Editor 执行 `apps/server/supabase/schema.sql`（可按需改 `SUPABASE_STATE_TABLE`）。
+3. **本地 JSON 文件**：默认 `apps/server/data/db.json`。
+
+`SUPABASE_*` 变量只配置在后端部署环境，**不要**加 `VITE_` 前缀或写进前端，避免密钥泄露；连接 `/api/health` 可查看当前 `storage` 后端。
+
 前端（`apps/web/.env.example`）：默认通过 Vite 代理访问 `/api`，部署时可设置 `VITE_API_BASE_URL`。
 
 AI 接口配置在应用内「AI 设置」中填写 Base URL、模型名与 API Key。
