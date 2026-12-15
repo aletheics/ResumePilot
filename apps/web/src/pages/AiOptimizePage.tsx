@@ -310,29 +310,34 @@ export function AiOptimizePage() {
   function chooseProvider(preset: ProviderPreset) {
     setProviderId(preset.id);
     setDraftBaseUrl(preset.baseUrl);
-    if (preset.models.length > 0 && !preset.models.includes(draftModel)) {
-      setDraftModel(preset.models[0]);
-    }
+    // 切换厂商时重置为该厂商自己的模型列表，避免把上一个厂商的模型带过来
+    setDraftModel(preset.models[0] ?? '');
     setAvailableModels(preset.models);
     setTestStatus(null);
   }
 
   async function handleFetchModels() {
-    if (!draftBaseUrl.trim()) {
-      toast.error('请先填写 Base URL');
+    const apiKey = draftApiKey.trim();
+    if (!apiKey) {
+      toast.error('请先输入 API Key，再获取模型列表');
+      return;
+    }
+    if (!draftBaseUrl.trim() || !/^https?:\/\//.test(draftBaseUrl.trim())) {
+      toast.error('请先填写正确的 Base URL');
       return;
     }
     setFetchingModels(true);
     try {
+      // 不再自动使用已保存的 Key 鉴权，始终使用用户当前输入的 API Key 拉取
       const res = await api.fetchAiModels({
         baseUrl: draftBaseUrl.trim(),
-        apiKey: draftApiKey.trim() || undefined,
+        apiKey,
       });
       if (res.models.length === 0) {
-        toast.info('接口返回的模型列表为空，可以直接手动输入模型名');
+        toast.info('接口返回的模型列表为空，可以直接使用预设模型或手动输入模型名');
       } else {
-        setAvailableModels((prev) => Array.from(new Set([...prev, ...res.models])));
-        if (!draftModel && res.models.length > 0) setDraftModel(res.models[0]);
+        setAvailableModels(res.models);
+        if (!res.models.includes(draftModel)) setDraftModel(res.models[0] ?? '');
         toast.success(`已获取 ${res.models.length} 个可用模型`);
       }
     } catch (err) {
@@ -837,6 +842,30 @@ export function AiOptimizePage() {
             </div>
 
             <div className="space-y-1.5">
+              <Label htmlFor="ai-key" className={FIELD_LABEL_CLASS}>
+                API Key
+              </Label>
+              <Input
+                id="ai-key"
+                type="password"
+                autoComplete="off"
+                value={draftApiKey}
+                onChange={(event) => {
+                  setDraftApiKey(event.target.value);
+                  setTestStatus(null);
+                }}
+                placeholder={
+                  settings?.hasApiKey
+                    ? `已保存（${settings.apiKeyPreview}），留空则不修改`
+                    : 'sk-...'
+                }
+              />
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
+                Key 仅保存在服务端；填写后可点击下方「从接口获取模型列表」自动拉取可用模型。
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <Label htmlFor="ai-model" className={FIELD_LABEL_CLASS}>
                   模型
@@ -844,8 +873,9 @@ export function AiOptimizePage() {
                 <button
                   type="button"
                   onClick={() => void handleFetchModels()}
-                  disabled={fetchingModels}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-primary transition-colors hover:text-brand-hover disabled:opacity-60"
+                  disabled={fetchingModels || !draftApiKey.trim()}
+                  title={draftApiKey.trim() ? '从 /models 接口获取当前厂商可用模型' : '请先输入 API Key'}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-primary transition-colors hover:text-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {fetchingModels ? (
                     <Loader2 className="size-3 animate-spin" />
@@ -891,26 +921,6 @@ export function AiOptimizePage() {
                   ))}
                 </div>
               ) : null}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="ai-key" className={FIELD_LABEL_CLASS}>
-                API Key
-              </Label>
-              <Input
-                id="ai-key"
-                type="password"
-                value={draftApiKey}
-                onChange={(event) => {
-                  setDraftApiKey(event.target.value);
-                  setTestStatus(null);
-                }}
-                placeholder={
-                  settings?.hasApiKey
-                    ? `已保存（${settings.apiKeyPreview}），留空则不修改`
-                    : 'sk-...'
-                }
-              />
             </div>
 
             {testStatus ? (

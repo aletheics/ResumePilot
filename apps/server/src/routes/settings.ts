@@ -92,14 +92,17 @@ router.post('/ai/models', async (req, res, next) => {
     const db = await readDb();
     const saved = db.aiSettings.find((item) => item.userId === req.userId);
     const baseUrl = String(req.body?.baseUrl ?? '').trim() || saved?.baseUrl || DEFAULT_BASE_URL;
-    const apiKey = String(req.body?.apiKey ?? '').trim() || saved?.apiKey || '';
+    // 获取模型列表必须使用用户本次填写的 API Key，不再自动回退到已保存的 Key
+    const apiKey = String(req.body?.apiKey ?? '').trim();
 
     if (!/^https?:\/\//.test(baseUrl)) {
       return res.status(400).json({ error: 'Base URL 需要以 http:// 或 https:// 开头' });
     }
+    if (!apiKey) {
+      return res.status(400).json({ error: '请先填写 API Key，再获取模型列表' });
+    }
 
-    const headers: Record<string, string> = {};
-    if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+    const headers: Record<string, string> = { Authorization: `Bearer ${apiKey}` };
 
     let response: Response;
     try {
@@ -113,6 +116,11 @@ router.post('/ai/models', async (req, res, next) => {
 
     if (!response.ok) {
       const detail = await response.text().catch(() => '');
+      if (response.status === 401 || response.status === 403) {
+        return res.status(400).json({
+          error: `API Key 鉴权失败（HTTP ${response.status}），请检查 Key 是否正确、是否开通了该厂商的模型权限`,
+        });
+      }
       return res.status(502).json({
         error: `获取模型列表失败（HTTP ${response.status}）${detail ? `：${detail.slice(0, 160)}` : ''}`,
       });
