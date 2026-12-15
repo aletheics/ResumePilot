@@ -44,67 +44,57 @@ type ProviderPreset = {
   id: string;
   name: string;
   baseUrl: string;
-  models: string[];
   hint: string;
 };
 
-/** 常见大模型厂商的 OpenAI 兼容接口预设；模型名可按实际账号可用模型修改 */
+/** 常见大模型厂商的 OpenAI 兼容接口预设（不预设模型名，填写 API Key 后从接口获取或手动输入） */
 const PROVIDERS: ProviderPreset[] = [
   {
     id: 'deepseek',
     name: 'DeepSeek',
     baseUrl: 'https://api.deepseek.com/v1',
-    models: ['deepseek-chat', 'deepseek-reasoner'],
     hint: '性价比高，中文稳定',
   },
   {
     id: 'qwen',
     name: '通义千问',
     baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-    models: ['qwen-plus', 'qwen-max', 'qwen-turbo', 'qwen-long'],
     hint: '阿里云百炼，中文理解强',
   },
   {
     id: 'zhipu',
     name: '智谱 GLM',
     baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
-    models: ['glm-4-plus', 'glm-4-air', 'glm-4-flash'],
     hint: '智谱 AI，价格友好',
   },
   {
     id: 'moonshot',
     name: 'Kimi 月之暗面',
     baseUrl: 'https://api.moonshot.cn/v1',
-    models: ['moonshot-v1-8k', 'moonshot-v1-32k', 'moonshot-v1-128k', 'kimi-latest'],
     hint: '长文本理解，适合长 JD',
   },
   {
     id: 'minimax',
     name: 'MiniMax',
     baseUrl: 'https://api.minimaxi.com/v1',
-    models: ['MiniMax-Text-01', 'abab6.5s-chat', 'abab6.5-chat'],
     hint: 'MiniMax 开放平台',
   },
   {
     id: 'doubao',
     name: '豆包 / 火山方舟',
     baseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
-    models: ['doubao-1-5-pro-32k-250115', 'doubao-1-5-lite-32k-250115'],
     hint: '火山方舟，可填接入点 ID',
   },
   {
     id: 'openai',
     name: 'OpenAI',
     baseUrl: 'https://api.openai.com/v1',
-    // 不写死模型名：填写 API Key 后通过「从接口获取模型列表」自动拉取，或手动输入
-    models: [],
     hint: 'OpenAI 官方接口',
   },
   {
     id: 'custom',
     name: '自定义接口',
     baseUrl: '',
-    models: [],
     hint: '任意 OpenAI 兼容接口',
   },
 ];
@@ -231,9 +221,9 @@ export function AiOptimizePage() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [providerId, setProviderId] = useState('deepseek');
   const [draftBaseUrl, setDraftBaseUrl] = useState(PROVIDERS[0].baseUrl);
-  const [draftModel, setDraftModel] = useState(PROVIDERS[0].models[0]);
+  const [draftModel, setDraftModel] = useState('');
   const [draftApiKey, setDraftApiKey] = useState('');
-  const [availableModels, setAvailableModels] = useState<string[]>(PROVIDERS[0].models);
+  const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [fetchingModels, setFetchingModels] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testStatus, setTestStatus] = useState<{ ok: boolean; message: string } | null>(null);
@@ -299,12 +289,11 @@ export function AiOptimizePage() {
     const savedModel = settings?.model ?? '';
     const pid = detectProviderId(savedBase);
     const preset = PROVIDERS.find((item) => item.id === pid);
-    const presetModels = preset && preset.id !== 'custom' ? preset.models : [];
     setProviderId(preset && preset.id !== 'custom' ? preset.id : 'custom');
     setDraftBaseUrl(savedBase);
-    setDraftModel(savedModel || presetModels[0] || '');
+    setDraftModel(savedModel);
     setDraftApiKey('');
-    setAvailableModels(presetModels);
+    setAvailableModels(savedModel ? [savedModel] : []);
     setTestStatus(null);
     setSettingsOpen(true);
   }
@@ -312,9 +301,9 @@ export function AiOptimizePage() {
   function chooseProvider(preset: ProviderPreset) {
     setProviderId(preset.id);
     setDraftBaseUrl(preset.baseUrl);
-    // 切换厂商时重置为该厂商自己的模型列表，避免把上一个厂商的模型带过来
-    setDraftModel(preset.models[0] ?? '');
-    setAvailableModels(preset.models);
+    // 不预设任何模型名：切换厂商后清空模型，等填写 API Key 后从接口获取或手动输入
+    setDraftModel('');
+    setAvailableModels([]);
     setTestStatus(null);
   }
 
@@ -336,7 +325,7 @@ export function AiOptimizePage() {
         apiKey,
       });
       if (res.models.length === 0) {
-        toast.info('接口返回的模型列表为空，可以直接使用预设模型或手动输入模型名');
+        toast.info('接口返回的模型列表为空，可以手动输入模型名称');
       } else {
         setAvailableModels(res.models);
         if (!res.models.includes(draftModel)) setDraftModel(res.models[0] ?? '');
