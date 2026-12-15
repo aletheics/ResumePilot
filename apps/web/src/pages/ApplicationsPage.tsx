@@ -368,7 +368,7 @@ export function ApplicationsPage() {
                   id="app-stage"
                   value={form.stage}
                   onChange={(event) => updateForm('stage', event.target.value as ApplicationStage)}
-                  className="h-9 w-full rounded-[10px] border border-input bg-white px-2.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="h-9 w-full rounded-[10px] border border-input bg-card px-2.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   {APPLICATION_STAGES.map((stage) => (
                     <option key={stage.id} value={stage.id}>
@@ -385,7 +385,7 @@ export function ApplicationsPage() {
                   id="app-resume"
                   value={form.resumeId}
                   onChange={(event) => updateForm('resumeId', event.target.value)}
-                  className="h-9 w-full rounded-[10px] border border-input bg-white px-2.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="h-9 w-full rounded-[10px] border border-input bg-card px-2.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <option value="">不关联</option>
                   {resumes.map((resume) => (

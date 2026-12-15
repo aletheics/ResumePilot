@@ -3,6 +3,7 @@ import type {
   AiSettingsRecord,
   AiSuggestion,
   AssistantResult,
+  CoverLetterDraftResult,
   ResumeData,
   SuggestionSection,
 } from '../types.js';
@@ -557,5 +558,135 @@ export function buildMockRewrite(
     suggestions,
     provider: 'mock',
     notice: '当前为本地规则改写；到「AI 优化」页的 AI 设置中填写 API Key 即可启用大模型改写。',
+  };
+}
+
+
+// ---------------------------------------------------------------------------
+// 求职信（Cover Letter）：根据简历 + JD 起草中文求职信
+// ---------------------------------------------------------------------------
+
+const COVER_LETTER_PROMPT = `你是中文求职信写作助手，帮助中国大学生撰写简洁、真诚、与岗位匹配的求职信。
+用户会给你简历 JSON、目标岗位 JD（可能为空）、公司名称与岗位名称。
+请写一封 300-500 字的中文求职信正文（不含标题和"求职信"字样），结构：
+1. 称呼（如"尊敬的招聘负责人："）
+2. 开头表达应聘意愿
+3. 2-3 段说明匹配点：只使用简历中已有的学校、专业、技能、实习/项目/校园经历与荣誉，不得编造任何经历或数字
+4. 结尾表达感谢与期待，并署名（姓名、电话、邮箱）
+请严格输出 JSON：{"content": "求职信正文"}，不要输出 markdown 代码块。`;
+
+export async function draftCoverLetterWithAiProvider(
+  settings: AiSettingsRecord,
+  data: ResumeData,
+  input: { company: string; role: string; jd: string },
+): Promise<CoverLetterDraftResult> {
+  const endpoint = `${settings.baseUrl.replace(/\/+$/, '')}/chat/completions`;
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${settings.apiKey}`,
+    },
+    body: JSON.stringify({
+      model: settings.model,
+      temperature: 0.5,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: COVER_LETTER_PROMPT },
+        {
+          role: 'user',
+          content:
+            `【公司】${input.company || '未填写'}\n【岗位】${input.role || '未填写'}\n` +
+            `【岗位 JD】\n${input.jd || '未提供'}\n\n【简历 JSON】\n${JSON.stringify(data, null, 2)}`,
+        },
+      ],
+    }),
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    throw new AiError(`AI 接口返回 ${response.status}${detail ? `：${detail.slice(0, 200)}` : ''}`);
+  }
+  const payload = (await response.json()) as {
+    choices?: { message?: { content?: string } }[];
+  };
+  const raw = payload.choices?.[0]?.message?.content ?? '';
+  if (!raw) throw new AiError('AI 接口没有返回内容');
+  try {
+    const parsed = JSON.parse(stripCodeFence(raw)) as { content?: unknown };
+    const content = typeof parsed.content === 'string' ? parsed.content.trim() : '';
+    if (!content) throw new Error('empty');
+    return { content, provider: 'openai' };
+  } catch {
+    throw new AiError('AI 返回的内容不是合法 JSON，请更换模型后重试');
+  }
+}
+
+/** 未配置 AI Key 时，用简历中的真实信息拼出一封克制的求职信 */
+export function buildMockCoverLetter(
+  data: ResumeData,
+  input: { company: string; role: string; jd: string },
+): CoverLetterDraftResult {
+  const { basics } = data;
+  const name = basics.name || '（你的姓名）';
+  const company = input.company || '贵公司';
+  const role = input.role || basics.jobTitle || '目标岗位';
+  const edu = data.education[0];
+  const exp = data.experiences[0];
+  const proj = data.projects[0];
+  const skills = data.skills.slice(0, 6).join('、');
+
+  const paragraphs: string[] = [];
+  paragraphs.push('尊敬的招聘负责人：');
+  paragraphs.push('');
+  paragraphs.push(
+    `您好！我是${name}，${edu ? `就读于${edu.school || ''}${edu.major || ''}${edu.degree || ''}` : `求职方向为${role}`}，` +
+      `得知${company}正在招聘${role}，非常希望能够加入贵公司。`,
+  );
+
+  const matchParts: string[] = [];
+  if (skills) matchParts.push(`熟悉${skills}`);
+  if (exp) {
+    const highlight = exp.highlights.find((item) => item.trim());
+    matchParts.push(
+      `曾在${exp.company || '相关单位'}担任${exp.role || '实习生'}` +
+        (highlight ? `，${highlight.replace(/[。.]$/, '')}` : ''),
+    );
+  }
+  if (proj) {
+    const highlight = proj.highlights.find((item) => item.trim());
+    matchParts.push(
+      `参与「${proj.name || '项目'}」` +
+        (highlight ? `，${highlight.replace(/[。.]$/, '')}` : ''),
+    );
+  }
+  if (data.awards.length > 0) matchParts.push(`获得${data.awards.slice(0, 2).join('、')}`);
+
+  if (matchParts.length > 0) {
+    paragraphs.push('');
+    paragraphs.push(
+      `在校学习与实践过程中，我${matchParts.join('；')}。这些经历让我具备了${role}所需的基础能力，也让我习惯主动沟通、及时复盘并把事情推进落地。`,
+    );
+  }
+  if (input.jd.trim()) {
+    paragraphs.push('');
+    paragraphs.push(
+      `我认真阅读了岗位描述，希望能把自己在相关项目与实践中的积累应用到${company}的实际业务中，并在团队中持续学习成长。`,
+    );
+  }
+  paragraphs.push('');
+  paragraphs.push('感谢您在百忙之中阅读我的求职信，期待有机会与您进一步交流。');
+  paragraphs.push('');
+  paragraphs.push('此致');
+  paragraphs.push('敬礼！');
+  paragraphs.push('');
+  paragraphs.push(name);
+  const contacts = [basics.phone, basics.email].filter(Boolean).join(' ｜ ');
+  if (contacts) paragraphs.push(contacts);
+
+  return {
+    content: paragraphs.join('\n'),
+    provider: 'mock',
+    notice: '当前为本地模板生成；到「AI 优化」页的 AI 设置中填写 API Key 后可让大模型根据 JD 深度定制。',
   };
 }

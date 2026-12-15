@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { AppShell } from '@/components/AppShell';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { api, ApiError } from '@/lib/api';
 import { formatDateTime } from '@/lib/resume';
-import { TEMPLATE_LABELS, type ResumeSummary } from '@/types/resume';
+import { TEMPLATE_LABELS, type ResumeData, type ResumeSummary, type TemplateId } from '@/types/resume';
 
 export function ResumeListPage() {
   const navigate = useNavigate();
@@ -23,6 +24,7 @@ export function ResumeListPage() {
   const [busy, setBusy] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<ResumeSummary | null>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
 
   async function load() {
     try {
@@ -87,6 +89,31 @@ export function ResumeListPage() {
     await load();
   }
 
+  async function handleImportFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setBusy(true);
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as Record<string, unknown>;
+      const data = (parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed) as ResumeData;
+      const result = await api.createResume({
+        title: typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title : '导入的简历',
+        targetJob: typeof parsed.targetJob === 'string' ? parsed.targetJob : '',
+        template:
+          typeof parsed.template === 'string' ? (parsed.template as TemplateId) : undefined,
+        data,
+      });
+      toast.success('已导入简历，正在打开编辑器');
+      navigate(`/resumes/${result.resume.id}/edit`);
+    } catch {
+      toast.error('导入失败：请选择 ResumePilot 编辑器「分享」里下载的 JSON 文件');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <AppShell>
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -96,9 +123,27 @@ export function ResumeListPage() {
             建议一岗一版：针对不同岗位 JD 复制版本，再各自做 AI 优化
           </p>
         </div>
-        <Button onClick={() => void handleCreate()} disabled={busy} className="h-10 px-5">
-          + 新建简历
-        </Button>
+        <div className="flex items-center gap-2">
+          <input
+            ref={importInputRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(event) => void handleImportFile(event)}
+          />
+          <Button
+            variant="outline"
+            onClick={() => importInputRef.current?.click()}
+            disabled={busy}
+            className="h-10 rounded-full px-4"
+          >
+            <Upload className="size-4" />
+            导入 JSON
+          </Button>
+          <Button onClick={() => void handleCreate()} disabled={busy} className="h-10 px-5">
+            + 新建简历
+          </Button>
+        </div>
       </div>
 
       <div className="mt-6">

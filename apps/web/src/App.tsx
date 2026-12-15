@@ -11,6 +11,7 @@ import { CareerPage } from './pages/CareerPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EditorPage } from './pages/EditorPage';
 import { InternshipsPage } from './pages/InternshipsPage';
+import { LettersPage } from './pages/LettersPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { ResumeListPage } from './pages/ResumeListPage';
 import { TrashPage } from './pages/TrashPage';
@@ -42,6 +43,7 @@ export default function App() {
               <Route path="/resumes" element={<ResumeListPage />} />
               <Route path="/resumes/:resumeId/edit" element={<EditorPage />} />
               <Route path="/resumes/:resumeId/ai" element={<AiOptimizePage />} />
+              <Route path="/letters" element={<LettersPage />} />
               <Route path="/ai" element={<AiToolsPage />} />
               <Route path="/applications" element={<ApplicationsPage />} />
               <Route path="/internships" element={<InternshipsPage />} />

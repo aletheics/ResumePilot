@@ -31,6 +31,7 @@ import { api, ApiError } from '../lib/api';
 import { checkResume } from '../lib/ats';
 import { downloadTextFile, resumeToMarkdown } from '../lib/completeness';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme';
 import { TEMPLATE_LABELS, type ResumeData, type TemplateId } from '../types/resume';
 import {
   TEMPLATE_CATALOG,
@@ -184,6 +185,7 @@ export function EditorPage() {
   const [template, setTemplate] = useState<TemplateId>('classic');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  useTheme();
   const [zoom, setZoom] = useState(100);
   const [templateQuery, setTemplateQuery] = useState('');
   const [templateFilter, setTemplateFilter] = useState<TemplateFilter>('all');
@@ -442,7 +444,7 @@ export function EditorPage() {
                   onChange={(event) => setTemplateQuery(event.target.value)}
                   placeholder="搜索模板，如：校招、学术、双栏…"
                   aria-label="搜索模板"
-                  className="h-9 rounded-full bg-white pl-9 text-xs"
+                  className="h-9 rounded-full bg-card pl-9 text-xs"
                 />
               </div>
 

@@ -140,11 +140,23 @@ export interface ApplicationRecord {
   updatedAt: string;
 }
 
+export interface CoverLetterRecord {
+  id: string;
+  userId: string;
+  title: string;
+  company: string;
+  role: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface DbShape {
   users: UserRecord[];
   resumes: Resume[];
   aiSettings: AiSettingsRecord[];
   applications: ApplicationRecord[];
+  coverLetters: CoverLetterRecord[];
 }
 
 export type SuggestionSection = 'basics' | 'education' | 'experience' | 'project' | 'campus' | 'skills';
@@ -181,6 +193,12 @@ export interface AnalyzeResult {
 export interface AssistantResult {
   reply: string;
   suggestions: AiSuggestion[];
+  provider: 'openai' | 'mock';
+  notice?: string;
+}
+
+export interface CoverLetterDraftResult {
+  content: string;
   provider: 'openai' | 'mock';
   notice?: string;
 }

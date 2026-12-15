@@ -6,6 +6,7 @@ import {
   FileText,
   Home,
   LogOut,
+  Mail,
   Menu,
   Search,
   Sparkles,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../auth/context';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme';
 import { BrandLogo } from './BrandLogo';
 import { CommandPalette } from './CommandPalette';
 import { NotificationMenu } from './NotificationMenu';
@@ -24,6 +26,7 @@ import { UserMenu } from './UserMenu';
 const NAV_ITEMS = [
   { to: '/', label: '首页', icon: Home, end: true },
   { to: '/resumes', label: '简历管理', icon: FileText, end: false },
+  { to: '/letters', label: '求职信', icon: Mail, end: false },
   { to: '/ai', label: 'AI 工具', icon: Sparkles, end: false },
   { to: '/applications', label: '投递管理', icon: ClipboardList, end: false },
   { to: '/internships', label: '实习机会', icon: Briefcase, end: false },
@@ -180,6 +183,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const drawerRef = useRef<HTMLDivElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
   const initial = (user?.name || user?.email || '同').trim().slice(0, 1).toUpperCase();
 
   useEffect(() => {
@@ -280,7 +284,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <div className="ml-auto flex items-center gap-1.5 md:gap-2">
                 <ShellSearch className="hidden w-[280px] md:block xl:w-[326px]" />
                 <NotificationMenu />
-                <UserMenu />
+                <UserMenu theme={theme} onToggleTheme={toggleTheme} />
               </div>
             </header>
 

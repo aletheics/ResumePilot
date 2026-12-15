@@ -24,6 +24,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { api, ApiError } from '../lib/api';
+import { useTheme } from '../lib/theme';
 import { applySuggestion } from '../lib/resume';
 import type { AiSettingsView, AiSuggestion, AnalyzeResult, ResumeData } from '../types/resume';
 import { SECTION_LABELS } from '../types/resume';
@@ -113,6 +114,7 @@ function ScoreRing({ score }: { score: number }) {
 }
 
 export function AiOptimizePage() {
+  useTheme();
   const { resumeId = '' } = useParams();
   const [title, setTitle] = useState('');
   const [data, setData] = useState<ResumeData | null>(null);

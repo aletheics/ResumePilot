@@ -1,13 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { LogOut, User } from 'lucide-react';
+import { Keyboard, LogOut, Moon, Sun, User } from 'lucide-react';
 import { useAuth } from '../auth/context';
+import { ShortcutsDialog } from './ShortcutsDialog';
+import type { Theme } from '@/lib/theme';
 
-export function UserMenu() {
+export function UserMenu({
+  theme,
+  onToggleTheme,
+}: {
+  theme: Theme;
+  onToggleTheme: () => void;
+}) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -84,6 +93,34 @@ export function UserMenu() {
           <button
             type="button"
             role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onToggleTheme();
+            }}
+            className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm text-foreground/80 transition-colors hover:bg-brand-soft hover:text-primary focus-visible:bg-brand-soft focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+          >
+            {theme === 'dark' ? (
+              <Sun className="size-4" strokeWidth={1.8} />
+            ) : (
+              <Moon className="size-4" strokeWidth={1.8} />
+            )}
+            {theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              setShortcutsOpen(true);
+            }}
+            className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm text-foreground/80 transition-colors hover:bg-brand-soft hover:text-primary focus-visible:bg-brand-soft focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+          >
+            <Keyboard className="size-4" strokeWidth={1.8} />
+            键盘快捷键
+          </button>
+          <button
+            type="button"
+            role="menuitem"
             onClick={handleLogout}
             className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm text-destructive transition-colors hover:bg-destructive/10 focus-visible:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-destructive/40 focus-visible:outline-none"
           >
@@ -92,6 +129,7 @@ export function UserMenu() {
           </button>
         </div>
       ) : null}
+      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
     </div>
   );
 }

@@ -4,11 +4,13 @@ import { readDb } from '../lib/db.js';
 import {
   analyzeWithAiProvider,
   buildMockAnalysis,
+  buildMockCoverLetter,
   buildMockRewrite,
+  draftCoverLetterWithAiProvider,
   rewriteWithAiProvider,
 } from '../lib/ai.js';
 import { normalizeResumeData } from '../lib/resume.js';
-import type { AnalyzeResult, AssistantResult } from '../types.js';
+import type { AnalyzeResult, AssistantResult, CoverLetterDraftResult } from '../types.js';
 
 const router = Router();
 
@@ -77,6 +79,35 @@ router.post('/assistant', async (req, res, next) => {
 
     const result: AssistantResult = buildMockRewrite(data, instruction, targetJob);
     return res.json(result);
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.post('/cover-letter', async (req, res, next) => {
+  try {
+    const data = normalizeResumeData(req.body?.resume);
+    const input = {
+      company: String(req.body?.company ?? '').trim(),
+      role: String(req.body?.role ?? '').trim(),
+      jd: String(req.body?.jd ?? '').trim(),
+    };
+    const db = await readDb();
+    const settings = db.aiSettings.find((item) => item.userId === req.userId);
+
+    if (settings?.apiKey) {
+      try {
+        const result = await draftCoverLetterWithAiProvider(settings, data, input);
+        return res.json(result);
+      } catch (error) {
+        const result: CoverLetterDraftResult = {
+          ...buildMockCoverLetter(data, input),
+          notice: `AI 接口调用失败，已使用本地模板生成：${(error as Error).message}`,
+        };
+        return res.json(result);
+      }
+    }
+    return res.json(buildMockCoverLetter(data, input));
   } catch (error) {
     return next(error);
   }

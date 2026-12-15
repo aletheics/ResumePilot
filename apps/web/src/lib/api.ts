@@ -4,6 +4,8 @@ import type {
   ApplicationItem,
   ApplicationStage,
   AssistantResult,
+  CoverLetterDraftResult,
+  CoverLetterItem,
   PublicUser,
   Resume,
   ResumeData,
@@ -169,6 +171,28 @@ export const api = {
 
   assistant: (input: { resume: ResumeData; instruction: string; targetJob?: string }) =>
     request<AssistantResult>('/ai/assistant', { method: 'POST', body: JSON.stringify(input) }),
+
+  listLetters: () => request<{ items: CoverLetterItem[] }>('/letters'),
+
+  createLetter: (input: { title?: string; company?: string; role?: string; content?: string }) =>
+    request<{ letter: CoverLetterItem }>('/letters', { method: 'POST', body: JSON.stringify(input) }),
+
+  updateLetter: (
+    id: string,
+    input: { title?: string; company?: string; role?: string; content?: string },
+  ) =>
+    request<{ letter: CoverLetterItem }>(`/letters/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+
+  deleteLetter: (id: string) => request<void>(`/letters/${id}`, { method: 'DELETE' }),
+
+  draftCoverLetter: (input: { resume: ResumeData; company: string; role: string; jd?: string }) =>
+    request<CoverLetterDraftResult>('/ai/cover-letter', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
 
   getAiSettings: () => request<{ settings: AiSettingsView }>('/settings/ai'),
 

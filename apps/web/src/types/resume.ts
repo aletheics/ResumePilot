@@ -142,6 +142,23 @@ export interface AssistantResult {
   notice?: string;
 }
 
+export interface CoverLetterItem {
+  id: string;
+  userId: string;
+  title: string;
+  company: string;
+  role: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CoverLetterDraftResult {
+  content: string;
+  provider: 'openai' | 'mock';
+  notice?: string;
+}
+
 export type ApplicationStage =
   | 'wishlist'
   | 'applied'

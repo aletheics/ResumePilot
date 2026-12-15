@@ -141,7 +141,7 @@ export function AssistantPanel({
           onChange={(event) => setInstruction(event.target.value)}
           placeholder="例如：帮我把第一段实习经历改得更有数据感，语气更专业…"
           rows={3}
-          className="resize-y bg-white text-xs leading-relaxed"
+          className="resize-y bg-card text-xs leading-relaxed"
           aria-label="告诉 AI 你想怎么改简历"
         />
         <Button

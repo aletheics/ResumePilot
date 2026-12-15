@@ -173,6 +173,18 @@
   --sidebar-accent-foreground: #C9C2FF;
   --sidebar-border: #33335A;
   --sidebar-ring: #8E83FF;
+  /* 自定义品牌 token 的暗色覆盖 */
+  --color-shell: #101022;
+  --color-dash: #16162C;
+  --color-ink: #F3F3FB;
+  --color-auth-ink: #C9CBE6;
+  --color-field: #3B3B63;
+  --color-placeholder: #8E90B0;
+  --gradient-shell: linear-gradient(180deg, #0F0F21 0%, #15152D 100%);
+  --gradient-dashboard:
+    radial-gradient(rgba(142, 131, 255, 0.09) 1px, transparent 1.2px),
+    linear-gradient(180deg, #18182E 0%, #131327 100%);
+  --gradient-cta: linear-gradient(180deg, #7E70FF 0%, #6A5BF5 100%);
 }
 
 @layer base {
