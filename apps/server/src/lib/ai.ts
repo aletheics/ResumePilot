@@ -117,9 +117,9 @@ function coerceSuggestion(raw: unknown, index: number): AiSuggestion | null {
   const rawField = typeof item.field === 'string' ? item.field.trim() : 'summary';
   const field = section === 'basics' ? normalizeBasicsField(rawField) ?? rawField : rawField;
   const rewritten = typeof item.rewritten === 'string' ? item.rewritten.trim() : '';
-  // 允许清空自我评价（rewritten 为空字符串）
-  const isClearSummary = section === 'basics' && field === 'summary' && rewritten === '';
-  if (!rewritten && !isClearSummary) return null;
+  // basics 字段允许清空（rewritten 为空字符串），例如清空自我评价 / 移除手机号
+  const canClearBasicField = section === 'basics';
+  if (!rewritten && !canClearBasicField) return null;
 
   const numericIndex = Number(item.index);
 
@@ -464,7 +464,8 @@ const ASSISTANT_PROMPT = `你是 ResumePilot 的 AI 改简历助手，面向中�
 4. 中文简历风格：强动词开头（主导 / 搭建 / 优化 / 设计），避免「负责」「参与」开头，突出结果与数据；
 5. reply 用一句中文说明改了什么，自然友好；
 6. 如果用户提供了参考模板（文字或图片），请先理解它的结构、措辞与格式，参考其风格改写简历中的真实内容，但不得照搬模板中不属于用户的事实，也不得编造；
-7. 用户要求修改到岗时间、期望城市、期望薪资、求职意向、联系方式、姓名、性别、现居城市、GitHub、个人网站等基本信息字段时，section 填 basics，field 填对应字段名（availability / expectedCity / expectedSalary / jobTitle / phone / email / wechat / city / name / gender / github / website），original 填当前值，rewritten 填修改后的值；绝对不要把这些修改写进 summary（自我评价），也不要在改写其他内容时顺带重复写入。`;
+7. 用户要求修改到岗时间、期望城市、期望薪资、求职意向、联系方式、姓名、性别、现居城市、GitHub、个人网站等基本信息字段时，section 填 basics，field 填对应的英文规范字段名（availability / expectedCity / expectedSalary / jobTitle / phone / email / wechat / city / name / gender / github / website / summary），original 填当前值，rewritten 填修改后的值；绝对不要把这些修改写进 summary（自我评价），也不要在改写其他内容时顺带重复写入；
+8. 如果用户要求清空 / 删除某个基本信息字段（如清空自我评价、删掉手机号），rewritten 填空字符串 ""。`;
 
 const ASSISTANT_ASK_PROMPT = `你是 ResumePilot 的 AI 改简历助手，面向中国大学生校招与实习求职。
 用户想修改简历，但需求还不够具体。在动手改写前，请先向用户提出 2-3 个简短、具体的中文澄清问题，
