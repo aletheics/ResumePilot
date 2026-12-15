@@ -9,7 +9,10 @@ import {
   FileText,
   ListChecks,
   Loader2,
+  Maximize2,
+  Minus,
   Palette,
+  Plus,
   PencilLine,
   Share2,
   Sparkles,
@@ -123,6 +126,7 @@ export function EditorPage() {
   const [template, setTemplate] = useState<TemplateId>('classic');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [zoom, setZoom] = useState(100);
 
   const atsReport = useMemo(() => (data ? checkResume(data) : null), [data]);
 
@@ -229,7 +233,7 @@ export function EditorPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center gap-2 text-sm text-muted-foreground">
+      <div className="flex min-h-screen items-center justify-center gap-2 bg-shell bg-gradient-shell text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" />
         正在加载简历…
       </div>
@@ -238,7 +242,7 @@ export function EditorPage() {
 
   if (!data) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-shell bg-gradient-shell">
         <p className="text-sm text-muted-foreground">简历不存在或无权访问</p>
         <Link to="/resumes" className="text-sm text-primary underline underline-offset-4">
           返回简历管理
@@ -249,15 +253,19 @@ export function EditorPage() {
 
   const modeTabs = (
     <Tabs value={mode} onValueChange={(value) => setMode(value as EditorMode)}>
-      <TabsList>
+      <TabsList className="h-10 rounded-full border border-border/70 bg-card/80 p-1 shadow-soft">
         {MODES.map((item) => {
           const Icon = item.icon;
           return (
-            <TabsTrigger key={item.id} value={item.id} className="gap-1.5">
+            <TabsTrigger
+              key={item.id}
+              value={item.id}
+              className="h-8 flex-none gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-muted-foreground data-active:bg-brand-light data-active:text-primary data-active:shadow-none hover:text-foreground"
+            >
               <Icon className="size-3.5" />
               {item.label}
               {item.id === 'check' && atsReport && atsReport.findings.length > 0 ? (
-                <span className="ml-0.5 rounded-full bg-primary/15 px-1.5 text-[10px] font-semibold text-primary">
+                <span className="ml-0.5 rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">
                   {atsReport.findings.length}
                 </span>
               ) : null}
@@ -269,54 +277,73 @@ export function EditorPage() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <header className="sticky top-0 z-30 border-b border-border bg-card/90 backdrop-blur">
-        <div className="flex h-16 items-center gap-2 px-3 lg:px-4">
-          <Link
-            to="/resumes"
-            className="flex size-8 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            aria-label="返回简历管理"
-          >
-            <ArrowLeft className="size-4" />
-          </Link>
-          <div className="flex min-w-0 items-center gap-2">
-            <Input
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              placeholder="简历名称"
-              aria-label="简历名称"
-              className="h-9 w-[150px] border-transparent bg-transparent px-2 font-semibold shadow-none hover:border-border focus-visible:border-ring sm:w-[200px]"
-            />
-            <Input
-              value={targetJob}
-              onChange={(event) => setTargetJob(event.target.value)}
-              placeholder="目标岗位（可选）"
-              aria-label="目标岗位"
-              className="hidden h-9 w-[150px] border-transparent bg-transparent px-2 text-xs shadow-none hover:border-border focus-visible:border-ring xl:block"
-            />
-            <span className="hidden text-[11px] text-muted-foreground md:inline">
-              {saving ? '保存中…' : '已保存'}
-            </span>
+    <div className="flex min-h-screen flex-col bg-shell bg-gradient-shell text-ink lg:h-screen lg:items-center lg:justify-center lg:overflow-hidden lg:p-3 xl:p-4">
+      <div className="relative mx-auto flex min-h-screen w-full max-w-[1520px] flex-col overflow-hidden bg-dash bg-gradient-dashboard lg:h-full lg:min-h-0 lg:rounded-[28px] lg:border lg:border-white/80 lg:shadow-shell">
+        <header className="relative z-30 flex shrink-0 flex-col border-b border-border/70 bg-card/85 backdrop-blur-md">
+          <div className="grid h-16 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-3 md:px-5 lg:px-6">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Link
+                to="/resumes"
+                className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border/70 bg-card text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                aria-label="返回简历管理"
+              >
+                <ArrowLeft className="size-4" />
+              </Link>
+              <div className="min-w-0">
+                <Input
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  placeholder="简历名称"
+                  aria-label="简历名称"
+                  className="h-7 w-[140px] border-transparent bg-transparent px-1.5 text-[15px] font-semibold shadow-none hover:bg-secondary/70 focus-visible:border-ring sm:w-[210px]"
+                />
+                <div className="flex items-center gap-1.5 px-1.5">
+                  <Input
+                    value={targetJob}
+                    onChange={(event) => setTargetJob(event.target.value)}
+                    placeholder="目标岗位（可选）"
+                    aria-label="目标岗位"
+                    className="hidden h-5 w-[120px] border-transparent bg-transparent px-0 text-[11px] text-muted-foreground shadow-none hover:bg-transparent sm:block"
+                  />
+                  <span className="hidden text-[11px] text-muted-foreground/50 sm:inline">·</span>
+                  <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                    <span
+                      className={cn('size-1.5 rounded-full', saving ? 'bg-warning' : 'bg-success')}
+                      aria-hidden="true"
+                    />
+                    {saving ? '保存中…' : '已保存'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="hidden justify-self-center md:block">{modeTabs}</div>
+
+            <div className="flex items-center justify-self-end gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-9 rounded-full px-3 text-[13px] text-foreground/80 hover:bg-accent hover:text-primary"
+                onClick={() => void goToAi()}
+              >
+                <Sparkles className="size-4 text-primary" />
+                <span className="hidden sm:inline">AI 优化</span>
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => window.print()}
+                className="h-9 rounded-full bg-gradient-cta px-4 text-[13px] font-medium text-white shadow-cta hover:brightness-[1.04]"
+              >
+                <Download className="size-4" />
+                <span className="hidden sm:inline">导出 PDF</span>
+              </Button>
+            </div>
           </div>
+          <div className="flex justify-center border-t border-border/60 px-3 py-2 md:hidden">{modeTabs}</div>
+        </header>
 
-          <div className="mx-auto hidden md:block">{modeTabs}</div>
-
-          <div className="ml-auto flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={() => void goToAi()}>
-              <Sparkles className="size-4" />
-              <span className="hidden sm:inline">AI 优化</span>
-            </Button>
-            <Button size="sm" onClick={() => window.print()}>
-              <Download className="size-4" />
-              导出 PDF
-            </Button>
-          </div>
-        </div>
-        <div className="border-t border-border px-3 py-2 md:hidden">{modeTabs}</div>
-      </header>
-
-      <div className="flex flex-1 flex-col lg:flex-row">
-        <aside className="w-full border-r border-border bg-card p-4 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:w-[460px] lg:shrink-0 lg:overflow-y-auto scrollbar-thin">
+        <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+          <aside className="scrollbar-none w-full border-b border-border/70 bg-card/95 p-4 lg:h-full lg:max-h-full lg:min-h-0 lg:w-[452px] lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:p-5">
           {mode === 'write' ? <ResumeForm data={data} onChange={setData} /> : null}
 
           {mode === 'design' ? (
@@ -467,15 +494,58 @@ export function EditorPage() {
           ) : null}
         </aside>
 
-        <section className="flex-1 overflow-auto bg-gradient-to-b from-brand-light/40 via-background to-background p-4 lg:p-8">
-          <div className="mx-auto w-fit">
-            <div className="mb-3 flex items-center justify-between gap-6 px-1 text-xs text-muted-foreground">
-              <span>预览 · {TEMPLATE_META[template].name}</span>
-              <span>A4 · 210 × 297 mm</span>
+          <section className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+            <div className="scrollbar-none flex-1 overflow-auto p-4 lg:p-8">
+              <div className="mx-auto w-fit">
+                <div className="mb-3 flex items-center justify-between gap-8 px-1 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+                    预览 · {TEMPLATE_META[template].name}
+                  </span>
+                  <span className="rounded-full border border-border/70 bg-card/75 px-2.5 py-0.5 text-[11px] text-muted-foreground">
+                    第 1 页 · A4
+                  </span>
+                </div>
+                <div
+                  className="origin-top transition-transform duration-200"
+                  style={{ transform: `scale(${zoom / 100})` }}
+                >
+                  <ResumePreview data={data} template={template} />
+                </div>
+              </div>
             </div>
-            <ResumePreview data={data} template={template} />
-          </div>
-        </section>
+
+            <div className="pointer-events-none absolute right-4 bottom-4 z-10 flex items-center gap-0.5 rounded-full border border-border/70 bg-card/95 px-1.5 py-1 shadow-card backdrop-blur">
+              <button
+                type="button"
+                onClick={() => setZoom((value) => Math.max(70, value - 10))}
+                aria-label="缩小预览"
+                className="pointer-events-auto flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-ink"
+              >
+                <Minus className="size-3.5" />
+              </button>
+              <span className="w-11 text-center text-xs font-medium tabular-nums text-foreground">
+                {zoom}%
+              </span>
+              <button
+                type="button"
+                onClick={() => setZoom((value) => Math.min(120, value + 10))}
+                aria-label="放大预览"
+                className="pointer-events-auto flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-ink"
+              >
+                <Plus className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setZoom(100)}
+                aria-label="恢复原始比例"
+                className="pointer-events-auto flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-ink"
+              >
+                <Maximize2 className="size-3.5" />
+              </button>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );
