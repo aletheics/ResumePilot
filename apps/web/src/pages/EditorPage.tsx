@@ -55,6 +55,11 @@ import {
 
 type EditorMode = 'write' | 'design' | 'check' | 'ai' | 'share';
 
+/** 用于判断简历内容是否有未保存改动的快照 */
+function contentSnapshot(title: string, targetJob: string, data: ResumeData | null) {
+  return JSON.stringify({ title, targetJob, data });
+}
+
 const MODES: Array<{ id: EditorMode; label: string; icon: typeof PencilLine }> = [
   { id: 'write', label: '写简历', icon: PencilLine },
   { id: 'design', label: '设计', icon: Palette },
@@ -284,6 +289,12 @@ export function EditorPage() {
   const accentTimer = useRef<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [autoSaveReady, setAutoSaveReady] = useState(false);
+  const lastSavedSnapshotRef = useRef('');
+  const latestSnapshotRef = useRef('');
+  const savingRef = useRef(false);
+  const pendingSaveRef = useRef(false);
+  const lastSaveErrorAtRef = useRef(0);
   useTheme();
   const [zoom, setZoom] = useState(100);
   const [previewEditing, setPreviewEditing] = useState(false);
@@ -306,16 +317,27 @@ export function EditorPage() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setAutoSaveReady(false);
+    lastSavedSnapshotRef.current = '';
+    latestSnapshotRef.current = '';
 
     api
       .getResume(resumeId)
       .then((result) => {
         if (cancelled) return;
+        const snapshot = contentSnapshot(
+          result.resume.title,
+          result.resume.targetJob,
+          result.resume.data,
+        );
+        lastSavedSnapshotRef.current = snapshot;
+        latestSnapshotRef.current = snapshot;
         setTitle(result.resume.title);
         setTargetJob(result.resume.targetJob);
         setTemplate(result.resume.template ?? 'classic');
         setAccent(normalizeAccentColor(result.resume.accent));
         setData(result.resume.data);
+        setAutoSaveReady(true);
       })
       .catch((error: unknown) => {
         if (cancelled) return;
@@ -332,21 +354,56 @@ export function EditorPage() {
 
   const save = async (options: { silent?: boolean } = {}): Promise<boolean> => {
     if (!data) return false;
+    // 上一次保存还在进行中时先记下来，结束后立刻补存最新内容
+    if (savingRef.current) {
+      pendingSaveRef.current = true;
+      return false;
+    }
+    savingRef.current = true;
     setSaving(true);
+    const payloadSnapshot = contentSnapshot(title, targetJob, data);
     try {
       const result = await api.updateResume(resumeId, { title, targetJob, template, accent, data });
-      setTitle(result.resume.title);
-      setTargetJob(result.resume.targetJob);
-      setTemplate(result.resume.template ?? 'classic');
-      setAccent(normalizeAccentColor(result.resume.accent));
-      setData(result.resume.data);
+      const savedSnapshot = contentSnapshot(
+        result.resume.title,
+        result.resume.targetJob,
+        result.resume.data,
+      );
+      lastSavedSnapshotRef.current = savedSnapshot;
+      // 保存期间如果用户又改了内容，不能用旧响应覆盖当前编辑
+      if (latestSnapshotRef.current === payloadSnapshot) {
+        latestSnapshotRef.current = savedSnapshot;
+        setTitle(result.resume.title);
+        setTargetJob(result.resume.targetJob);
+        setTemplate(result.resume.template ?? 'classic');
+        setAccent(normalizeAccentColor(result.resume.accent));
+        setData(result.resume.data);
+      }
       if (!options.silent) toast.success('已保存到本地 JSON 数据库');
       return true;
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : '保存失败，请检查后端是否启动');
+      if (!options.silent) {
+        toast.error(error instanceof ApiError ? error.message : '保存失败，请检查后端是否启动');
+      } else {
+        // 自动保存失败时避免每次输入都弹提示，8 秒内只提示一次
+        const now = Date.now();
+        if (now - lastSaveErrorAtRef.current > 8000) {
+          lastSaveErrorAtRef.current = now;
+          toast.error(
+            error instanceof ApiError ? error.message : '自动保存失败，请检查后端是否启动',
+          );
+        }
+      }
       return false;
     } finally {
+      savingRef.current = false;
       setSaving(false);
+      if (pendingSaveRef.current) {
+        pendingSaveRef.current = false;
+        window.setTimeout(() => {
+          void saveRef.current({ silent: true });
+        }, 0);
+      }
     }
   };
 
@@ -355,6 +412,40 @@ export function EditorPage() {
   useEffect(() => {
     saveRef.current = save;
   });
+
+  // 自动保存：停止输入 1.2 秒后静默保存
+  useEffect(() => {
+    if (!autoSaveReady || !data) return;
+    const snapshot = contentSnapshot(title, targetJob, data);
+    latestSnapshotRef.current = snapshot;
+    if (snapshot === lastSavedSnapshotRef.current) return;
+    const timer = window.setTimeout(() => {
+      void saveRef.current({ silent: true });
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [autoSaveReady, title, targetJob, data]);
+
+  // 离开页面 / 切到后台时，把还没落盘的改动保存掉
+  useEffect(() => {
+    const flushPendingSave = () => {
+      if (
+        latestSnapshotRef.current &&
+        latestSnapshotRef.current !== lastSavedSnapshotRef.current
+      ) {
+        void saveRef.current({ silent: true });
+      }
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') flushPendingSave();
+    };
+    window.addEventListener('pagehide', flushPendingSave);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('pagehide', flushPendingSave);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      flushPendingSave();
+    };
+  }, [resumeId]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -582,14 +673,6 @@ export function EditorPage() {
                     aria-label="目标岗位"
                     className="hidden h-5 w-[120px] border-transparent bg-transparent px-0 text-[11px] text-muted-foreground shadow-none hover:bg-transparent sm:block"
                   />
-                  <span className="hidden text-[11px] text-muted-foreground/50 sm:inline">·</span>
-                  <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                    <span
-                      className={cn('size-1.5 rounded-full', saving ? 'bg-warning' : 'bg-success')}
-                      aria-hidden="true"
-                    />
-                    {saving ? '保存中…' : '已保存'}
-                  </span>
                 </div>
               </div>
             </div>
