@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Briefcase,
+  ClipboardList,
   FileText,
   Home,
   LogOut,
@@ -9,12 +10,14 @@ import {
   Search,
   Sparkles,
   Target,
+  Trash2,
   User,
   X,
 } from 'lucide-react';
 import { useAuth } from '../auth/context';
 import { cn } from '@/lib/utils';
 import { BrandLogo } from './BrandLogo';
+import { CommandPalette } from './CommandPalette';
 import { NotificationMenu } from './NotificationMenu';
 import { UserMenu } from './UserMenu';
 
@@ -22,8 +25,10 @@ const NAV_ITEMS = [
   { to: '/', label: '首页', icon: Home, end: true },
   { to: '/resumes', label: '简历管理', icon: FileText, end: false },
   { to: '/ai', label: 'AI 工具', icon: Sparkles, end: false },
+  { to: '/applications', label: '投递管理', icon: ClipboardList, end: false },
   { to: '/internships', label: '实习机会', icon: Briefcase, end: false },
   { to: '/career', label: '职业规划', icon: Target, end: false },
+  { to: '/trash', label: '回收站', icon: Trash2, end: false },
   { to: '/profile', label: '个人中心', icon: User, end: false },
 ] as const;
 
@@ -174,7 +179,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const initial = (user?.name || user?.email || '同').trim().slice(0, 1).toUpperCase();
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
@@ -285,6 +302,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </div>
+
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
 
       {/* 移动端导航抽屉 */}
       {mobileOpen ? (

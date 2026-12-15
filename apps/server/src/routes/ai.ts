@@ -1,9 +1,14 @@
 import { Router } from 'express';
 import { requireAuth } from '../lib/auth.js';
 import { readDb } from '../lib/db.js';
-import { analyzeWithAiProvider, buildMockAnalysis } from '../lib/ai.js';
+import {
+  analyzeWithAiProvider,
+  buildMockAnalysis,
+  buildMockRewrite,
+  rewriteWithAiProvider,
+} from '../lib/ai.js';
 import { normalizeResumeData } from '../lib/resume.js';
-import type { AnalyzeResult } from '../types.js';
+import type { AnalyzeResult, AssistantResult } from '../types.js';
 
 const router = Router();
 
@@ -40,6 +45,37 @@ router.post('/analyze', async (req, res, next) => {
       provider: 'mock',
       notice: '尚未配置 AI API Key，当前为本地规则分析结果（到「AI 设置」里填 Key 即可启用大模型）',
     };
+    return res.json(result);
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.post('/assistant', async (req, res, next) => {
+  try {
+    const instruction = String(req.body?.instruction ?? '').trim();
+    if (instruction.length < 2) {
+      return res.status(400).json({ error: '请告诉 AI 你想怎么改简历，例如「把实习经历写得更量化」' });
+    }
+    const targetJob = String(req.body?.targetJob ?? '').trim();
+    const data = normalizeResumeData(req.body?.resume);
+    const db = await readDb();
+    const settings = db.aiSettings.find((item) => item.userId === req.userId);
+
+    if (settings?.apiKey) {
+      try {
+        const result = await rewriteWithAiProvider(settings, data, instruction, targetJob);
+        return res.json(result);
+      } catch (error) {
+        const result: AssistantResult = {
+          ...buildMockRewrite(data, instruction, targetJob),
+          notice: `AI 接口调用失败，已使用本地规则改写：${(error as Error).message}`,
+        };
+        return res.json(result);
+      }
+    }
+
+    const result: AssistantResult = buildMockRewrite(data, instruction, targetJob);
     return res.json(result);
   } catch (error) {
     return next(error);

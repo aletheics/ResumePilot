@@ -3,7 +3,7 @@ import path from 'node:path';
 import { DB_FILE } from '../config.js';
 import type { DbShape } from '../types.js';
 
-const EMPTY_DB: DbShape = { users: [], resumes: [], aiSettings: [] };
+const EMPTY_DB: DbShape = { users: [], resumes: [], aiSettings: [], applications: [] };
 
 let cache: DbShape | null = null;
 let writeChain: Promise<unknown> = Promise.resolve();
@@ -24,6 +24,7 @@ async function load(): Promise<DbShape> {
       users: parsed.users ?? [],
       resumes: parsed.resumes ?? [],
       aiSettings: parsed.aiSettings ?? [],
+      applications: parsed.applications ?? [],
     };
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;

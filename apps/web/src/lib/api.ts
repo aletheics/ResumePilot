@@ -1,6 +1,9 @@
 import type {
   AiSettingsView,
   AnalyzeResult,
+  ApplicationItem,
+  ApplicationStage,
+  AssistantResult,
   PublicUser,
   Resume,
   ResumeData,
@@ -119,6 +122,53 @@ export const api = {
     request<{ resume: Resume }>(`/resumes/${id}/duplicate`, { method: 'POST' }),
 
   deleteResume: (id: string) => request<void>(`/resumes/${id}`, { method: 'DELETE' }),
+
+  listTrash: () => request<{ items: ResumeSummary[] }>('/resumes/trash'),
+
+  restoreResume: (id: string) =>
+    request<{ resume: Resume }>(`/resumes/${id}/restore`, { method: 'POST' }),
+
+  purgeResume: (id: string) => request<void>(`/resumes/${id}/purge`, { method: 'DELETE' }),
+
+  listApplications: () => request<{ items: ApplicationItem[] }>('/applications'),
+
+  createApplication: (input: {
+    company: string;
+    role: string;
+    city?: string;
+    salary?: string;
+    stage?: ApplicationStage;
+    appliedAt?: string;
+    deadline?: string;
+    jd?: string;
+    resumeId?: string;
+    notes?: string;
+  }) => request<{ application: ApplicationItem }>('/applications', { method: 'POST', body: JSON.stringify(input) }),
+
+  updateApplication: (
+    id: string,
+    input: {
+      company?: string;
+      role?: string;
+      city?: string;
+      salary?: string;
+      stage?: ApplicationStage;
+      appliedAt?: string;
+      deadline?: string;
+      jd?: string;
+      resumeId?: string;
+      notes?: string;
+    },
+  ) =>
+    request<{ application: ApplicationItem }>(`/applications/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+
+  deleteApplication: (id: string) => request<void>(`/applications/${id}`, { method: 'DELETE' }),
+
+  assistant: (input: { resume: ResumeData; instruction: string; targetJob?: string }) =>
+    request<AssistantResult>('/ai/assistant', { method: 'POST', body: JSON.stringify(input) }),
 
   getAiSettings: () => request<{ settings: AiSettingsView }>('/settings/ai'),
 

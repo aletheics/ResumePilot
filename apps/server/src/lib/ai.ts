@@ -2,6 +2,7 @@ import type {
   AiAnalysis,
   AiSettingsRecord,
   AiSuggestion,
+  AssistantResult,
   ResumeData,
   SuggestionSection,
 } from '../types.js';
@@ -313,5 +314,248 @@ export function buildMockAnalysis(data: ResumeData, jd: string): AiAnalysis {
     matchedKeywords,
     missingKeywords,
     suggestions,
+  };
+}
+
+
+// ---------------------------------------------------------------------------
+// AI 改简历助手：对话式指令 → 可应用的改写建议（参考 Reactive Resume 的 improve 能力）
+// ---------------------------------------------------------------------------
+
+const ASSISTANT_PROMPT = `你是 ResumePilot 的 AI 改简历助手，面向中国大学生校招与实习求职。
+用户会给一份简历 JSON 和一条改写指令。请根据指令给出可直接替换原文的改写建议。
+请严格输出 JSON（不要输出 markdown 代码块），结构如下：
+{
+  "reply": "一句话说明你改了什么（中文，80 字以内）",
+  "suggestions": [
+    {
+      "section": "basics | education | experience | project | campus | skills",
+      "targetId": "对应条目 id（basics / skills 不需要）",
+      "field": "summary | detail | highlights | skills",
+      "index": 0,
+      "original": "原文",
+      "rewritten": "改写后的中文文案",
+      "reason": "为什么这样改",
+      "priority": "high | medium | low"
+    }
+  ]
+}
+规则：
+1. 只改写简历中已有的内容，不要编造经历、公司、数字或技能；需要量化时提示用户填写真实数据，但不要编造具体数字；
+2. 每条 suggestion 必须能直接替换原文（original 与简历对应字段保持一致）；
+3. 给出 1-4 条与指令最相关的建议，按 priority 排序；
+4. 中文简历风格：强动词开头（主导 / 搭建 / 优化 / 设计），避免「负责」「参与」开头，突出结果与数据；
+5. reply 用一句中文说明改了什么，自然友好。`;
+
+export async function rewriteWithAiProvider(
+  settings: AiSettingsRecord,
+  data: ResumeData,
+  instruction: string,
+  targetJob = '',
+): Promise<AssistantResult> {
+  const endpoint = `${settings.baseUrl.replace(/\/+$/, '')}/chat/completions`;
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${settings.apiKey}`,
+    },
+    body: JSON.stringify({
+      model: settings.model,
+      temperature: 0.4,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: ASSISTANT_PROMPT },
+        {
+          role: 'user',
+          content:
+            `【目标岗位】\n${targetJob || '未填写'}\n\n【改写指令】\n${instruction}\n\n` +
+            `【简历 JSON】\n${JSON.stringify(data, null, 2)}`,
+        },
+      ],
+    }),
+    signal: AbortSignal.timeout(60_000),
+  });
+
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    throw new AiError(`AI 接口返回 ${response.status}${detail ? `：${detail.slice(0, 200)}` : ''}`);
+  }
+
+  const payload = (await response.json()) as {
+    choices?: { message?: { content?: string } }[];
+  };
+  const content = payload.choices?.[0]?.message?.content ?? '';
+  if (!content) throw new AiError('AI 接口没有返回内容');
+
+  let parsed: Record<string, unknown>;
+  try {
+    parsed = JSON.parse(stripCodeFence(content)) as Record<string, unknown>;
+  } catch {
+    throw new AiError('AI 返回的内容不是合法 JSON，请更换模型后重试');
+  }
+
+  const suggestions = Array.isArray(parsed.suggestions)
+    ? parsed.suggestions
+        .map((item, index) => coerceSuggestion(item, index))
+        .filter((item): item is AiSuggestion => item !== null)
+    : [];
+  const reply =
+    typeof parsed.reply === 'string' && parsed.reply.trim()
+      ? parsed.reply.trim()
+      : '已根据你的要求给出以下改写建议。';
+
+  return { reply, suggestions, provider: 'openai' };
+}
+
+const ASSISTANT_SKILL_HINTS = [
+  'React', 'Vue', 'TypeScript', 'JavaScript', 'Node.js', 'Python', 'Java', 'Go', 'SQL', 'MySQL',
+  'Redis', 'Docker', 'Kubernetes', 'Linux', 'Git', 'Figma', 'Axure', '数据分析', '机器学习',
+  '深度学习', '大模型', '产品设计', '用户研究', '项目管理', '运营', '新媒体', '市场营销',
+];
+
+function strengthenVerb(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed) return trimmed;
+  return trimmed.replace(/^(负责|参与|协助|帮助|配合|完成)/, '主导');
+}
+
+/** 未配置 AI Key 时的本地规则版 AI 助手 */
+export function buildMockRewrite(
+  data: ResumeData,
+  instruction: string,
+  targetJob = '',
+): AssistantResult {
+  const text = instruction.trim();
+  const wantsQuantify = /量化|数字|数据|结果|成果|star/i.test(text);
+  const wantsConcise = /精简|简洁|简短|压缩|缩短|提炼/.test(text);
+  const wantsProject = /项目/.test(text);
+  const wantsSkill = /技能|关键词|补充/.test(text);
+  const wantsSummary = /自我评价|简介|总结|个人评价/.test(text);
+  const suggestions: AiSuggestion[] = [];
+
+  const push = (
+    section: SuggestionSection,
+    field: string,
+    original: string,
+    rewritten: string,
+    reason: string,
+    priority: 'high' | 'medium' | 'low',
+    targetId?: string,
+    index?: number,
+  ) => {
+    if (!rewritten.trim()) return;
+    suggestions.push({
+      id: `sug_mock_assist_${suggestions.length}_${Date.now().toString(36)}`,
+      section,
+      targetId,
+      field,
+      index,
+      original,
+      rewritten,
+      reason,
+      priority,
+    });
+  };
+
+  const { basics } = data;
+  const job = basics.jobTitle || targetJob || '目标岗位';
+  const skillsText = data.skills.slice(0, 5).join('、');
+
+  // 自我评价 / 简介
+  if (wantsSummary || basics.summary.trim().length < 20) {
+    const original = basics.summary;
+    const rewritten = wantsConcise && original.trim()
+      ? `求职${job}方向，熟悉${skillsText || '相关技能'}，有扎实的项目与实习实践，注重用结果验证能力。`
+      : `求职${job}方向，熟悉${skillsText || '相关技能'}并持续学习；在实习与项目中负责核心任务，习惯用数据复盘结果；希望在目标岗位持续成长。`;
+    push('basics', 'summary', original, rewritten, '让自我评价更紧密地对齐求职方向与岗位关键词', 'high');
+  }
+
+  // 实习经历要点
+  const firstExperience = data.experiences[0];
+  if (firstExperience) {
+    const index = 0;
+    const original = firstExperience.highlights[index] ?? '';
+    if (wantsQuantify || !/负责|参与/.test(original) || original.length < 25) {
+      const rewritten = wantsConcise
+        ? strengthenVerb(original) + '，推动核心任务按期落地。'
+        : strengthenVerb(original || '完成业务模块开发') +
+          '，通过流程与工具优化推动结果落地，关键指标提升（请补充真实数据，如 30%）。';
+      push(
+        'experience',
+        'highlights',
+        original,
+        rewritten,
+        '用强动词开头并补充可量化的结果（数字请按真实情况填写）',
+        'high',
+        firstExperience.id,
+        index,
+      );
+    }
+  }
+
+  // 项目经历要点
+  const firstProject = data.projects[0];
+  if (firstProject && (wantsProject || suggestions.length < 2)) {
+    const original = firstProject.highlights[0] ?? '';
+    const rewritten = wantsConcise
+      ? `主导「${firstProject.name || '项目'}」核心功能开发，按期交付并稳定运行。`
+      : `主导「${firstProject.name || '项目'}」从需求拆解到上线的完整流程，负责核心模块开发与测试，上线后稳定运行并获得良好反馈（可补充真实用户量 / 性能数据）。`;
+    push(
+      'project',
+      'highlights',
+      original,
+      rewritten,
+      '突出项目职责、技术方案和上线结果',
+      'medium',
+      firstProject.id,
+      0,
+    );
+  }
+
+  // 补充技能关键词
+  if (wantsSkill) {
+    const found = Array.from(
+      new Set(
+        ASSISTANT_SKILL_HINTS.filter((word) => text.toLowerCase().includes(word.toLowerCase())),
+      ),
+    ).filter((word) => !data.skills.some((skill) => skill.toLowerCase() === word.toLowerCase()));
+    if (found.length > 0) {
+      push(
+        'skills',
+        'skills',
+        data.skills.join('、'),
+        [...data.skills, ...found].join('、'),
+        `从指令中识别到可补充的技能关键词：${found.join('、')}`,
+        'medium',
+      );
+    } else if (data.skills.length > 0) {
+      push(
+        'skills',
+        'skills',
+        data.skills.join('、'),
+        data.skills.join('、') + '（可继续补充：与目标岗位强相关的工具或方法论）',
+        '技能标签建议按目标岗位 JD 中的名词补充，不写不熟悉的技能',
+        'low',
+      );
+    }
+  }
+
+  if (suggestions.length === 0) {
+    push(
+      'basics',
+      'summary',
+      data.basics.summary,
+      `求职${job}方向，具备${firstExperience ? `「${firstExperience.company || '实习公司'}」` : ''}相关实践经历，熟悉${skillsText || '相关技能'}，能够快速将所学转化为结果。`,
+      '根据当前简历内容生成更完整的自我评价',
+      'medium',
+    );
+  }
+
+  return {
+    reply: `已按你的要求「${text.slice(0, 36)}${text.length > 36 ? '…' : ''}」整理了 ${suggestions.length} 条改写建议（本地规则模式；配置 AI Key 后可获得更自然的对话式改写）。`,
+    suggestions,
+    provider: 'mock',
+    notice: '当前为本地规则改写；到「AI 优化」页的 AI 设置中填写 API Key 即可启用大模型改写。',
   };
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  Bot,
   Check,
   Copy,
   Download,
@@ -19,6 +20,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { AssistantPanel } from '../components/AssistantPanel';
 import { CheckContent } from '../components/CheckPanel';
 import { ResumeForm } from '../components/ResumeForm';
 import { ResumePreview } from '../components/ResumePreview';
@@ -39,12 +41,13 @@ import {
   type TemplateFilter,
 } from '../lib/templates';
 
-type EditorMode = 'write' | 'design' | 'check' | 'share';
+type EditorMode = 'write' | 'design' | 'check' | 'ai' | 'share';
 
 const MODES: Array<{ id: EditorMode; label: string; icon: typeof PencilLine }> = [
   { id: 'write', label: '写简历', icon: PencilLine },
   { id: 'design', label: '设计', icon: Palette },
   { id: 'check', label: '检查', icon: ListChecks },
+  { id: 'ai', label: 'AI 助手', icon: Bot },
   { id: 'share', label: '分享', icon: Share2 },
 ];
 
@@ -286,6 +289,18 @@ export function EditorPage() {
     }, 80);
   }
 
+  function handleAssistantApply(next: ResumeData) {
+    setData(next);
+    void api
+      .updateResume(resumeId, { title, targetJob, template, data: next })
+      .then((result) => {
+        setData(result.resume.data);
+      })
+      .catch((error: unknown) => {
+        toast.error(error instanceof ApiError ? error.message : 'AI 修改保存失败，请重试');
+      });
+  }
+
   async function copyMarkdown() {
     if (!data) return;
     try {
@@ -519,6 +534,10 @@ export function EditorPage() {
 
           {mode === 'check' && atsReport ? (
             <CheckContent report={atsReport} data={data} onGoFix={handleGoFix} />
+          ) : null}
+
+          {mode === 'ai' ? (
+            <AssistantPanel data={data} targetJob={targetJob} onApply={handleAssistantApply} />
           ) : null}
 
           {mode === 'share' ? (

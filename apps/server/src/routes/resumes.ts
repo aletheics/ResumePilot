@@ -16,6 +16,7 @@ function toSummary(resume: Resume): ResumeSummary {
     template: normalizeTemplate(resume.template),
     createdAt: resume.createdAt,
     updatedAt: resume.updatedAt,
+    deletedAt: resume.deletedAt ?? null,
   };
 }
 
@@ -23,7 +24,7 @@ router.get('/', async (req, res, next) => {
   try {
     const db = await readDb();
     const items = db.resumes
-      .filter((resume) => resume.userId === req.userId)
+      .filter((resume) => resume.userId === req.userId && !resume.deletedAt)
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
       .map(toSummary);
     return res.json({ items });
@@ -59,11 +60,24 @@ router.post('/', async (req, res, next) => {
   }
 });
 
+router.get('/trash', async (req, res, next) => {
+  try {
+    const db = await readDb();
+    const items = db.resumes
+      .filter((resume) => resume.userId === req.userId && resume.deletedAt)
+      .sort((a, b) => (b.deletedAt ?? '').localeCompare(a.deletedAt ?? ''))
+      .map(toSummary);
+    return res.json({ items });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 router.get('/:id', async (req, res, next) => {
   try {
     const db = await readDb();
     const resume = db.resumes.find(
-      (item) => item.id === req.params.id && item.userId === req.userId,
+      (item) => item.id === req.params.id && item.userId === req.userId && !item.deletedAt,
     );
     if (!resume) return res.status(404).json({ error: '简历不存在或无权访问' });
     // 旧数据可能缺少后来新增的字段，读取时也走一遍 normalize，保证前端拿到的结构完整
@@ -83,7 +97,7 @@ router.put('/:id', async (req, res, next) => {
   try {
     const updated = await mutateDb((db) => {
       const resume = db.resumes.find(
-        (item) => item.id === req.params.id && item.userId === req.userId,
+        (item) => item.id === req.params.id && item.userId === req.userId && !item.deletedAt,
       );
       if (!resume) return null;
 
@@ -114,7 +128,7 @@ router.post('/:id/duplicate', async (req, res, next) => {
   try {
     const copy = await mutateDb((db) => {
       const source = db.resumes.find(
-        (item) => item.id === req.params.id && item.userId === req.userId,
+        (item) => item.id === req.params.id && item.userId === req.userId && !item.deletedAt,
       );
       if (!source) return null;
 
@@ -125,6 +139,7 @@ router.post('/:id/duplicate', async (req, res, next) => {
         title: `${source.title}（副本）`,
         createdAt: now,
         updatedAt: now,
+        deletedAt: null,
         template: normalizeTemplate(source.template),
         data: normalizeResumeData(source.data),
       };
@@ -139,7 +154,54 @@ router.post('/:id/duplicate', async (req, res, next) => {
   }
 });
 
+/** 软删除：移入回收站，30 天内可恢复 */
 router.delete('/:id', async (req, res, next) => {
+  try {
+    const removed = await mutateDb((db) => {
+      const resume = db.resumes.find(
+        (item) => item.id === req.params.id && item.userId === req.userId && !item.deletedAt,
+      );
+      if (!resume) return false;
+      const now = new Date().toISOString();
+      resume.deletedAt = now;
+      resume.updatedAt = now;
+      return true;
+    });
+
+    if (!removed) return res.status(404).json({ error: '简历不存在或无权访问' });
+    return res.status(204).send();
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.post('/:id/restore', async (req, res, next) => {
+  try {
+    const restored = await mutateDb((db) => {
+      const resume = db.resumes.find(
+        (item) => item.id === req.params.id && item.userId === req.userId && item.deletedAt,
+      );
+      if (!resume) return null;
+      resume.deletedAt = null;
+      resume.updatedAt = new Date().toISOString();
+      return resume;
+    });
+
+    if (!restored) return res.status(404).json({ error: '回收站里没有这份简历' });
+    return res.json({
+      resume: {
+        ...restored,
+        template: normalizeTemplate(restored.template),
+        data: normalizeResumeData(restored.data),
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+/** 彻底删除（不可恢复） */
+router.delete('/:id/purge', async (req, res, next) => {
   try {
     const removed = await mutateDb((db) => {
       const index = db.resumes.findIndex(

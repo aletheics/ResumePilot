@@ -5,6 +5,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { AuthProvider } from './auth/AuthProvider';
 import { RequireAuth } from './auth/RequireAuth';
 import { AiOptimizePage } from './pages/AiOptimizePage';
+import { ApplicationsPage } from './pages/ApplicationsPage';
 import { AiToolsPage } from './pages/AiToolsPage';
 import { CareerPage } from './pages/CareerPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -12,6 +13,7 @@ import { EditorPage } from './pages/EditorPage';
 import { InternshipsPage } from './pages/InternshipsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { ResumeListPage } from './pages/ResumeListPage';
+import { TrashPage } from './pages/TrashPage';
 
 // 登录 / 注册页按需加载，避免主包在首屏前就下载整套认证页代码
 const LoginPage = lazy(() =>
@@ -41,8 +43,10 @@ export default function App() {
               <Route path="/resumes/:resumeId/edit" element={<EditorPage />} />
               <Route path="/resumes/:resumeId/ai" element={<AiOptimizePage />} />
               <Route path="/ai" element={<AiToolsPage />} />
+              <Route path="/applications" element={<ApplicationsPage />} />
               <Route path="/internships" element={<InternshipsPage />} />
               <Route path="/career" element={<CareerPage />} />
+              <Route path="/trash" element={<TrashPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

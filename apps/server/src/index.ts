@@ -3,6 +3,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { isAllowedOrigin, PORT } from './config.js';
 import { DB_FILE } from './config.js';
 import aiRouter from './routes/ai.js';
+import applicationsRouter from './routes/applications.js';
 import authRouter from './routes/auth.js';
 import resumesRouter from './routes/resumes.js';
 import settingsRouter from './routes/settings.js';
@@ -30,6 +31,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/resumes', resumesRouter);
 app.use('/api/settings', settingsRouter);
 app.use('/api/ai', aiRouter);
+app.use('/api/applications', applicationsRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: '接口不存在' });

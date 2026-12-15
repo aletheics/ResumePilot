@@ -104,6 +104,7 @@ export interface ResumeSummary {
   template: TemplateId;
   createdAt: string;
   updatedAt: string;
+  deletedAt?: string | null;
 }
 
 export type SuggestionSection = 'basics' | 'education' | 'experience' | 'project' | 'campus' | 'skills';
@@ -133,6 +134,52 @@ export interface AnalyzeResult {
   provider: 'openai' | 'mock';
   notice?: string;
 }
+
+export interface AssistantResult {
+  reply: string;
+  suggestions: AiSuggestion[];
+  provider: 'openai' | 'mock';
+  notice?: string;
+}
+
+export type ApplicationStage =
+  | 'wishlist'
+  | 'applied'
+  | 'screening'
+  | 'interview'
+  | 'offer'
+  | 'closed';
+
+export interface ApplicationItem {
+  id: string;
+  userId: string;
+  company: string;
+  role: string;
+  city: string;
+  salary: string;
+  stage: ApplicationStage;
+  appliedAt: string;
+  deadline: string;
+  jd: string;
+  resumeId: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const APPLICATION_STAGES: Array<{
+  id: ApplicationStage;
+  label: string;
+  dot: string;
+  badge: string;
+}> = [
+  { id: 'wishlist', label: '想投', dot: 'bg-[#9690FF]', badge: 'bg-brand-light text-primary' },
+  { id: 'applied', label: '已投递', dot: 'bg-[#6B93D6]', badge: 'bg-[#EAF1FF] text-[#4A7BD6]' },
+  { id: 'screening', label: '笔试/筛选', dot: 'bg-primary', badge: 'bg-brand-light text-primary' },
+  { id: 'interview', label: '面试中', dot: 'bg-[#E08A6F]', badge: 'bg-peach-light text-[#C96A52]' },
+  { id: 'offer', label: 'Offer', dot: 'bg-success', badge: 'bg-mint-light text-success' },
+  { id: 'closed', label: '已结束', dot: 'bg-muted-foreground', badge: 'bg-secondary text-muted-foreground' },
+];
 
 export interface AiSettingsView {
   baseUrl: string;

@@ -73,7 +73,7 @@ export function ResumeListPage() {
     try {
       await api.deleteResume(id);
       setPendingDelete(null);
-      toast.success(`已删除「${title}」`);
+      toast.success(`已将「${title}」移入回收站`);
       await load();
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : '删除简历失败');

@@ -91,6 +91,8 @@ export interface Resume {
   targetJob: string;
   template: ResumeTemplate;
   data: ResumeData;
+  /** 软删除时间；为空表示正常简历 */
+  deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -102,6 +104,7 @@ export interface ResumeSummary {
   template: ResumeTemplate;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
 }
 
 export interface AiSettingsRecord {
@@ -112,10 +115,36 @@ export interface AiSettingsRecord {
   updatedAt: string;
 }
 
+export type ApplicationStage =
+  | 'wishlist'
+  | 'applied'
+  | 'screening'
+  | 'interview'
+  | 'offer'
+  | 'closed';
+
+export interface ApplicationRecord {
+  id: string;
+  userId: string;
+  company: string;
+  role: string;
+  city: string;
+  salary: string;
+  stage: ApplicationStage;
+  appliedAt: string;
+  deadline: string;
+  jd: string;
+  resumeId: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface DbShape {
   users: UserRecord[];
   resumes: Resume[];
   aiSettings: AiSettingsRecord[];
+  applications: ApplicationRecord[];
 }
 
 export type SuggestionSection = 'basics' | 'education' | 'experience' | 'project' | 'campus' | 'skills';
@@ -145,6 +174,13 @@ export interface AiAnalysis {
 
 export interface AnalyzeResult {
   analysis: AiAnalysis;
+  provider: 'openai' | 'mock';
+  notice?: string;
+}
+
+export interface AssistantResult {
+  reply: string;
+  suggestions: AiSuggestion[];
   provider: 'openai' | 'mock';
   notice?: string;
 }
