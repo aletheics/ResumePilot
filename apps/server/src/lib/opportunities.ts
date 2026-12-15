@@ -8,7 +8,27 @@
  * - 所有外部数据源失败时回退到本地示例数据，保证页面可用并明确提示。
  */
 
-export type OpportunityCategory = '技术' | '产品' | '设计' | '运营' | '金融' | '其他';
+export type OpportunityCategory =
+  | '技术'
+  | '产品'
+  | '设计'
+  | '运营'
+  | '市场销售'
+  | '金融'
+  | '财务'
+  | '人事行政'
+  | '教育培训'
+  | '医疗医药'
+  | '制造工程'
+  | '地产建筑'
+  | '传媒广告'
+  | '法律咨询'
+  | '物流采购'
+  | '客服服务'
+  | '能源化工'
+  | '农林环境'
+  | '公共服务'
+  | '其他';
 
 export interface OpportunityItem {
   id: string;
@@ -72,17 +92,83 @@ const COLORS = [
 
 const CATEGORY_RULES: Array<{ category: OpportunityCategory; keywords: RegExp }> = [
   {
+    category: '医疗医药',
+    keywords: /医疗|医药|药学|临床|护理|护士|医生|医师|影像|检验|康复|生物|制药|口腔|兽医|健康管理|心理咨询|药剂/,
+  },
+  {
+    category: '财务',
+    keywords: /财务|会计|出纳|审计|税务|成本核算|核算员/,
+  },
+  {
+    category: '金融',
+    keywords: /金融|风控|投资|银行|证券|保险|信贷|理财|基金|信托|经济|融资|资产评估/,
+  },
+  {
+    category: '教育培训',
+    keywords: /教师|老师|助教|讲师|教研|课程顾问|班主任|培训|教育|辅导|早教|托育|教务|校长|督学/,
+  },
+  {
+    category: '法律咨询',
+    keywords: /律师|法务|法律|咨询顾问|管理咨询|知识产权|合规|专利|顾问/,
+  },
+  {
+    category: '传媒广告',
+    keywords: /传媒|广告|编导|摄影|摄像|剪辑|后期|主播|直播|记者|编辑|文案|新媒体|短视频|动画|出版|策划编辑/,
+  },
+  {
+    category: '设计',
+    keywords: /设计|UI|UX|视觉|交互|美工|插画|建模|原画|艺术/,
+  },
+  {
+    category: '产品',
+    keywords: /产品|需求分析|原型/,
+  },
+  {
+    category: '制造工程',
+    keywords:
+      /工艺|机械|电气|电气工程|暖通|模具|质量|品控|生产|设备|车间|数控|焊接|装配|制造|工业工程|PLC|厂务|机电|材料|冶金|纺织|食品工程|自动化|仪表|车间主任/,
+  },
+  {
     category: '技术',
     keywords:
-      /开发|前端|后端|全栈|算法|软件|测试|运维|数据|研发|工程师|编程|人工智能|AI|嵌入式|硬件|电子|网络|安全|计算机|Java|Python|C\+\+|Go\b|客户端|游戏|芯片|通信|自动化/i,
+      /开发|前端|后端|全栈|算法|软件|测试|运维|数据|研发|工程师|编程|人工智能|AI|嵌入式|硬件|电子|网络|安全|计算机|Java|Python|C\+\+|Go\b|客户端|游戏|芯片|通信|IT|技术支持|实施顾问|系统|架构/,
   },
-  { category: '设计', keywords: /设计|UI|UX|视觉|交互|美工|剪辑|视频|动画|摄影|插画|建筑|工业设计/i },
-  { category: '产品', keywords: /产品|需求|原型|策划/i },
+  {
+    category: '地产建筑',
+    keywords: /建筑|土木|工程管理|施工|造价|监理|房产|地产|物业|城市规划|景观|给排水|装修|装饰|测量|测绘工程/,
+  },
+  {
+    category: '能源化工',
+    keywords: /化工|化学|能源|电力|新能源|光伏|储能|石油|油气|采矿|矿业|环保|水处理|环境工程|安全工程/,
+  },
+  {
+    category: '物流采购',
+    keywords: /物流|供应链|采购|仓储|仓管|运输|报关|关务|外贸|国际贸易|快递|配送|调度|单证/,
+  },
+  {
+    category: '农林环境',
+    keywords: /农业|农林|园艺|园林|畜牧|水产|林业|种植|养殖|气象|地质|生态|环境监测/,
+  },
+  {
+    category: '公共服务',
+    keywords: /公务员|事业单位|社区|社工|公益|政府|党建|村官|公共管理|社会组织/,
+  },
+  {
+    category: '客服服务',
+    keywords: /客服|服务员|店员|前台|接待|酒店|餐饮|厨师|旅游|导游|保安|保洁|美容|健身|礼宾|收银|管家/,
+  },
   {
     category: '运营',
-    keywords: /运营|新媒体|内容|文案|市场|营销|推广|编辑|主播|客服|销售|商务|公关|品牌|行政|人事|HR|招聘/i,
+    keywords: /运营|内容|用户|社群|活动|电商|店铺|品类|会员|增长/,
   },
-  { category: '金融', keywords: /金融|财务|会计|审计|风控|投资|银行|证券|保险|税务|经济|信贷|理财/i },
+  {
+    category: '市场销售',
+    keywords: /销售|业务员|业务代表|客户经理|大客户|BD|地推|门店|市场|营销|推广|渠道|招商|商务拓展/,
+  },
+  {
+    category: '人事行政',
+    keywords: /人力资源|人事|HR|招聘|行政|文员|助理|秘书|后勤|档案|办公室|综合管理/,
+  },
 ];
 
 function clean(value: unknown): string {
@@ -206,6 +292,11 @@ function mapNcssJob(job: NcssJob): OpportunityItem | null {
   const baseSummary = summaryParts.join(' · ');
   const extra = rawTags.length > 0 && rawTags.length <= 60 ? rawTags : '';
 
+  // 岗位名称是最可靠的分类依据，名称判断不出来时再看标签与专业要求
+  const titleCategory = inferCategory(title);
+  const category =
+    titleCategory !== '其他' ? titleCategory : inferCategory(`${rawTags} ${major}`);
+
   return {
     id: `ncss-${jobId}`,
     company,
@@ -213,7 +304,7 @@ function mapNcssJob(job: NcssJob): OpportunityItem | null {
     city,
     degree,
     salary: formatNcssSalary(job.lowMonthPay, job.highMonthPay),
-    category: inferCategory(`${title} ${rawTags} ${major}`),
+    category,
     tags: Array.from(new Set(tags)).slice(0, 3),
     hot: isRecent,
     initial: initialFor(company),
@@ -230,8 +321,8 @@ async function fetchNcssOpportunities(query: OpportunityQuery): Promise<Opportun
   let jobs: NcssJob[] = [];
 
   if (!q) {
-    // 默认拉取 24365 最新的 3 页实习岗位
-    const pages = await Promise.all([1, 2, 3].map((page) => fetchNcssPage('实习', page)));
+    // 默认拉取 24365 最新的 5 页实习岗位（100 条）
+    const pages = await Promise.all([1, 2, 3, 4, 5].map((page) => fetchNcssPage('实习', page)));
     jobs = pages.flat();
   } else {
     // 按关键词搜索（平台不支持「前端 实习」这类组合词），取前 5 页并筛选实习/见习岗位
@@ -239,7 +330,7 @@ async function fetchNcssOpportunities(query: OpportunityQuery): Promise<Opportun
     jobs = pages.flat().filter((job) => INTERN_TITLE_PATTERN.test(clean(job.jobName)));
     if (jobs.length === 0) {
       // 关键词命中的实习岗较少时，再从最新实习岗位里按关键词兜底筛选
-      const fallbackPages = await Promise.all([1, 2, 3].map((page) => fetchNcssPage('实习', page)));
+      const fallbackPages = await Promise.all([1, 2, 3, 4, 5].map((page) => fetchNcssPage('实习', page)));
       const needle = q.toLowerCase();
       jobs = fallbackPages
         .flat()

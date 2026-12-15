@@ -1,4 +1,48 @@
-export type OpportunityCategory = '技术' | '产品' | '设计' | '运营' | '金融' | '其他';
+export type OpportunityCategory =
+  | '技术'
+  | '产品'
+  | '设计'
+  | '运营'
+  | '市场销售'
+  | '金融'
+  | '财务'
+  | '人事行政'
+  | '教育培训'
+  | '医疗医药'
+  | '制造工程'
+  | '地产建筑'
+  | '传媒广告'
+  | '法律咨询'
+  | '物流采购'
+  | '客服服务'
+  | '能源化工'
+  | '农林环境'
+  | '公共服务'
+  | '其他';
+
+/** 分类筛选项的固定展示顺序（只展示当前结果里出现过的分类） */
+export const OPPORTUNITY_CATEGORY_ORDER: OpportunityCategory[] = [
+  '技术',
+  '产品',
+  '设计',
+  '运营',
+  '市场销售',
+  '金融',
+  '财务',
+  '人事行政',
+  '教育培训',
+  '医疗医药',
+  '制造工程',
+  '地产建筑',
+  '传媒广告',
+  '法律咨询',
+  '物流采购',
+  '客服服务',
+  '能源化工',
+  '农林环境',
+  '公共服务',
+  '其他',
+];
 
 export type CompanyLogo = 'tencent' | 'bytedance' | 'alibaba';
 
@@ -159,12 +203,7 @@ export const OPPORTUNITIES: Opportunity[] = [
 
 export const OPPORTUNITY_CATEGORIES: Array<'全部' | OpportunityCategory> = [
   '全部',
-  '技术',
-  '产品',
-  '设计',
-  '运营',
-  '金融',
-  '其他',
+  ...OPPORTUNITY_CATEGORY_ORDER,
 ];
 
 export interface ExternalPlatform {

@@ -19,9 +19,10 @@ import { api } from '@/lib/api';
 import {
   EXTERNAL_PLATFORMS,
   OPPORTUNITIES as FALLBACK_OPPORTUNITIES,
-  OPPORTUNITY_CATEGORIES,
+  OPPORTUNITY_CATEGORY_ORDER,
   buildPlatformKeyword,
   type Opportunity,
+  type OpportunityCategory,
 } from '@/lib/opportunities';
 
 const FAVORITES_KEY = 'resumepilot.favorites';
@@ -59,7 +60,7 @@ export function InternshipsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get('q')?.trim() ?? '';
   const jobParam = searchParams.get('job');
-  const [category, setCategory] = useState<(typeof OPPORTUNITY_CATEGORIES)[number]>('全部');
+  const [category, setCategory] = useState<'全部' | OpportunityCategory>('全部');
   const [favorites, setFavorites] = useState<string[]>(readFavorites);
   const [items, setItems] = useState<Opportunity[]>([]);
   const [loading, setLoading] = useState(true);
@@ -102,6 +103,23 @@ export function InternshipsPage() {
     () => items.find((item) => item.id === jobParam) ?? null,
     [items, jobParam],
   );
+
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<OpportunityCategory, number>();
+    for (const item of items) {
+      counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
+    }
+    return OPPORTUNITY_CATEGORY_ORDER.filter((name) => counts.has(name)).map((name) => ({
+      name,
+      count: counts.get(name) ?? 0,
+    }));
+  }, [items]);
+
+  useEffect(() => {
+    if (category !== '全部' && !categoryCounts.some((item) => item.name === category)) {
+      setCategory('全部');
+    }
+  }, [category, categoryCounts]);
 
   const list = useMemo(() => {
     if (category === '全部') return items;
@@ -207,20 +225,28 @@ export function InternshipsPage() {
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="按岗位方向筛选">
-        {OPPORTUNITY_CATEGORIES.map((item) => (
+        {[{ name: '全部' as const, count: items.length }, ...categoryCounts].map((item) => (
           <button
-            key={item}
+            key={item.name}
             type="button"
-            aria-pressed={category === item}
-            onClick={() => setCategory(item)}
+            aria-pressed={category === item.name}
+            onClick={() => setCategory(item.name)}
             className={cn(
-              'min-h-9 rounded-full border px-4 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none',
-              category === item
+              'inline-flex min-h-9 items-center gap-1 rounded-full border px-3.5 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none',
+              category === item.name
                 ? 'border-primary bg-primary text-primary-foreground'
                 : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-ink',
             )}
           >
-            {item}
+            {item.name}
+            <span
+              className={cn(
+                'text-[11px] tabular-nums',
+                category === item.name ? 'text-primary-foreground/80' : 'text-muted-foreground/70',
+              )}
+            >
+              {item.count}
+            </span>
           </button>
         ))}
       </div>
