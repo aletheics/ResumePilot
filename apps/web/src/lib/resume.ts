@@ -311,9 +311,29 @@ export type ResumeDeletionResult = {
   removed: string[];
 };
 
+/** 判断指令文本是否明确提到了某个具体值（支持去掉括号补充说明，如「国家励志奖学金（2025）」匹配「国家励志奖学金」） */
+function textMentionsValue(text: string, value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  const base = trimmed.replace(/[（(][^）)]*[）)]/g, '').trim();
+  const candidates = Array.from(new Set([trimmed, base])).filter((item) => item.length >= 2);
+  for (const candidate of candidates) {
+    if (/^[A-Za-z0-9+#./ -]+$/.test(candidate)) {
+      // 英文技能名要求词边界，避免「Git」误匹配「github」
+      const escaped = candidate.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const pattern = new RegExp(`(^|[^A-Za-z0-9])${escaped}([^A-Za-z0-9]|$)`, 'i');
+      if (pattern.test(text)) return true;
+    } else if (text.includes(candidate)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
- * 从 AI 对话的自然语言指令中确定性识别「删除 / 清空」类操作，
- * 例如「删除联系方式、教育背景、专业技能、荣誉奖项 / 证书」。
+ * 从 AI 对话的自然语言指令中确定性识别「删除 / 清空」类操作：
+ * - 指令里提到具体条目（如「删除证书的国家励志奖学金」「删掉技能 Git」）时只删除对应条目，其余保持不变；
+ * - 只提到整块模块（如「删除教育背景」「清空联系方式」）时才清空整块。
  * 命中时直接返回删除后的简历数据，不依赖大模型，未命中返回 null 交给 AI 处理。
  */
 export function deleteResumeContentByInstruction(
@@ -399,56 +419,175 @@ export function deleteResumeContentByInstruction(
     }
   }
 
-  const hasEducation = next.education.some(
+  // ---------- 教育背景：优先按学校 / 专业匹配单条 ----------
+  const eduWithContent = next.education.filter(
     (item) => item.school || item.major || item.detail || item.startDate || item.endDate,
   );
-  if (/(教育背景|教育经历|教育信息|学历信息|学校经历|教育)/.test(text) && hasEducation) {
-    next.education = [];
-    addLabel('教育背景');
+  if (eduWithContent.length > 0) {
+    const matchedEdu = next.education.filter((item) =>
+      [item.school, item.major, item.detail].some((value) => textMentionsValue(text, value)),
+    );
+    const genericEdu = /(教育背景|教育经历|教育信息|学历信息|学校经历)/.test(text);
+    if (matchedEdu.length > 0) {
+      next.education = next.education.filter((item) => !matchedEdu.includes(item));
+      addLabel(
+        `教育背景：${matchedEdu
+          .map((item) => [item.school, item.major].filter(Boolean).join(' '))
+          .join('、')}`,
+      );
+    } else if (genericEdu) {
+      next.education = [];
+      addLabel('教育背景');
+    }
   }
 
-  const hasExperiences = next.experiences.some(
+  // ---------- 实习 / 工作经历：优先删指定公司或指定要点 ----------
+  const expWithContent = next.experiences.filter(
     (item) => item.company || item.role || item.highlights.some((h) => h.trim()),
   );
-  if (
-    /(实习经历|工作经历|工作履历|实习经验|工作经验|实习\/工作经历|实习|工作经历)/.test(text) &&
-    hasExperiences
-  ) {
-    next.experiences = [];
-    addLabel('实习 / 工作经历');
+  if (expWithContent.length > 0) {
+    let touched = false;
+    const removedExpLabels: string[] = [];
+    const kept: ResumeData['experiences'] = [];
+    for (const item of next.experiences) {
+      if ([item.company, item.role].some((value) => textMentionsValue(text, value))) {
+        touched = true;
+        removedExpLabels.push(item.company || item.role || '经历');
+        continue;
+      }
+      const matchedHighlights = item.highlights.filter((highlight) =>
+        textMentionsValue(text, highlight),
+      );
+      if (matchedHighlights.length > 0) {
+        touched = true;
+        kept.push({
+          ...item,
+          highlights: item.highlights.filter((highlight) => !matchedHighlights.includes(highlight)),
+        });
+        addLabel('实习 / 工作经历要点');
+        continue;
+      }
+      kept.push(item);
+    }
+    if (touched) {
+      next.experiences = kept;
+      if (removedExpLabels.length > 0) {
+        addLabel(`实习 / 工作经历：${removedExpLabels.join('、')}`);
+      }
+    } else if (/(实习经历|工作经历|工作履历|实习经验|工作经验|实习\/工作经历)/.test(text)) {
+      next.experiences = [];
+      addLabel('实习 / 工作经历');
+    }
   }
 
-  const hasProjects = next.projects.some(
+  // ---------- 项目经历：优先删指定项目或指定要点 ----------
+  const projWithContent = next.projects.filter(
     (item) => item.name || item.role || item.highlights.some((h) => h.trim()),
   );
-  if (/(项目经历|项目经验|项目)/.test(text) && hasProjects) {
-    next.projects = [];
-    addLabel('项目经历');
+  if (projWithContent.length > 0) {
+    let touched = false;
+    const removedProjectNames: string[] = [];
+    const kept: ResumeData['projects'] = [];
+    for (const item of next.projects) {
+      if ([item.name, item.role].some((value) => textMentionsValue(text, value))) {
+        touched = true;
+        removedProjectNames.push(item.name || item.role || '项目');
+        continue;
+      }
+      const matchedHighlights = item.highlights.filter((highlight) =>
+        textMentionsValue(text, highlight),
+      );
+      if (matchedHighlights.length > 0) {
+        touched = true;
+        kept.push({
+          ...item,
+          highlights: item.highlights.filter((highlight) => !matchedHighlights.includes(highlight)),
+        });
+        addLabel('项目要点');
+        continue;
+      }
+      kept.push(item);
+    }
+    if (touched) {
+      next.projects = kept;
+      if (removedProjectNames.length > 0) {
+        addLabel(`项目经历：${removedProjectNames.join('、')}`);
+      }
+    } else if (/(项目经历|项目经验|项目)/.test(text)) {
+      next.projects = [];
+      addLabel('项目经历');
+    }
   }
 
-  const hasCampus = next.campus.some(
+  // ---------- 校园经历：优先删指定组织 / 角色或指定要点 ----------
+  const campusWithContent = next.campus.filter(
     (item) => item.organization || item.role || item.highlights.some((h) => h.trim()),
   );
-  if (/(校园经历|校园经验|社团经历|学生工作|校园)/.test(text) && hasCampus) {
-    next.campus = [];
-    addLabel('校园经历');
+  if (campusWithContent.length > 0) {
+    let touched = false;
+    const removedCampusLabels: string[] = [];
+    const kept: ResumeData['campus'] = [];
+    for (const item of next.campus) {
+      if ([item.organization, item.role].some((value) => textMentionsValue(text, value))) {
+        touched = true;
+        removedCampusLabels.push(item.organization || item.role || '校园经历');
+        continue;
+      }
+      const matchedHighlights = item.highlights.filter((highlight) =>
+        textMentionsValue(text, highlight),
+      );
+      if (matchedHighlights.length > 0) {
+        touched = true;
+        kept.push({
+          ...item,
+          highlights: item.highlights.filter((highlight) => !matchedHighlights.includes(highlight)),
+        });
+        addLabel('校园经历要点');
+        continue;
+      }
+      kept.push(item);
+    }
+    if (touched) {
+      next.campus = kept;
+      if (removedCampusLabels.length > 0) {
+        addLabel(`校园经历：${removedCampusLabels.join('、')}`);
+      }
+    } else if (/(校园经历|校园经验|社团经历|学生工作)/.test(text)) {
+      next.campus = [];
+      addLabel('校园经历');
+    }
   }
 
+  // ---------- 荣誉奖项 / 证书：优先只删被点名的奖项，其余保留 ----------
+  const hasAwards = next.awards.some((item) => item.trim());
   // 「技能证书」属于技能模块，先从文本中剔除，避免误删荣誉 / 证书
   const awardText = text.replace(/技能证书/g, '');
-  const hasAwards = next.awards.some((item) => item.trim());
-  if (
-    /(荣誉奖项|荣誉证书|奖项|荣誉|获奖|奖学金|竞赛|证书|资格证书)/.test(awardText) &&
-    hasAwards
-  ) {
-    next.awards = [];
-    addLabel('荣誉奖项 / 证书');
+  if (hasAwards) {
+    const matchedAwards = next.awards.filter(
+      (award) => award.trim() && textMentionsValue(awardText, award),
+    );
+    if (matchedAwards.length > 0) {
+      next.awards = next.awards.filter((award) => !matchedAwards.includes(award));
+      addLabel(`荣誉奖项 / 证书：${matchedAwards.join('、')}`);
+    } else if (/(荣誉奖项|荣誉证书|奖项|荣誉|获奖|奖学金|竞赛|证书|资格证书)/.test(awardText)) {
+      next.awards = [];
+      addLabel('荣誉奖项 / 证书');
+    }
   }
 
+  // ---------- 专业技能：优先只删被点名的技能 ----------
   const hasSkills = next.skills.some((item) => item.trim());
-  if (/(专业技能|技能证书|技能标签|技能特长|技能)/.test(text) && hasSkills) {
-    next.skills = [];
-    addLabel('专业技能');
+  if (hasSkills) {
+    const matchedSkills = next.skills.filter(
+      (skill) => skill.trim() && textMentionsValue(text, skill),
+    );
+    if (matchedSkills.length > 0) {
+      next.skills = next.skills.filter((skill) => !matchedSkills.includes(skill));
+      addLabel(`专业技能：${matchedSkills.join('、')}`);
+    } else if (/(专业技能|技能证书|技能标签|技能特长|技能)/.test(text)) {
+      next.skills = [];
+      addLabel('专业技能');
+    }
   }
 
   if (removed.length === 0) return null;

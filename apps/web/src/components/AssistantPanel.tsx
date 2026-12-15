@@ -339,6 +339,7 @@ export function AssistantPanel({
     // 「删除联系方式 / 教育背景 / 专业技能 / 荣誉奖项」等删除指令直接本地执行并保存
     const deletion = deleteResumeContentByInstruction(dataRef.current, text);
     if (deletion) {
+      const beforeDelete = dataRef.current;
       onApply(deletion.data);
       updateTurn(turnId, {
         result: {
@@ -347,7 +348,7 @@ export function AssistantPanel({
           provider: 'mock',
         },
         appliedIds: [],
-        snapshot: null,
+        snapshot: beforeDelete,
         localDelete: true,
       });
       return;
@@ -648,6 +649,18 @@ export function AssistantPanel({
                               </p>
                             ) : null}
                           </div>
+                        ) : null}
+
+                        {turn.localDelete && turn.snapshot ? (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-6 px-2 text-[11px]"
+                            onClick={() => handleUndo(turn)}
+                          >
+                            <Undo2 className="size-3" />
+                            撤销本次删除
+                          </Button>
                         ) : null}
 
                         {waitingAnswer ? (
