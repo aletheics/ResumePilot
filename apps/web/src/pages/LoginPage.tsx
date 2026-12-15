@@ -151,31 +151,6 @@ function PasswordStrength({ password }: { password: string }) {
   );
 }
 
-function SocialButton({
-  label,
-  onClick,
-  disabled,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  disabled?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      disabled={disabled}
-      className="flex size-12 items-center justify-center rounded-full border border-white bg-card shadow-soft transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-card focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-dash focus-visible:outline-none disabled:pointer-events-none disabled:opacity-60"
-    >
-      {children}
-    </button>
-  );
-}
-
 function AuthAlert({
   alert,
   onFocusField,
@@ -727,19 +702,53 @@ export function LoginPage() {
               ))}
             </div>
 
-            <div id="auth-panel" role="tabpanel" aria-labelledby={`auth-tab-${mode}`} className="mt-5">
-              <h2
-                id="auth-heading"
-                className="text-[28px] leading-tight font-bold tracking-[-0.02em] text-ink"
+            <div id="auth-panel" role="tabpanel" aria-labelledby={`auth-tab-${mode}`} className="mt-4">
+              <div className="flex items-end justify-between gap-3">
+                <div className="min-w-0">
+                  <h2
+                    id="auth-heading"
+                    className="text-[26px] leading-tight font-bold tracking-[-0.02em] text-ink"
+                  >
+                    {meta.heading}
+                  </h2>
+                  <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+                    {meta.description}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                aria-label={guestBusy ? '正在进入游客模式…' : '游客体验（免注册，直接上手）'}
+                disabled={submitting || guestBusy}
+                onClick={() => {
+                  if (!submitting && !guestBusy) void handleGuestLogin();
+                }}
+                className="group mt-3 flex w-full items-center gap-2.5 rounded-[14px] border border-primary/20 bg-gradient-to-r from-brand-light/80 via-brand-light/35 to-card px-3 py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-soft focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-70"
               >
-                {meta.heading}
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                {meta.description}
-              </p>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-primary shadow-soft ring-1 ring-primary/15">
+                  {guestBusy ? (
+                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Sparkles className="size-4" strokeWidth={1.8} aria-hidden="true" />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-semibold text-ink">
+                    {guestBusy ? '正在进入游客模式…' : '游客体验'}
+                  </span>
+                  <span className="block truncate text-[11px] leading-relaxed text-muted-foreground">
+                    免注册 · 自动生成示例简历，直接体验全部功能
+                  </span>
+                </span>
+                <ArrowRight
+                  className="size-4 shrink-0 text-primary transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </button>
 
               <form
-                className="mt-5 space-y-3"
+                className="mt-4 space-y-3"
                 onSubmit={(event) => void handleSubmit(event)}
                 noValidate
                 aria-busy={submitting}
@@ -939,37 +948,7 @@ export function LoginPage() {
                 )}
               </form>
 
-              <div className="mt-5 flex items-center gap-4 text-xs text-muted-foreground">
-                <span className="h-px flex-1 bg-foreground/10" aria-hidden="true" />
-                <span className="whitespace-nowrap">或免注册直接体验</span>
-                <span className="h-px flex-1 bg-foreground/10" aria-hidden="true" />
-              </div>
-
-              <div className="mt-4 flex flex-col items-center gap-2">
-                <SocialButton
-                  label={guestBusy ? '正在进入游客模式…' : '游客体验（免注册，直接上手）'}
-                  onClick={() => {
-                    if (!submitting && !guestBusy) void handleGuestLogin();
-                  }}
-                  disabled={submitting || guestBusy}
-                >
-                  {guestBusy ? (
-                    <Loader2 className="size-[22px] animate-spin text-primary" aria-hidden="true" />
-                  ) : (
-                    <Sparkles className="size-[22px] text-primary" strokeWidth={1.8} aria-hidden="true" />
-                  )}
-                </SocialButton>
-                <div className="text-center">
-                  <p className="text-[13px] font-medium text-foreground">
-                    {guestBusy ? '正在进入游客模式…' : '游客体验'}
-                  </p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
-                    免注册，自动生成一份示例简历，直接体验 AI 优化、ATS 检查、模板与导出等功能
-                  </p>
-                </div>
-              </div>
-
-              <p className="mt-5 text-center text-[13px] text-muted-foreground">
+              <p className="mt-4 text-center text-[13px] text-muted-foreground">
                 {isRegister ? '已有账号？' : '还没有账号？'}
                 <button
                   type="button"
