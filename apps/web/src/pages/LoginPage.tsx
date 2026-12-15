@@ -799,26 +799,6 @@ export function LoginPage() {
                 {meta.description}
               </p>
 
-              <div className="mt-4 rounded-[16px] border border-primary/25 bg-brand-light/45 p-2.5">
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={submitting || guestBusy}
-                  onClick={() => void handleGuestLogin()}
-                  className="h-[46px] w-full rounded-[13px] border-primary/30 bg-card text-[14px] font-medium text-primary hover:bg-brand-light hover:text-primary"
-                >
-                  {guestBusy ? (
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Sparkles className="size-4" aria-hidden="true" />
-                  )}
-                  {guestBusy ? '正在进入游客模式…' : '游客体验（免注册，直接上手）'}
-                </Button>
-                <p className="mt-1.5 text-center text-[11px] leading-relaxed text-muted-foreground">
-                  自动生成一份示例简历并进入编辑器，可体验 AI 优化、ATS 检查、模板与导出等全部功能
-                </p>
-              </div>
-
               <form
                 className="mt-5 space-y-3"
                 onSubmit={(event) => void handleSubmit(event)}
@@ -1044,6 +1024,24 @@ export function LoginPage() {
                   <GoogleMark />
                 </SocialButton>
               </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                disabled={submitting || guestBusy}
+                onClick={() => void handleGuestLogin()}
+                className="mt-3 h-[46px] w-full rounded-[14px] border-primary/30 bg-card text-[14px] font-medium text-primary hover:bg-brand-light hover:text-primary disabled:opacity-70"
+              >
+                {guestBusy ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Sparkles className="size-4" aria-hidden="true" />
+                )}
+                {guestBusy ? '正在进入游客模式…' : '游客体验（免注册，直接上手）'}
+              </Button>
+              <p className="mt-1.5 text-center text-[11px] leading-relaxed text-muted-foreground">
+                自动生成一份示例简历并进入编辑器，可体验 AI 优化、ATS 检查、模板与导出等功能
+              </p>
 
               <p className="mt-5 text-center text-[13px] text-muted-foreground">
                 {isRegister ? '已有账号？' : '还没有账号？'}
