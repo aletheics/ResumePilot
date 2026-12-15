@@ -43,6 +43,8 @@ export interface OpportunityItem {
   initial: string;
   color: string;
   logo?: 'tencent' | 'bytedance' | 'alibaba';
+  /** 企业官方 logo 地址（来源提供且为 http/https 时才有；否则前端显示企业名称） */
+  logoUrl?: string;
   summary: string;
   /** 岗位来源渠道，例如「智联招聘」「国聘」「国家大学生就业服务平台」 */
   source: string;
@@ -223,6 +225,7 @@ interface NcssJob {
   recScale?: string | null;
   headCount?: number | null;
   major?: string;
+  recLogo?: string;
 }
 
 interface NcssResponse {
@@ -309,6 +312,7 @@ function mapNcssJob(job: NcssJob): OpportunityItem | null {
     hot: isRecent,
     initial: initialFor(company),
     color: colorFor(company),
+    logoUrl: /^https?:\/\//.test(clean(job.recLogo)) ? clean(job.recLogo) : undefined,
     summary: extra ? `${baseSummary}。${extra}` : `${baseSummary}。来源：${source}，点击「查看原岗位」前往 24365 平台了解详情。`,
     source,
     sourceUrl: `https://www.ncss.cn/student/jobs/${jobId}/detail.html`,
@@ -376,6 +380,7 @@ interface FeedItem {
   tags?: string[];
   summary?: string;
   url?: string;
+  logoUrl?: string;
   publishedAt?: string;
 }
 
@@ -418,6 +423,7 @@ function createFeedProvider(rawUrl: string): OpportunityProvider | null {
           summary: clean(row.summary) || `${company} · ${title}`,
           source: name,
           sourceUrl: clean(row.url) || undefined,
+          logoUrl: /^https?:\/\//.test(clean(row.logoUrl)) ? clean(row.logoUrl) : undefined,
           publishedAt: clean(row.publishedAt) || undefined,
         });
       }
@@ -468,7 +474,7 @@ const FALLBACK_ITEMS: OpportunityItem[] = [
 /* 聚合与缓存                                                           */
 /* ------------------------------------------------------------------ */
 
-const CACHE_TTL_MS = Number(process.env.OPPORTUNITY_CACHE_TTL_MS ?? 10 * 60 * 1000);
+const CACHE_TTL_MS = Number(process.env.OPPORTUNITY_CACHE_TTL_MS ?? 3 * 60 * 1000);
 const cache = new Map<string, { expiresAt: number; value: OpportunityListResult }>();
 const inflight = new Map<string, Promise<OpportunityListResult>>();
 

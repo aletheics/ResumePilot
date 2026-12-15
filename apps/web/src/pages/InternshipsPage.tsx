@@ -282,9 +282,9 @@ export function InternshipsPage() {
                 <div className="flex items-start gap-3">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft">
                     <CompanyMark
-                      initial={item.initial}
+                      name={item.company}
                       color={item.color}
-                      logo={item.logo}
+                      logoUrl={item.logoUrl}
                       className="size-7"
                     />
                   </span>

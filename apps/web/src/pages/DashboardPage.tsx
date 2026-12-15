@@ -17,12 +17,13 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { api, ApiError } from '../lib/api';
 import { resumeCompletion } from '../lib/completeness';
-import { OPPORTUNITIES, type Opportunity } from '../lib/opportunities';
+import { OPPORTUNITIES as FALLBACK_OPPORTUNITIES, type Opportunity } from '../lib/opportunities';
 import { cn } from '../lib/utils';
 import { useTheme } from '../lib/theme';
 import type { ResumeSummary } from '../types/resume';
 
-const HOT_OPPORTUNITIES = OPPORTUNITIES.filter((item) => item.hot).slice(0, 3);
+const FALLBACK_HOT_OPPORTUNITIES = FALLBACK_OPPORTUNITIES.filter((item) => item.hot).slice(0, 3);
+const HOT_REFRESH_MS = 3 * 60 * 1000;
 const GROWTH_KEY_PREFIX = 'resumepilot.growth.';
 const GROWTH_STORE_LIMIT = 30;
 
@@ -288,6 +289,9 @@ export function DashboardPage() {
   const [loadError, setLoadError] = useState(false);
   const [creating, setCreating] = useState(false);
   const [selectedJob, setSelectedJob] = useState<Opportunity | null>(null);
+  const [hotJobs, setHotJobs] = useState<Opportunity[]>([]);
+  const [hotLoading, setHotLoading] = useState(true);
+  const [hotUpdatedAt, setHotUpdatedAt] = useState<string>('');
 
   const load = useCallback(async () => {
     const requestId = ++requestRef.current;
@@ -333,6 +337,41 @@ export function DashboardPage() {
       requestRef.current += 1;
     };
   }, [load]);
+
+  const loadHotJobs = useCallback(async () => {
+    try {
+      const result = await api.listOpportunities();
+      if (result.items.length > 0) {
+        setHotJobs(result.items.slice(0, 3));
+        setHotUpdatedAt(result.fetchedAt);
+        return;
+      }
+    } catch {
+      /* 实时源不可用时回退示例数据 */
+    }
+    setHotJobs((prev) => (prev.length > 0 ? prev : FALLBACK_HOT_OPPORTUNITIES));
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const run = async () => {
+      await loadHotJobs();
+      if (!cancelled) setHotLoading(false);
+    };
+    void run();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void loadHotJobs();
+    }, HOT_REFRESH_MS);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') void loadHotJobs();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [loadHotJobs]);
 
   const latest = resumes[0];
 
@@ -551,8 +590,18 @@ export function DashboardPage() {
           {/* 热门机会 */}
           <article className="relative flex flex-col overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card xl:p-5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-[18px] leading-tight font-semibold tracking-[-0.01em] text-ink xl:text-[19px]">
+              <h2 className="flex items-baseline gap-1.5 text-[18px] leading-tight font-semibold tracking-[-0.01em] text-ink xl:text-[19px]">
                 热门机会
+                <span className="text-[11px] font-normal text-muted-foreground">
+                  {hotLoading
+                    ? '获取中…'
+                    : hotUpdatedAt
+                      ? `实时更新 ${new Date(hotUpdatedAt).toLocaleTimeString('zh-CN', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}`
+                      : ''}
+                </span>
               </h2>
               <button
                 type="button"
@@ -564,38 +613,50 @@ export function DashboardPage() {
               </button>
             </div>
 
-            <ul className="mt-2 space-y-0.5">
-              {HOT_OPPORTUNITIES.map((item) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedJob(item)}
-                    aria-label={`查看 ${item.company} ${item.title} 详情`}
-                    className="flex w-full items-center gap-3 rounded-xl px-1.5 py-1.5 text-left transition-colors hover:bg-brand-soft focus-visible:bg-brand-soft focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
-                  >
-                    <CompanyMark
-                      initial={item.initial}
-                      color={item.color}
-                      logo={item.logo}
-                      className="size-8"
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[14px] leading-snug font-semibold text-ink">
-                        {item.company} · {item.title}
+            {hotLoading && hotJobs.length === 0 ? (
+              <div className="mt-3 space-y-2">
+                {[0, 1, 2].map((item) => (
+                  <Skeleton key={item} className="h-12 rounded-xl" />
+                ))}
+              </div>
+            ) : hotJobs.length === 0 ? (
+              <p className="mt-4 text-xs text-muted-foreground">
+                暂时没有获取到岗位，稍后再试试吧。
+              </p>
+            ) : (
+              <ul className="mt-2 space-y-0.5">
+                {hotJobs.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedJob(item)}
+                      aria-label={`查看 ${item.company} ${item.title} 详情`}
+                      className="flex w-full items-center gap-3 rounded-xl px-1.5 py-1.5 text-left transition-colors hover:bg-brand-soft focus-visible:bg-brand-soft focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+                    >
+                      <CompanyMark
+                        name={item.company}
+                        color={item.color}
+                        logoUrl={item.logoUrl}
+                        className="size-8"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[14px] leading-snug font-semibold text-ink">
+                          {item.company} · {item.title}
+                        </span>
+                        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                          {item.city} · {item.degree}
+                        </span>
                       </span>
-                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                        {item.city} · {item.degree}
-                      </span>
-                    </span>
-                    {item.hot ? (
-                      <span className="shrink-0 rounded-full bg-brand-light px-2.5 py-1 text-[11px] font-medium text-primary">
-                        热招
-                      </span>
-                    ) : null}
-                  </button>
-                </li>
-              ))}
-            </ul>
+                      {item.hot ? (
+                        <span className="shrink-0 rounded-full bg-brand-light px-2.5 py-1 text-[11px] font-medium text-primary">
+                          热招
+                        </span>
+                      ) : null}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </article>
 
           {/* 品牌海报 */}

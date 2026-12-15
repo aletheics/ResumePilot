@@ -32,9 +32,9 @@ export function OpportunityDialog({ opportunity, onClose, onOptimize }: Opportun
               <div className="flex items-start gap-3 pr-7">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft">
                   <CompanyMark
-                    initial={opportunity.initial}
+                    name={opportunity.company}
                     color={opportunity.color}
-                    logo={opportunity.logo}
+                    logoUrl={opportunity.logoUrl}
                     className="size-9"
                   />
                 </span>

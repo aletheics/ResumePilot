@@ -59,6 +59,8 @@ export interface Opportunity {
   initial: string;
   color: string;
   logo?: CompanyLogo;
+  /** 企业真实 logo 地址（来源提供时显示，否则显示企业名称） */
+  logoUrl?: string;
   summary: string;
   /** 岗位来源渠道（如智联招聘、国聘、国家大学生就业服务平台）；示例数据为空 */
   source?: string;
