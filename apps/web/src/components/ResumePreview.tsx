@@ -1,21 +1,32 @@
 import type { ResumeData, TemplateId } from '../types/resume';
+import { AcademicTemplate } from './templates/AcademicTemplate';
+import { BusinessTemplate } from './templates/BusinessTemplate';
+import { CampusTemplate } from './templates/CampusTemplate';
 import { ClassicTemplate } from './templates/ClassicTemplate';
 import { ModernTemplate } from './templates/ModernTemplate';
+import { MonoTemplate } from './templates/MonoTemplate';
 import { TwoColumnTemplate } from './templates/TwoColumnTemplate';
 
+const TEMPLATE_COMPONENTS: Record<TemplateId, typeof ClassicTemplate> = {
+  classic: ClassicTemplate,
+  'two-column': TwoColumnTemplate,
+  modern: ModernTemplate,
+  campus: CampusTemplate,
+  academic: AcademicTemplate,
+  business: BusinessTemplate,
+  mono: MonoTemplate,
+};
+
 export function ResumePreview({ data, template }: { data: ResumeData; template: TemplateId }) {
+  const Template = TEMPLATE_COMPONENTS[template] ?? ClassicTemplate;
+
   return (
     <div
       id="resume-paper"
       className="relative mx-auto flex min-h-[1123px] w-[794px] flex-col overflow-hidden bg-white text-neutral-800 shadow-[0_12px_40px_rgba(15,23,42,0.16)]"
+      style={{ printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }}
     >
-      {template === 'two-column' ? (
-        <TwoColumnTemplate data={data} />
-      ) : template === 'modern' ? (
-        <ModernTemplate data={data} />
-      ) : (
-        <ClassicTemplate data={data} />
-      )}
+      <Template data={data} />
     </div>
   );
 }

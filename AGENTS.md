@@ -38,7 +38,7 @@ pnpm format                  # Prettier
 | --- | --- |
 | 路由与页面 | `apps/web/src/App.tsx`（路由表）、`apps/web/src/pages/` |
 | 应用外壳/侧边栏/顶栏 | `apps/web/src/components/AppShell.tsx`、`BrandLogo.tsx` |
-| 简历表单、预览、三套模板 | `apps/web/src/components/ResumeForm.tsx`、`ResumePreview.tsx`、`components/templates/*` |
+| 简历表单、预览、模板（7 套） | `apps/web/src/components/ResumeForm.tsx`、`ResumePreview.tsx`、`components/templates/*`、`apps/web/src/lib/templates.ts`（目录/筛选） |
 | shadcn/ui 组件 | `apps/web/src/components/ui/*`（CLI 生成）|
 | 过渡期旧封装 | `apps/web/src/components/ui-legacy.tsx`（只给 ResumeForm 用，新代码直接用 `@/components/ui/*`）|
 | 编辑器四标签页（写简历/设计/检查/分享） | `apps/web/src/pages/EditorPage.tsx`、`components/CheckPanel.tsx`（`CheckContent`）|

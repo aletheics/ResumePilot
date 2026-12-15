@@ -1,0 +1,100 @@
+import type { TemplateId } from '../types/resume';
+
+export type TemplateFilter = 'all' | 'one' | 'two' | 'ats';
+
+export interface TemplateMeta {
+  id: TemplateId;
+  name: string;
+  description: string;
+  tags: string[];
+  /** 1 = 单栏，2 = 双栏（参考 Reactive Resume 的 templateLayouts） */
+  columns: 1 | 2;
+  /** 单一阅读顺序 + 纯文本标题，招聘系统解析更稳定 */
+  atsSafe: boolean;
+}
+
+/** 面向中文校招 / 实习场景的模板目录，设计面板用于筛选与搜索 */
+export const TEMPLATE_CATALOG: TemplateMeta[] = [
+  {
+    id: 'classic',
+    name: '经典单栏',
+    description: '结构清晰、层级明确，适合绝大多数校招和实习岗位。',
+    tags: ['校招', '通用', '简洁', '应届生'],
+    columns: 1,
+    atsSafe: true,
+  },
+  {
+    id: 'campus',
+    name: '校招清爽',
+    description: '浅紫信息头 + 圆角栏目标题，应届生和实习生投递更显活力。',
+    tags: ['校招', '实习', '应届生', '清爽'],
+    columns: 1,
+    atsSafe: true,
+  },
+  {
+    id: 'two-column',
+    name: '左右分栏',
+    description: '左侧放基本信息、教育背景和技能，右侧展开实习与项目经历。',
+    tags: ['信息密度高', '技术', '实习', '双栏'],
+    columns: 2,
+    atsSafe: false,
+  },
+  {
+    id: 'modern',
+    name: '现代细线',
+    description: '细线分隔与大留白，视觉轻量，适合设计与产品方向。',
+    tags: ['极简', '设计', '产品', '留白'],
+    columns: 1,
+    atsSafe: true,
+  },
+  {
+    id: 'business',
+    name: '商务稳健',
+    description: '深色侧栏配主栏经历，适合金融、咨询、运营等商务岗位。',
+    tags: ['商务', '金融', '咨询', '运营', '双栏'],
+    columns: 2,
+    atsSafe: false,
+  },
+  {
+    id: 'academic',
+    name: '学术论文',
+    description: '衬线字体与克制排版，适合保研、科研申请与学术型岗位。',
+    tags: ['学术', '保研', '科研', '考研', '论文'],
+    columns: 1,
+    atsSafe: true,
+  },
+  {
+    id: 'mono',
+    name: '黑白公文',
+    description: '全黑白、强调分割线，适合国企、银行、事业单位等传统岗位。',
+    tags: ['国企', '银行', '公务员', '黑白', '传统'],
+    columns: 1,
+    atsSafe: true,
+  },
+];
+
+export const TEMPLATE_ORDER: TemplateId[] = TEMPLATE_CATALOG.map((item) => item.id);
+
+export const TEMPLATE_MAP: Record<TemplateId, TemplateMeta> = Object.fromEntries(
+  TEMPLATE_CATALOG.map((item) => [item.id, item]),
+) as Record<TemplateId, TemplateMeta>;
+
+export const TEMPLATE_FILTERS: Array<{ id: TemplateFilter; label: string }> = [
+  { id: 'all', label: '全部' },
+  { id: 'one', label: '单栏' },
+  { id: 'two', label: '双栏' },
+  { id: 'ats', label: 'ATS 友好' },
+];
+
+export function templateMatchesFilter(meta: TemplateMeta, filter: TemplateFilter): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'one') return meta.columns === 1;
+  if (filter === 'two') return meta.columns === 2;
+  return meta.atsSafe;
+}
+
+export function templateMatchesQuery(meta: TemplateMeta, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return [meta.name, meta.description, ...meta.tags].join(' ').toLowerCase().includes(q);
+}

@@ -40,7 +40,7 @@ description: 给 ResumePilot 的简历数据新增字段或区块（section）�
 - 用现有 `TextField` / `TextAreaField` 或 shadcn `Input` / `Textarea`；动态列表参考现有经历区块。
 - 需要 ATS「去修改」定位的字段/条目加 `id="ats-<path 点号换短横>"`，条目容器加 `tabIndex={-1}` 和 `scroll-mt-24`。
 
-## 5. 模板（三套都要）
+## 5. 模板（全部 `components/templates/*` 都要检查）
 
 - `apps/web/src/components/templates/shared.tsx`：`contactList` / `intentList` / `hasContent`。
 - `ClassicTemplate.tsx`、`TwoColumnTemplate.tsx`、`ModernTemplate.tsx`：在合适的位置渲染新区块；强调色用

@@ -31,8 +31,20 @@ export function createDefaultResumeData(): ResumeData {
   };
 }
 
+const RESUME_TEMPLATES: readonly ResumeTemplate[] = [
+  'classic',
+  'two-column',
+  'modern',
+  'campus',
+  'academic',
+  'business',
+  'mono',
+];
+
 export function normalizeTemplate(value: unknown): ResumeTemplate {
-  if (value === 'two-column' || value === 'modern' || value === 'classic') return value;
+  if (typeof value === 'string' && (RESUME_TEMPLATES as readonly string[]).includes(value)) {
+    return value as ResumeTemplate;
+  }
   return 'classic';
 }
 

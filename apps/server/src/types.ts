@@ -75,7 +75,14 @@ export interface ResumeData {
   skills: string[];
 }
 
-export type ResumeTemplate = 'classic' | 'two-column' | 'modern';
+export type ResumeTemplate =
+  | 'classic'
+  | 'two-column'
+  | 'modern'
+  | 'campus'
+  | 'academic'
+  | 'business'
+  | 'mono';
 
 export interface Resume {
   id: string;

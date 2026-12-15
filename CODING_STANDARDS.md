@@ -52,7 +52,7 @@ ResumePilot 的改动评审规则。机械性的检查交给工具（`pnpm typec
 - 修根因：在共享函数里修（例如 `normalizeResumeData`、`applySuggestion`），不要在单个调用点打补丁。
 - 不做投机性抽象：没有单一实现的接口、没人用到的选项、未使用的导出不要加。
 - React 组件的 props 用命名的类型（`type FooProps = {...}`）或已有导出的接口。
-- 模板相关改动要检查三套模板（Classic / TwoColumn / Modern）都渲染正确。
+- 模板相关改动要检查全部模板（Classic / Campus / TwoColumn / Modern / Business / Academic / Mono）都渲染正确；新增模板要同步 `TemplateId`、服务端 `normalizeTemplate`、`ResumePreview` 与 `lib/templates.ts` 目录。
 - 涉及新增依赖时优先用 pnpm 在对应 workspace 安装（`pnpm --filter @resumepilot/web add ...`），不要改 lockfile 手写。
 - 描述行为变化的文档在同一次改动里更新：用户向的改 `README.md`，Agent 流程和路径改 `AGENTS.md` / `.agents/`。
 

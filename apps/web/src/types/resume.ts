@@ -67,12 +67,23 @@ export interface ResumeData {
   skills: string[];
 }
 
-export type TemplateId = 'classic' | 'two-column' | 'modern';
+export type TemplateId =
+  | 'classic'
+  | 'two-column'
+  | 'modern'
+  | 'campus'
+  | 'academic'
+  | 'business'
+  | 'mono';
 
 export const TEMPLATE_LABELS: Record<TemplateId, string> = {
   classic: '经典单栏',
   'two-column': '左右分栏',
   modern: '现代细线',
+  campus: '校招清爽',
+  academic: '学术论文',
+  business: '商务稳健',
+  mono: '黑白公文',
 };
 
 export interface Resume {

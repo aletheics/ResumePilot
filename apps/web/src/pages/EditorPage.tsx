@@ -14,6 +14,7 @@ import {
   Palette,
   Plus,
   PencilLine,
+  Search,
   Share2,
   Sparkles,
 } from 'lucide-react';
@@ -29,6 +30,14 @@ import { checkResume } from '../lib/ats';
 import { downloadTextFile, resumeToMarkdown } from '../lib/completeness';
 import { cn } from '@/lib/utils';
 import { TEMPLATE_LABELS, type ResumeData, type TemplateId } from '../types/resume';
+import {
+  TEMPLATE_CATALOG,
+  TEMPLATE_FILTERS,
+  TEMPLATE_MAP,
+  templateMatchesFilter,
+  templateMatchesQuery,
+  type TemplateFilter,
+} from '../lib/templates';
 
 type EditorMode = 'write' | 'design' | 'check' | 'share';
 
@@ -38,26 +47,6 @@ const MODES: Array<{ id: EditorMode; label: string; icon: typeof PencilLine }> =
   { id: 'check', label: '检查', icon: ListChecks },
   { id: 'share', label: '分享', icon: Share2 },
 ];
-
-const TEMPLATE_META: Record<TemplateId, { name: string; tags: string; desc: string }> = {
-  classic: {
-    name: TEMPLATE_LABELS.classic,
-    tags: '单栏 · ATS 友好',
-    desc: '结构清晰，信息层级明确，适合绝大多数校招和实习岗位。',
-  },
-  'two-column': {
-    name: TEMPLATE_LABELS['two-column'],
-    tags: '双栏 · 信息密度高',
-    desc: '左侧放基本信息、教育背景和技能，右侧展开实习与项目经历。',
-  },
-  modern: {
-    name: TEMPLATE_LABELS.modern,
-    tags: '单栏 · 现代极简',
-    desc: '细线分隔与大留白，视觉轻量，适合设计与产品方向。',
-  },
-};
-
-const TEMPLATE_ORDER: TemplateId[] = ['classic', 'two-column', 'modern'];
 
 function TemplateThumb({ template }: { template: TemplateId }) {
   if (template === 'two-column') {
@@ -96,6 +85,72 @@ function TemplateThumb({ template }: { template: TemplateId }) {
       </div>
     );
   }
+  if (template === 'campus') {
+    return (
+      <div className="flex h-32 w-full flex-col gap-1.5 rounded-lg border border-border bg-white p-2.5">
+        <div className="flex items-center justify-between rounded-md bg-[#F1EFFE] px-1.5 py-1.5">
+          <div className="h-2 w-1/3 rounded bg-[#252640]" />
+          <div className="h-1 w-1/4 rounded bg-[#C5C4DE]" />
+        </div>
+        <div className="h-1.5 w-1/4 rounded-full bg-[#6254F5]/70" />
+        <div className="h-1 w-full rounded bg-[#E3E3EE]" />
+        <div className="h-1 w-5/6 rounded bg-[#E3E3EE]" />
+        <div className="h-1.5 w-1/5 rounded-full bg-[#6254F5]/70" />
+        <div className="h-1 w-full rounded bg-[#E3E3EE]" />
+      </div>
+    );
+  }
+  if (template === 'business') {
+    return (
+      <div className="flex h-32 w-full overflow-hidden rounded-lg border border-border bg-white p-2">
+        <div className="flex flex-1 flex-col gap-1 p-1.5">
+          <div className="h-2 w-1/2 rounded bg-[#252640]" />
+          <div className="h-1 w-1/3 rounded bg-[#D5D5E2]" />
+          <div className="mt-1 h-1.5 w-1/3 rounded bg-[#252640]/70" />
+          <div className="h-1 w-full rounded bg-[#E3E3EE]" />
+          <div className="h-1 w-5/6 rounded bg-[#E3E3EE]" />
+          <div className="h-1.5 w-1/3 rounded bg-[#252640]/70" />
+          <div className="h-1 w-full rounded bg-[#E3E3EE]" />
+        </div>
+        <div className="flex w-[30%] flex-col gap-1 rounded-sm bg-[#252640] p-1.5">
+          <div className="h-1.5 w-2/3 rounded bg-white/60" />
+          <div className="h-1 w-full rounded bg-white/25" />
+          <div className="h-1 w-5/6 rounded bg-white/25" />
+          <div className="mt-1 h-1.5 w-2/3 rounded bg-white/60" />
+          <div className="h-1 w-full rounded bg-white/25" />
+        </div>
+      </div>
+    );
+  }
+  if (template === 'academic') {
+    return (
+      <div className="flex h-32 w-full flex-col gap-1.5 rounded-lg border border-border bg-white p-2.5">
+        <div className="mx-auto h-2 w-1/3 rounded bg-[#252640]" />
+        <div className="mx-auto h-1 w-1/2 rounded bg-[#D5D5E2]" />
+        <div className="mt-1 h-px w-full bg-[#252640]" />
+        <div className="h-1.5 w-1/4 rounded bg-[#252640]/75" />
+        <div className="h-1 w-full rounded bg-[#E3E3EE]" />
+        <div className="h-1 w-5/6 rounded bg-[#E3E3EE]" />
+        <div className="h-px w-full bg-[#252640]" />
+        <div className="h-1.5 w-1/4 rounded bg-[#252640]/75" />
+        <div className="h-1 w-11/12 rounded bg-[#E3E3EE]" />
+      </div>
+    );
+  }
+  if (template === 'mono') {
+    return (
+      <div className="flex h-32 w-full flex-col gap-1.5 rounded-lg border border-border bg-white p-2.5">
+        <div className="h-1 w-full bg-[#252640]" />
+        <div className="h-2 w-1/2 rounded bg-[#252640]" />
+        <div className="h-1 w-1/3 rounded bg-[#D5D5E2]" />
+        <div className="mt-1 h-1.5 w-1/4 border-b-2 border-[#252640]" />
+        <div className="h-1 w-full rounded bg-[#E3E3EE]" />
+        <div className="h-1 w-5/6 rounded bg-[#E3E3EE]" />
+        <div className="h-1.5 w-1/4 border-b-2 border-[#252640]" />
+        <div className="h-1 w-full rounded bg-[#E3E3EE]" />
+      </div>
+    );
+  }
   return (
     <div className="flex h-32 w-full flex-col gap-1.5 rounded-lg border border-border bg-white p-2.5">
       <div className="h-2.5 w-1/2 rounded bg-[#252640]" />
@@ -127,8 +182,18 @@ export function EditorPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [zoom, setZoom] = useState(100);
+  const [templateQuery, setTemplateQuery] = useState('');
+  const [templateFilter, setTemplateFilter] = useState<TemplateFilter>('all');
 
   const atsReport = useMemo(() => (data ? checkResume(data) : null), [data]);
+  const filteredTemplates = useMemo(
+    () =>
+      TEMPLATE_CATALOG.filter(
+        (item) =>
+          templateMatchesFilter(item, templateFilter) && templateMatchesQuery(item, templateQuery),
+      ).map((item) => item.id),
+    [templateFilter, templateQuery],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -351,45 +416,103 @@ export function EditorPage() {
               <div>
                 <h2 className="text-lg font-semibold text-foreground">模板</h2>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  选择简历模板，切换后会立即保存并同步到预览。
+                  按单栏 / 双栏 / ATS 友好筛选，或搜索中文岗位场景；点击模板会立即保存并同步到预览。
                 </p>
               </div>
-              <div className="space-y-3">
-                {TEMPLATE_ORDER.map((id) => {
-                  const meta = TEMPLATE_META[id];
-                  const selected = template === id;
+
+              <div className="relative">
+                <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground/70" />
+                <Input
+                  value={templateQuery}
+                  onChange={(event) => setTemplateQuery(event.target.value)}
+                  placeholder="搜索模板，如：校招、学术、双栏…"
+                  aria-label="搜索模板"
+                  className="h-9 rounded-full bg-white pl-9 text-xs"
+                />
+              </div>
+
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="筛选模板">
+                {TEMPLATE_FILTERS.map((option) => {
+                  const count = TEMPLATE_CATALOG.filter((item) =>
+                    templateMatchesFilter(item, option.id),
+                  ).length;
+                  const active = templateFilter === option.id;
                   return (
                     <button
-                      key={id}
+                      key={option.id}
                       type="button"
-                      onClick={() => void handleTemplateChange(id)}
+                      aria-pressed={active}
+                      onClick={() => setTemplateFilter(option.id)}
                       className={cn(
-                        'block w-full rounded-2xl border p-3 text-left transition-all',
-                        selected
-                          ? 'border-primary bg-brand-soft ring-2 ring-primary/20'
-                          : 'border-border bg-card hover:border-primary/40 hover:bg-secondary/60',
+                        'inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs transition-colors',
+                        active
+                          ? 'border-primary bg-brand-light font-medium text-primary'
+                          : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground',
                       )}
                     >
-                      <TemplateThumb template={id} />
-                      <div className="mt-3 flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-foreground">{meta.name}</span>
-                        {selected ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-primary-foreground">
-                            <Check className="size-3" />
-                            当前
-                          </span>
-                        ) : null}
-                      </div>
-                      <p className="mt-1 text-[11px] text-muted-foreground">{meta.tags}</p>
-                      <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                        {meta.desc}
-                      </p>
+                      {option.label}
+                      <span
+                        className={cn(
+                          'text-[10px] tabular-nums',
+                          active ? 'text-primary/70' : 'text-muted-foreground/70',
+                        )}
+                      >
+                        {count}
+                      </span>
                     </button>
                   );
                 })}
               </div>
+
+              {filteredTemplates.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-border bg-card px-4 py-10 text-center">
+                  <p className="text-sm font-medium text-foreground">没有匹配的模板</p>
+                  <p className="mt-1 text-xs text-muted-foreground">换个关键词或筛选条件试试</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  {filteredTemplates.map((id) => {
+                    const meta = TEMPLATE_MAP[id];
+                    const selected = template === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => void handleTemplateChange(id)}
+                        className={cn(
+                          'flex flex-col rounded-2xl border p-2.5 text-left transition-all',
+                          selected
+                            ? 'border-primary bg-brand-soft ring-2 ring-primary/20'
+                            : 'border-border bg-card hover:border-primary/40 hover:bg-secondary/50',
+                        )}
+                      >
+                        <TemplateThumb template={id} />
+                        <div className="mt-2 flex items-center justify-between gap-1">
+                          <span className="truncate text-[13px] font-semibold text-foreground">
+                            {meta.name}
+                          </span>
+                          {selected ? (
+                            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
+                              <Check className="size-2.5" />
+                              当前
+                            </span>
+                          ) : null}
+                        </div>
+                        <p className="mt-1 truncate text-[10px] text-muted-foreground">
+                          {meta.tags.slice(0, 3).join(' · ')}
+                        </p>
+                        <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">
+                          {meta.description}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
               <p className="rounded-xl bg-brand-soft px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
-                小提示：校招投递优先选择 ATS 友好的单栏模板；设计、产品方向的岗位可以尝试现代极简风格。
+                小提示：校招投递优先选择 ATS 友好的单栏模板；设计、产品方向可以试试现代细线；保研 / 科研申请推荐学术论文；国企、银行等传统岗位可以用黑白公文。
               </p>
             </div>
           ) : null}
@@ -500,7 +623,7 @@ export function EditorPage() {
                 <div className="mb-3 flex items-center justify-between gap-8 px-1 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
-                    预览 · {TEMPLATE_META[template].name}
+                    预览 · {TEMPLATE_MAP[template].name}
                   </span>
                   <span className="rounded-full border border-border/70 bg-card/75 px-2.5 py-0.5 text-[11px] text-muted-foreground">
                     第 1 页 · A4
