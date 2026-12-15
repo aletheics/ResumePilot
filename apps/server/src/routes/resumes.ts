@@ -1,7 +1,13 @@
 import { Router } from 'express';
 import { requireAuth } from '../lib/auth.js';
 import { mutateDb, readDb } from '../lib/db.js';
-import { createDefaultResumeData, createId, normalizeResumeData, normalizeTemplate } from '../lib/resume.js';
+import {
+  createDefaultResumeData,
+  createId,
+  normalizeAccent,
+  normalizeResumeData,
+  normalizeTemplate,
+} from '../lib/resume.js';
 import type { Resume, ResumeSummary } from '../types.js';
 
 const router = Router();
@@ -14,6 +20,7 @@ function toSummary(resume: Resume): ResumeSummary {
     title: resume.title,
     targetJob: resume.targetJob,
     template: normalizeTemplate(resume.template),
+    accent: normalizeAccent(resume.accent),
     createdAt: resume.createdAt,
     updatedAt: resume.updatedAt,
     deletedAt: resume.deletedAt ?? null,
@@ -46,6 +53,7 @@ router.post('/', async (req, res, next) => {
         title: title || '未命名简历',
         targetJob,
         template: normalizeTemplate(req.body?.template),
+        accent: normalizeAccent(req.body?.accent),
         data: req.body?.data ? normalizeResumeData(req.body.data) : createDefaultResumeData(),
         createdAt: now,
         updatedAt: now,
@@ -85,6 +93,7 @@ router.get('/:id', async (req, res, next) => {
       resume: {
         ...resume,
         template: normalizeTemplate(resume.template),
+        accent: normalizeAccent(resume.accent),
         data: normalizeResumeData(resume.data),
       },
     });
@@ -109,6 +118,9 @@ router.put('/:id', async (req, res, next) => {
       }
       if (typeof req.body?.template === 'string') {
         resume.template = normalizeTemplate(req.body.template);
+      }
+      if (typeof req.body?.accent === 'string') {
+        resume.accent = normalizeAccent(req.body.accent);
       }
       if (req.body?.data) {
         resume.data = normalizeResumeData(req.body.data);
@@ -141,6 +153,7 @@ router.post('/:id/duplicate', async (req, res, next) => {
         updatedAt: now,
         deletedAt: null,
         template: normalizeTemplate(source.template),
+        accent: normalizeAccent(source.accent),
         data: normalizeResumeData(source.data),
       };
       db.resumes.push(duplicated);
@@ -192,6 +205,7 @@ router.post('/:id/restore', async (req, res, next) => {
       resume: {
         ...restored,
         template: normalizeTemplate(restored.template),
+        accent: normalizeAccent(restored.accent),
         data: normalizeResumeData(restored.data),
       },
     });

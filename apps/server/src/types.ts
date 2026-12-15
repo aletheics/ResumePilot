@@ -90,6 +90,8 @@ export interface Resume {
   title: string;
   targetJob: string;
   template: ResumeTemplate;
+  /** 简历主题强调色（#RRGGBB），用户可在编辑器「设计」里自定义 */
+  accent: string;
   data: ResumeData;
   /** 软删除时间；为空表示正常简历 */
   deletedAt?: string | null;
@@ -102,6 +104,7 @@ export interface ResumeSummary {
   title: string;
   targetJob: string;
   template: ResumeTemplate;
+  accent?: string;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;

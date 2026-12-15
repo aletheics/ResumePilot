@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ResumeData } from '../../types/resume';
-import { contactList, formatRange, hasContent, intentList } from './shared';
+import { contactList, formatRange, hasContent, intentList, useResumeAccent, withAlpha } from './shared';
 
 function BulletList({ items }: { items: string[] }) {
   const list = items.filter((item) => item.trim());
@@ -20,10 +20,18 @@ function BulletList({ items }: { items: string[] }) {
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  const accent = useResumeAccent();
   return (
     <section className="mt-4">
-      <h2 className="mb-2 flex items-center gap-1.5 border-b-2 border-neutral-900 pb-1 text-[13px] font-bold tracking-[0.06em] text-neutral-900">
-        <span className="inline-block size-1.5 bg-neutral-900" aria-hidden="true" />
+      <h2
+        className="mb-2 flex items-center gap-1.5 border-b-2 pb-1 text-[13px] font-bold tracking-[0.06em] text-neutral-900"
+        style={{ borderBottomColor: accent }}
+      >
+        <span
+          className="inline-block size-1.5"
+          style={{ backgroundColor: accent }}
+          aria-hidden="true"
+        />
         {title}
       </h2>
       {children}
@@ -32,13 +40,17 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function MonoTemplate({ data }: { data: ResumeData }) {
+  const accent = useResumeAccent();
   const { basics } = data;
   const contacts = contactList(data);
   const intents = intentList(data);
   const has = hasContent(data);
 
   return (
-    <div className="flex min-h-[1123px] flex-1 flex-col border-t-[6px] border-neutral-900 px-[50px] py-[40px]">
+    <div
+      className="flex min-h-[1123px] flex-1 flex-col border-t-[6px] px-[50px] py-[40px]"
+      style={{ borderTopColor: accent, backgroundColor: withAlpha(accent, '05') }}
+    >
       {has.empty ? (
         <div className="flex flex-1 items-center justify-center">
           <p className="text-sm text-neutral-300">在左侧填写内容，简历会实时出现在这里</p>

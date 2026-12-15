@@ -1,7 +1,21 @@
+import { createContext, useContext } from 'react';
 import type { ResumeData } from '../../types/resume';
 
-/** 品牌靛紫强调色，用于模板中的栏目标记与分隔 */
-export const RESUME_ACCENT = '#0E9F8E';
+export const DEFAULT_RESUME_ACCENT = '#0E9F8E';
+/** 兼容旧引用 */
+export const RESUME_ACCENT = DEFAULT_RESUME_ACCENT;
+
+export const ResumeAccentContext = createContext<string>(DEFAULT_RESUME_ACCENT);
+
+export function useResumeAccent(): string {
+  return useContext(ResumeAccentContext);
+}
+
+/** 将 #RRGGBB 转为带透明度的 8 位 hex（非法值回落默认主题色） */
+export function withAlpha(hex: string, alpha: string): string {
+  const safe = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : DEFAULT_RESUME_ACCENT;
+  return `${safe}${alpha}`;
+}
 
 export function formatRange(start: string, end: string): string {
   if (!start && !end) return '';

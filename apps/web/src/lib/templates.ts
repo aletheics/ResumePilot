@@ -1,5 +1,23 @@
 import type { TemplateId } from '../types/resume';
 
+export const DEFAULT_RESUME_ACCENT = '#0E9F8E';
+
+export const ACCENT_PRESETS: Array<{ name: string; value: string }> = [
+  { name: '青绿', value: '#0E9F8E' },
+  { name: '海蓝', value: '#2F6BFF' },
+  { name: '天青', value: '#0F8FA8' },
+  { name: '珊瑚', value: '#FF8E72' },
+  { name: '玫瑰', value: '#D2557A' },
+  { name: '琥珀', value: '#C98A2B' },
+  { name: '森绿', value: '#2E7D5B' },
+  { name: '墨黑', value: '#1D2E2C' },
+];
+
+export function normalizeAccentColor(value: string | undefined | null): string {
+  const text = (value ?? '').trim();
+  return /^#[0-9a-fA-F]{6}$/.test(text) ? text.toUpperCase() : DEFAULT_RESUME_ACCENT;
+}
+
 export type TemplateFilter = 'all' | 'one' | 'two' | 'ats';
 
 export interface TemplateMeta {

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ResumeData } from '../../types/resume';
-import { RESUME_ACCENT, contactList, formatRange, hasContent, intentList } from './shared';
+import { contactList, formatRange, hasContent, intentList, useResumeAccent, withAlpha } from './shared';
 
 function BulletList({ items }: { items: string[] }) {
   const list = items.filter((item) => item.trim());
@@ -20,11 +20,12 @@ function BulletList({ items }: { items: string[] }) {
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  const accent = useResumeAccent();
   return (
-    <section className="mt-6 border-t pt-3" style={{ borderColor: `${RESUME_ACCENT}33` }}>
+    <section className="mt-6 border-t pt-3" style={{ borderColor: withAlpha(accent, '33') }}>
       <h2
         className="mb-2.5 text-[10.5px] font-semibold tracking-[0.18em] uppercase"
-        style={{ color: RESUME_ACCENT }}
+        style={{ color: accent }}
       >
         {title}
       </h2>
@@ -34,6 +35,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function ModernTemplate({ data }: { data: ResumeData }) {
+  const accent = useResumeAccent();
   const { basics } = data;
   const contacts = contactList(data);
   const intents = intentList(data);
@@ -55,7 +57,7 @@ export function ModernTemplate({ data }: { data: ResumeData }) {
           ) : null}
         </h1>
         {intents.length > 0 ? (
-          <p className="mt-2 flex flex-wrap gap-x-3 text-[11.5px] tracking-wide text-neutral-600">
+          <p className="mt-2 flex flex-wrap gap-x-3 text-[11.5px] tracking-wide" style={{ color: accent }}>
             {intents.map((item) => (
               <span key={item}>{item}</span>
             ))}

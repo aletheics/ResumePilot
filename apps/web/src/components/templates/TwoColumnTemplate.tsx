@@ -1,5 +1,5 @@
 import type { ResumeData } from '../../types/resume';
-import { RESUME_ACCENT, contactList, formatRange, hasContent, intentList } from './shared';
+import { contactList, formatRange, hasContent, intentList, useResumeAccent, withAlpha } from './shared';
 
 function BulletList({ items }: { items: string[] }) {
   const list = items.filter((item) => item.trim());
@@ -19,10 +19,11 @@ function BulletList({ items }: { items: string[] }) {
 }
 
 function SideHeading({ children }: { children: string }) {
+  const accent = useResumeAccent();
   return (
     <h2
       className="mb-2 border-b pb-1 text-[10.5px] font-bold tracking-[0.12em] uppercase"
-      style={{ borderColor: `${RESUME_ACCENT}55`, color: RESUME_ACCENT }}
+      style={{ borderColor: withAlpha(accent, '55'), color: accent }}
     >
       {children}
     </h2>
@@ -30,15 +31,17 @@ function SideHeading({ children }: { children: string }) {
 }
 
 function MainHeading({ children }: { children: string }) {
+  const accent = useResumeAccent();
   return (
     <h2 className="mb-2 flex items-center gap-2 text-[12.5px] font-bold tracking-wide text-neutral-900">
-      <span className="h-0.5 w-4" style={{ backgroundColor: RESUME_ACCENT }} />
+      <span className="h-0.5 w-4" style={{ backgroundColor: accent }} />
       {children}
     </h2>
   );
 }
 
 export function TwoColumnTemplate({ data }: { data: ResumeData }) {
+  const accent = useResumeAccent();
   const { basics } = data;
   const contacts = contactList(data);
   const intents = intentList(data);
@@ -52,7 +55,10 @@ export function TwoColumnTemplate({ data }: { data: ResumeData }) {
         </div>
       ) : null}
 
-      <aside className="flex w-[31%] shrink-0 flex-col gap-5 border-r border-neutral-200 bg-[#F5FAF9] px-6 py-9">
+      <aside
+        className="flex w-[31%] shrink-0 flex-col gap-5 border-r border-neutral-200 px-6 py-9"
+        style={{ backgroundColor: withAlpha(accent, '0F') }}
+      >
         <div>
           <h1 className="text-[21px] leading-tight font-bold text-neutral-900">
             {basics.name || '你的姓名'}

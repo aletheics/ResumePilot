@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import type { ResumeData } from '../../types/resume';
-import { RESUME_ACCENT, contactList, formatRange, hasContent, intentList } from './shared';
+import { contactList, formatRange, hasContent, intentList, useResumeAccent } from './shared';
 
 function BulletList({ items }: { items: string[] }) {
+  const accent = useResumeAccent();
   const list = items.filter((item) => item.trim());
   if (list.length === 0) return null;
   return (
@@ -14,7 +15,7 @@ function BulletList({ items }: { items: string[] }) {
         >
           <span
             className="absolute top-[9px] left-0 h-1 w-1 rounded-full"
-            style={{ backgroundColor: RESUME_ACCENT }}
+            style={{ backgroundColor: accent }}
           />
           {item}
         </li>
@@ -24,10 +25,11 @@ function BulletList({ items }: { items: string[] }) {
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  const accent = useResumeAccent();
   return (
     <section className="mt-5">
       <h2 className="mb-2 flex items-center gap-2 text-[13px] font-bold tracking-wide text-neutral-900">
-        <span className="h-3.5 w-1 rounded-sm" style={{ backgroundColor: RESUME_ACCENT }} />
+        <span className="h-3.5 w-1 rounded-sm" style={{ backgroundColor: accent }} />
         {title}
       </h2>
       {children}
@@ -36,6 +38,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function ClassicTemplate({ data }: { data: ResumeData }) {
+  const accent = useResumeAccent();
   const { basics } = data;
   const contacts = contactList(data);
   const intents = intentList(data);
@@ -49,7 +52,7 @@ export function ClassicTemplate({ data }: { data: ResumeData }) {
         </div>
       ) : null}
 
-      <header className="border-b-2 pb-3" style={{ borderColor: RESUME_ACCENT }}>
+      <header className="border-b-2 pb-3" style={{ borderColor: accent }}>
         <div className="flex items-start justify-between gap-6">
           <div>
             <h1 className="text-[26px] leading-tight font-bold text-neutral-900">
@@ -59,7 +62,7 @@ export function ClassicTemplate({ data }: { data: ResumeData }) {
               ) : null}
             </h1>
             {intents.length > 0 ? (
-              <p className="mt-1 flex flex-wrap gap-x-3 text-[12px] font-medium text-neutral-700">
+              <p className="mt-1 flex flex-wrap gap-x-3 text-[12px] font-medium" style={{ color: accent }}>
                 {intents.map((item) => (
                   <span key={item}>{item}</span>
                 ))}
@@ -183,7 +186,7 @@ export function ClassicTemplate({ data }: { data: ResumeData }) {
               >
                 <span
                   className="absolute top-[9px] left-0 h-1 w-1 rounded-full"
-                  style={{ backgroundColor: RESUME_ACCENT }}
+                  style={{ backgroundColor: accent }}
                 />
                 {award}
               </li>

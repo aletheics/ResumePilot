@@ -92,6 +92,7 @@ export interface Resume {
   title: string;
   targetJob: string;
   template: TemplateId;
+  accent: string;
   data: ResumeData;
   createdAt: string;
   updatedAt: string;
@@ -102,6 +103,7 @@ export interface ResumeSummary {
   title: string;
   targetJob: string;
   template: TemplateId;
+  accent?: string;
   createdAt: string;
   updatedAt: string;
   deletedAt?: string | null;

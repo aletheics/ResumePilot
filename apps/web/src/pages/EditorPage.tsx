@@ -35,9 +35,12 @@ import { cn } from '@/lib/utils';
 import { useTheme } from '@/lib/theme';
 import { TEMPLATE_LABELS, type ResumeData, type TemplateId } from '../types/resume';
 import {
+  ACCENT_PRESETS,
+  DEFAULT_RESUME_ACCENT,
   TEMPLATE_CATALOG,
   TEMPLATE_FILTERS,
   TEMPLATE_MAP,
+  normalizeAccentColor,
   templateMatchesFilter,
   templateMatchesQuery,
   type TemplateFilter,
@@ -184,6 +187,8 @@ export function EditorPage() {
   const [targetJob, setTargetJob] = useState('');
   const [data, setData] = useState<ResumeData | null>(null);
   const [template, setTemplate] = useState<TemplateId>('classic');
+  const [accent, setAccent] = useState(DEFAULT_RESUME_ACCENT);
+  const accentTimer = useRef<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   useTheme();
@@ -212,6 +217,7 @@ export function EditorPage() {
         setTitle(result.resume.title);
         setTargetJob(result.resume.targetJob);
         setTemplate(result.resume.template ?? 'classic');
+        setAccent(normalizeAccentColor(result.resume.accent));
         setData(result.resume.data);
       })
       .catch((error: unknown) => {
@@ -231,10 +237,11 @@ export function EditorPage() {
     if (!data) return false;
     setSaving(true);
     try {
-      const result = await api.updateResume(resumeId, { title, targetJob, template, data });
+      const result = await api.updateResume(resumeId, { title, targetJob, template, accent, data });
       setTitle(result.resume.title);
       setTargetJob(result.resume.targetJob);
       setTemplate(result.resume.template ?? 'classic');
+      setAccent(normalizeAccentColor(result.resume.accent));
       setData(result.resume.data);
       if (!options.silent) toast.success('已保存到本地 JSON 数据库');
       return true;
@@ -262,6 +269,23 @@ export function EditorPage() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  function handleAccentChange(next: string, immediate = true) {
+    const normalized = normalizeAccentColor(next);
+    setAccent(normalized);
+    if (accentTimer.current) window.clearTimeout(accentTimer.current);
+    accentTimer.current = window.setTimeout(
+      () => {
+        void api
+          .updateResume(resumeId, { accent: normalized })
+          .then(() => toast.success('已更新简历主题色'))
+          .catch((error: unknown) => {
+            toast.error(error instanceof ApiError ? error.message : '主题色保存失败');
+          });
+      },
+      immediate ? 0 : 350,
+    );
+  }
 
   async function handleTemplateChange(next: TemplateId) {
     setTemplate(next);
@@ -436,8 +460,61 @@ export function EditorPage() {
           {mode === 'design' ? (
             <div className="space-y-4">
               <div>
-                <h2 className="text-lg font-semibold text-foreground">模板</h2>
+                <h2 className="text-lg font-semibold text-foreground">设计</h2>
                 <p className="mt-1 text-xs text-muted-foreground">
+                  选择简历主题色与模板，修改会立即保存并同步到右侧预览。
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-border/70 bg-card p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-semibold text-foreground">简历主题色</p>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                      用于求职意向、栏目标题、分隔线和要点圆点，按你的喜好选择
+                    </p>
+                  </div>
+                  <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary">
+                    <input
+                      type="color"
+                      value={accent}
+                      onChange={(event) => handleAccentChange(event.target.value, false)}
+                      className="size-4 cursor-pointer rounded border-0 bg-transparent p-0"
+                      aria-label="自定义简历主题色"
+                    />
+                    自定义
+                  </label>
+                </div>
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {ACCENT_PRESETS.map((preset) => {
+                    const active = accent.toLowerCase() === preset.value.toLowerCase();
+                    return (
+                      <button
+                        key={preset.value}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => handleAccentChange(preset.value)}
+                        className={cn(
+                          'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-colors',
+                          active
+                            ? 'border-primary bg-brand-soft font-medium text-primary'
+                            : 'border-border text-muted-foreground hover:border-primary/40 hover:text-foreground',
+                        )}
+                      >
+                        <span
+                          className="size-3 rounded-full ring-1 ring-black/10"
+                          style={{ backgroundColor: preset.value }}
+                        />
+                        {preset.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-sm font-semibold text-foreground">模板</h3>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">
                   按单栏 / 双栏 / ATS 友好筛选，或搜索中文岗位场景；点击模板会立即保存并同步到预览。
                 </p>
               </div>
@@ -648,7 +725,11 @@ export function EditorPage() {
               <div className="mx-auto w-fit">
                 <div className="mb-3 flex items-center justify-between gap-8 px-1 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+                    <span
+                      className="size-1.5 rounded-full"
+                      style={{ backgroundColor: accent }}
+                      aria-hidden="true"
+                    />
                     预览 · {TEMPLATE_MAP[template].name}
                   </span>
                   <span className="rounded-full border border-border/70 bg-card/75 px-2.5 py-0.5 text-[11px] text-muted-foreground">
@@ -659,7 +740,7 @@ export function EditorPage() {
                   className="resume-zoom-layer origin-top transition-transform duration-200"
                   style={zoom === 100 ? undefined : { transform: `scale(${zoom / 100})` }}
                 >
-                  <ResumePreview data={data} template={template} />
+                  <ResumePreview data={data} template={template} accent={accent} />
                 </div>
               </div>
             </div>

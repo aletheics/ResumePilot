@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
 import type { ResumeData } from '../../types/resume';
-import { contactList, formatRange, hasContent, intentList } from './shared';
-
-const ACCENT = '#0E9F8E';
+import { contactList, formatRange, hasContent, intentList, useResumeAccent, withAlpha } from './shared';
 
 function BulletList({ items }: { items: string[] }) {
+  const accent = useResumeAccent();
   const list = items.filter((item) => item.trim());
   if (list.length === 0) return null;
   return (
@@ -16,7 +15,7 @@ function BulletList({ items }: { items: string[] }) {
         >
           <span
             className="absolute top-[9px] left-0 h-1 w-1 rounded-full"
-            style={{ backgroundColor: ACCENT }}
+            style={{ backgroundColor: accent }}
           />
           {item}
         </li>
@@ -26,9 +25,13 @@ function BulletList({ items }: { items: string[] }) {
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  const accent = useResumeAccent();
   return (
     <section className="mt-4">
-      <h2 className="mb-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-bold tracking-wide text-[#0B8577] ring-1 ring-[#0E9F8E]/20" style={{ backgroundColor: '#DFF5F1' }}>
+      <h2
+        className="mb-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-bold tracking-wide"
+        style={{ backgroundColor: withAlpha(accent, '1A'), color: accent }}
+      >
         {title}
       </h2>
       {children}
@@ -37,6 +40,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function CampusTemplate({ data }: { data: ResumeData }) {
+  const accent = useResumeAccent();
   const { basics } = data;
   const contacts = contactList(data);
   const intents = intentList(data);
@@ -50,7 +54,7 @@ export function CampusTemplate({ data }: { data: ResumeData }) {
         </div>
       ) : null}
 
-      <header className="rounded-2xl px-5 py-4" style={{ backgroundColor: '#E6F8F4' }}>
+      <header className="rounded-2xl px-5 py-4" style={{ backgroundColor: withAlpha(accent, '14') }}>
         <div className="flex items-start justify-between gap-5">
           <div>
             <h1 className="text-[24px] leading-tight font-bold text-neutral-900">
@@ -181,7 +185,7 @@ export function CampusTemplate({ data }: { data: ResumeData }) {
               <li key={award} className="relative pl-3.5 text-[12px] leading-[1.6] text-neutral-700">
                 <span
                   className="absolute top-[9px] left-0 h-1 w-1 rounded-full"
-                  style={{ backgroundColor: ACCENT }}
+                  style={{ backgroundColor: accent }}
                 />
                 {award}
               </li>
@@ -196,8 +200,8 @@ export function CampusTemplate({ data }: { data: ResumeData }) {
             {data.skills.map((skill) => (
               <span
                 key={skill}
-                className="rounded-full px-2 py-0.5 text-[11.5px] text-[#0B8577]"
-                style={{ backgroundColor: '#EEF9F7' }}
+                className="rounded-full px-2 py-0.5 text-[11.5px]"
+                style={{ backgroundColor: withAlpha(accent, '12'), color: accent }}
               >
                 {skill}
               </span>

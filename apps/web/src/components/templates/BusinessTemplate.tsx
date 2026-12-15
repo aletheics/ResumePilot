@@ -1,8 +1,7 @@
 import type { ResumeData } from '../../types/resume';
-import { contactList, formatRange, hasContent, intentList } from './shared';
+import { contactList, formatRange, hasContent, intentList, useResumeAccent } from './shared';
 
 const SIDEBAR_BG = '#1D2E2C';
-const ACCENT = '#A9C8FF';
 
 function BulletList({ items }: { items: string[] }) {
   const list = items.filter((item) => item.trim());
@@ -30,15 +29,17 @@ function SideHeading({ children }: { children: string }) {
 }
 
 function MainHeading({ children }: { children: string }) {
+  const accent = useResumeAccent();
   return (
     <h2 className="mb-2 flex items-center gap-2 text-[12.5px] font-bold tracking-wide text-neutral-900">
-      <span className="h-3.5 w-1 rounded-sm" style={{ backgroundColor: SIDEBAR_BG }} />
+      <span className="h-3.5 w-1 rounded-sm" style={{ backgroundColor: accent }} />
       {children}
     </h2>
   );
 }
 
 export function BusinessTemplate({ data }: { data: ResumeData }) {
+  const accent = useResumeAccent();
   const { basics } = data;
   const contacts = contactList(data);
   const intents = intentList(data);
@@ -210,7 +211,7 @@ export function BusinessTemplate({ data }: { data: ResumeData }) {
                 <li key={award} className="relative pl-2.5 text-[10.5px] leading-[1.55] text-white/80">
                   <span
                     className="absolute top-[7px] left-0 h-1 w-1 rounded-full"
-                    style={{ backgroundColor: ACCENT }}
+                    style={{ backgroundColor: accent }}
                   />
                   {award}
                 </li>

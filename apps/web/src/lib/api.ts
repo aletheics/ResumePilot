@@ -106,14 +106,14 @@ export const api = {
 
   listResumes: () => request<{ items: ResumeSummary[] }>('/resumes'),
 
-  createResume: (input: { title?: string; targetJob?: string; template?: TemplateId; data?: ResumeData }) =>
+  createResume: (input: { title?: string; targetJob?: string; template?: TemplateId; accent?: string; data?: ResumeData }) =>
     request<{ resume: Resume }>('/resumes', { method: 'POST', body: JSON.stringify(input) }),
 
   getResume: (id: string) => request<{ resume: Resume }>(`/resumes/${id}`),
 
   updateResume: (
     id: string,
-    input: { title?: string; targetJob?: string; template?: TemplateId; data?: ResumeData },
+    input: { title?: string; targetJob?: string; template?: TemplateId; accent?: string; data?: ResumeData },
   ) =>
     request<{ resume: Resume }>(`/resumes/${id}`, {
       method: 'PUT',

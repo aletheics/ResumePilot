@@ -1,4 +1,5 @@
 import type { ResumeData, TemplateId } from '../types/resume';
+import { DEFAULT_RESUME_ACCENT, ResumeAccentContext } from './templates/shared';
 import { AcademicTemplate } from './templates/AcademicTemplate';
 import { BusinessTemplate } from './templates/BusinessTemplate';
 import { CampusTemplate } from './templates/CampusTemplate';
@@ -17,7 +18,15 @@ const TEMPLATE_COMPONENTS: Record<TemplateId, typeof ClassicTemplate> = {
   mono: MonoTemplate,
 };
 
-export function ResumePreview({ data, template }: { data: ResumeData; template: TemplateId }) {
+export function ResumePreview({
+  data,
+  template,
+  accent = DEFAULT_RESUME_ACCENT,
+}: {
+  data: ResumeData;
+  template: TemplateId;
+  accent?: string;
+}) {
   const Template = TEMPLATE_COMPONENTS[template] ?? ClassicTemplate;
 
   return (
@@ -26,7 +35,9 @@ export function ResumePreview({ data, template }: { data: ResumeData; template: 
       className="relative mx-auto flex min-h-[1123px] w-[794px] flex-col overflow-hidden bg-white text-neutral-800 shadow-[0_12px_40px_rgba(15,23,42,0.16)]"
       style={{ printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }}
     >
-      <Template data={data} />
+      <ResumeAccentContext.Provider value={accent || DEFAULT_RESUME_ACCENT}>
+        <Template data={data} />
+      </ResumeAccentContext.Provider>
     </div>
   );
 }

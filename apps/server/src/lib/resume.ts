@@ -31,6 +31,15 @@ export function createDefaultResumeData(): ResumeData {
   };
 }
 
+export const DEFAULT_RESUME_ACCENT = '#0E9F8E';
+
+export function normalizeAccent(value: unknown): string {
+  if (typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value.trim())) {
+    return value.trim().toUpperCase();
+  }
+  return DEFAULT_RESUME_ACCENT;
+}
+
 const RESUME_TEMPLATES: readonly ResumeTemplate[] = [
   'classic',
   'two-column',
