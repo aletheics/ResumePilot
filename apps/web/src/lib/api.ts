@@ -45,9 +45,17 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   if (response.status === 204) return undefined as T;
 
-  const payload = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+  const contentType = response.headers.get('content-type') ?? '';
+  const payload = contentType.includes('application/json')
+    ? ((await response.json().catch(() => ({}))) as Record<string, unknown>)
+    : {};
   if (!response.ok) {
-    const message = typeof payload.error === 'string' ? payload.error : '请求失败，请稍后重试';
+    const message =
+      typeof payload.error === 'string'
+        ? payload.error
+        : response.status >= 500
+          ? '请求失败：后端服务可能未启动，请在项目根目录运行 pnpm dev（或 pnpm dev:server，端口 4000）'
+          : '请求失败，请稍后重试';
     throw new ApiError(message, response.status);
   }
   return payload as T;
