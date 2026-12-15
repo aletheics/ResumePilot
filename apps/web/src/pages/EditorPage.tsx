@@ -790,19 +790,12 @@ export function EditorPage() {
           <div className="flex justify-center border-t border-border/60 px-3 py-2 md:hidden">{modeTabs}</div>
         </header>
 
-        <div
-          className={cn(
-            'flex min-h-0 flex-1 flex-col lg:flex-row',
-            // AI 助手模式：预览在左、对话侧边栏在右，小屏时预览在上
-            mode === 'ai' && 'flex-col-reverse lg:flex-row-reverse',
-          )}
-        >
+        <div className="flex min-h-0 flex-1 flex-col lg:flex-row-reverse">
           <aside
             className={cn(
-              'scrollbar-none w-full bg-card/95 p-4 lg:h-full lg:max-h-full lg:min-h-0 lg:w-[452px] lg:shrink-0 lg:border-b-0 lg:p-5',
-              mode === 'ai'
-                ? 'border-t border-border/70 lg:overflow-hidden lg:border-t-0 lg:border-l lg:border-border/70'
-                : 'border-b border-border/70 lg:overflow-y-auto lg:border-r lg:border-border/70',
+              'scrollbar-none w-full border-b border-border/70 bg-card/95 p-4 lg:h-full lg:max-h-full lg:min-h-0 lg:w-[452px] lg:shrink-0 lg:border-b-0 lg:border-l lg:border-border/70 lg:p-5',
+              // 所有模式统一：左侧预览、右侧功能面板
+              mode === 'ai' ? 'lg:overflow-hidden' : 'lg:overflow-y-auto',
             )}
           >
           {mode === 'write' ? <ResumeForm data={data} onChange={setData} /> : null}
