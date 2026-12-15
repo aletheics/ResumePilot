@@ -64,9 +64,13 @@ export function UserMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className="flex size-10 items-center justify-center rounded-full bg-gradient-brand text-[13px] font-semibold text-white ring-2 ring-white transition-shadow hover:shadow-cta focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-dash focus-visible:outline-none lg:size-9"
+        className="flex size-10 items-center justify-center overflow-hidden rounded-full bg-gradient-brand text-[13px] font-semibold text-white ring-2 ring-white transition-shadow hover:shadow-cta focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-dash focus-visible:outline-none lg:size-9"
       >
-        {initial}
+        {user?.avatar ? (
+          <img src={user.avatar} alt="" className="size-full object-cover" />
+        ) : (
+          initial
+        )}
       </button>
 
       {open ? (
@@ -75,9 +79,18 @@ export function UserMenu({
           aria-label="账号菜单"
           className="absolute top-[calc(100%+8px)] right-0 z-50 w-60 rounded-2xl border border-border bg-card p-2 shadow-panel"
         >
-          <div className="px-3 py-2">
-            <p className="truncate text-sm font-semibold text-ink">{user?.name || '同学'}</p>
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">{user?.email}</p>
+          <div className="flex items-center gap-2.5 px-3 py-2">
+            <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-brand text-xs font-semibold text-white">
+              {user?.avatar ? (
+                <img src={user.avatar} alt="" className="size-full object-cover" />
+              ) : (
+                initial
+              )}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-ink">{user?.name || '同学'}</p>
+              <p className="mt-0.5 truncate text-xs text-muted-foreground">{user?.email}</p>
+            </div>
           </div>
           <div className="my-1 h-px bg-border" role="separator" />
           <button

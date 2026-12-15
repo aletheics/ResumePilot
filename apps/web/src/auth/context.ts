@@ -7,6 +7,7 @@ export interface AuthState {
   login: (email: string, password: string, remember?: boolean) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
+  updateProfile: (input: { name?: string; email?: string; avatar?: string }) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthState | null>(null);

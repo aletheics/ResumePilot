@@ -3,6 +3,8 @@ export interface UserRecord {
   email: string;
   name: string;
   passwordHash: string;
+  /** 头像 data URL；空字符串或未设置时展示昵称首字母 */
+  avatar?: string;
   createdAt: string;
 }
 
@@ -10,6 +12,8 @@ export interface PublicUser {
   id: string;
   email: string;
   name: string;
+  avatar?: string;
+  createdAt?: string;
 }
 
 export interface Basics {

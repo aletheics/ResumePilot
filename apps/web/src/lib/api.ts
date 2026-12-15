@@ -107,6 +107,18 @@ export const api = {
 
   me: () => request<{ user: PublicUser }>('/auth/me'),
 
+  updateProfile: (input: { name?: string; email?: string; avatar?: string }) =>
+    request<{ user: PublicUser }>('/auth/profile', {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+
+  changePassword: (input: { currentPassword: string; newPassword: string }) =>
+    request<{ ok: boolean }>('/auth/password', {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+
   listResumes: () => request<{ items: ResumeSummary[] }>('/resumes'),
 
   createResume: (input: { title?: string; targetJob?: string; template?: TemplateId; accent?: string; data?: ResumeData }) =>

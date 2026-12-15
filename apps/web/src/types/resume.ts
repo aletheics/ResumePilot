@@ -2,6 +2,8 @@ export interface PublicUser {
   id: string;
   email: string;
   name: string;
+  avatar?: string;
+  createdAt?: string;
 }
 
 export interface Basics {
