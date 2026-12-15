@@ -9,7 +9,7 @@ import type {
 } from '../types/resume';
 
 const inputClass =
-  'w-full rounded-md border border-transparent bg-transparent px-1.5 py-0.5 text-inherit outline-none transition-colors placeholder:text-neutral-300 hover:border-neutral-200 hover:bg-neutral-50 focus:border-primary focus:bg-white';
+  'min-w-0 rounded-md border border-transparent bg-transparent px-1.5 py-0.5 text-inherit outline-none transition-colors placeholder:text-neutral-300 hover:border-neutral-200 hover:bg-neutral-50 focus:border-primary focus:bg-white';
 const textareaClass =
   'field-sizing-content min-h-0 w-full resize-none rounded-md border border-transparent bg-transparent px-1.5 py-0.5 leading-[1.65] text-inherit outline-none transition-colors placeholder:text-neutral-300 hover:border-neutral-200 hover:bg-neutral-50 focus:border-primary focus:bg-white';
 
@@ -87,13 +87,13 @@ export function EditableResumePreview({
             value={data.basics.name}
             onChange={(event) => updateBasics({ name: event.target.value })}
             placeholder="姓名"
-            className={`${inputClass} max-w-[220px] text-[24px] leading-tight font-bold text-neutral-900`}
+            className={`${inputClass} w-full max-w-[220px] text-[24px] leading-tight font-bold text-neutral-900`}
           />
           <input
             value={data.basics.gender}
             onChange={(event) => updateBasics({ gender: event.target.value })}
             placeholder="性别"
-            className={`${inputClass} w-16 text-neutral-500`}
+            className={`${inputClass} w-16 shrink-0 text-neutral-500`}
           />
         </div>
         <div className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5">
@@ -117,7 +117,7 @@ export function EditableResumePreview({
                 value={String(data.basics[field] ?? '')}
                 onChange={(event) => updateBasics({ [field]: event.target.value })}
                 placeholder={placeholder}
-                className={inputClass}
+                className={`${inputClass} w-full`}
               />
             </label>
           ))}
@@ -178,13 +178,13 @@ export function EditableResumePreview({
                   value={item.school}
                   onChange={(event) => updateEducation(item.id, { school: event.target.value })}
                   placeholder="学校"
-                  className={`${inputClass} font-semibold`}
+                  className={`${inputClass} flex-1 font-semibold`}
                 />
                 <input
                   value={item.major}
                   onChange={(event) => updateEducation(item.id, { major: event.target.value })}
                   placeholder="专业"
-                  className={inputClass}
+                  className={`${inputClass} flex-1`}
                 />
                 <input
                   value={item.degree}
@@ -240,13 +240,13 @@ export function EditableResumePreview({
                   value={item.company}
                   onChange={(event) => updateExperience(item.id, { company: event.target.value })}
                   placeholder="公司 / 组织"
-                  className={`${inputClass} font-semibold`}
+                  className={`${inputClass} flex-1 font-semibold`}
                 />
                 <input
                   value={item.role}
                   onChange={(event) => updateExperience(item.id, { role: event.target.value })}
                   placeholder="职位"
-                  className={inputClass}
+                  className={`${inputClass} flex-1`}
                 />
                 <DeleteButton
                   label="删除这条实习经历"
@@ -327,13 +327,13 @@ export function EditableResumePreview({
                   value={item.name}
                   onChange={(event) => updateProject(item.id, { name: event.target.value })}
                   placeholder="项目名称"
-                  className={`${inputClass} font-semibold`}
+                  className={`${inputClass} flex-1 font-semibold`}
                 />
                 <input
                   value={item.role}
                   onChange={(event) => updateProject(item.id, { role: event.target.value })}
                   placeholder="担任角色"
-                  className={inputClass}
+                  className={`${inputClass} flex-1`}
                 />
                 <DeleteButton
                   label="删除这个项目"
@@ -412,13 +412,13 @@ export function EditableResumePreview({
                   value={item.organization}
                   onChange={(event) => updateCampus(item.id, { organization: event.target.value })}
                   placeholder="组织 / 社团"
-                  className={`${inputClass} font-semibold`}
+                  className={`${inputClass} flex-1 font-semibold`}
                 />
                 <input
                   value={item.role}
                   onChange={(event) => updateCampus(item.id, { role: event.target.value })}
                   placeholder="担任角色"
-                  className={inputClass}
+                  className={`${inputClass} flex-1`}
                 />
                 <DeleteButton
                   label="删除这条校园经历"
@@ -504,7 +504,7 @@ export function EditableResumePreview({
                   })
                 }
                 placeholder="荣誉奖项 / 证书"
-                className={inputClass}
+                className={`${inputClass} flex-1`}
               />
               <DeleteButton
                 label="删除这条荣誉奖项"
