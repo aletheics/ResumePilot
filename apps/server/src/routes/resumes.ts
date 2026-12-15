@@ -66,7 +66,14 @@ router.get('/:id', async (req, res, next) => {
       (item) => item.id === req.params.id && item.userId === req.userId,
     );
     if (!resume) return res.status(404).json({ error: '简历不存在或无权访问' });
-    return res.json({ resume: { ...resume, template: normalizeTemplate(resume.template) } });
+    // 旧数据可能缺少后来新增的字段，读取时也走一遍 normalize，保证前端拿到的结构完整
+    return res.json({
+      resume: {
+        ...resume,
+        template: normalizeTemplate(resume.template),
+        data: normalizeResumeData(resume.data),
+      },
+    });
   } catch (error) {
     return next(error);
   }
@@ -118,7 +125,8 @@ router.post('/:id/duplicate', async (req, res, next) => {
         title: `${source.title}（副本）`,
         createdAt: now,
         updatedAt: now,
-        data: structuredClone(source.data),
+        template: normalizeTemplate(source.template),
+        data: normalizeResumeData(source.data),
       };
       db.resumes.push(duplicated);
       return duplicated;

@@ -54,9 +54,9 @@
     radial-gradient(70% 75% at 0% 100%, rgba(169, 200, 255, 0.28) 0%, rgba(169, 200, 255, 0) 65%),
     linear-gradient(180deg, #F1F0FD 0%, #ECECFA 100%);
   --gradient-dashboard:
-    radial-gradient(58% 46% at 86% 4%, rgba(169, 200, 255, 0.22) 0%, rgba(169, 200, 255, 0) 72%),
-    radial-gradient(46% 42% at 8% 100%, rgba(154, 223, 209, 0.12) 0%, rgba(154, 223, 209, 0) 70%),
-    linear-gradient(120deg, #F5F4FE 0%, #F7F6FE 46%, #F3F2FE 100%);
+    radial-gradient(58% 46% at 86% 4%, rgba(169, 200, 255, 0.3) 0%, rgba(169, 200, 255, 0) 72%),
+    radial-gradient(46% 42% at 8% 100%, rgba(154, 223, 209, 0.14) 0%, rgba(154, 223, 209, 0) 70%),
+    linear-gradient(120deg, #F1EFFE 0%, #F4F2FE 46%, #F0EEFD 100%);
   --gradient-cta: linear-gradient(180deg, #6F61F7 0%, #5B4CF2 100%);
   --gradient-bar: linear-gradient(180deg, #6254F5 0%, #9B94FF 100%);
   --gradient-auth:

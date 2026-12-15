@@ -211,7 +211,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className="min-h-screen bg-shell bg-gradient-shell text-ink lg:flex lg:h-screen lg:items-center lg:justify-center lg:overflow-hidden lg:p-4 xl:p-5">
+      <div className="min-h-screen bg-shell bg-gradient-shell text-ink lg:flex lg:h-screen lg:items-center lg:justify-center lg:overflow-hidden lg:p-3 xl:p-4">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-xl focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:text-primary focus:shadow-panel"
@@ -266,11 +266,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
             </header>
 
-            <div ref={scrollRef} className="scrollbar-thin min-h-0 flex-1 overflow-x-hidden lg:overflow-y-auto">
+            <div ref={scrollRef} className="scrollbar-none min-h-0 flex-1 overflow-x-hidden lg:overflow-y-auto">
               <main
                 id="main-content"
                 tabIndex={-1}
-                className="mx-auto w-full max-w-[1360px] px-4 py-4 focus:outline-none md:px-6 md:py-5 lg:px-8 lg:pt-4 lg:pb-6"
+                className="mx-auto w-full max-w-[1360px] px-4 py-4 focus:outline-none md:px-6 md:py-4 lg:px-8 lg:pt-2 lg:pb-4"
               >
                 {children}
               </main>

@@ -98,14 +98,11 @@ function HeroRibbon() {
   return (
     <svg viewBox="0 0 560 300" className="h-auto w-full" aria-hidden="true">
       <defs>
-        <linearGradient id="hero-band-a" x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="#C9C2FF" stopOpacity="0.46" />
-          <stop offset="1" stopColor="#E7E3FF" stopOpacity="0.06" />
-        </linearGradient>
-        <linearGradient id="hero-band-b" x1="0" y1="1" x2="1" y2="0">
-          <stop stopColor="#D7D2FF" stopOpacity="0.34" />
-          <stop offset="1" stopColor="#ECE9FF" stopOpacity="0.04" />
-        </linearGradient>
+        <radialGradient id="hero-glow" cx="0.5" cy="0.5" r="0.5">
+          <stop stopColor="#D9D4FF" stopOpacity="0.55" />
+          <stop offset="0.55" stopColor="#C9D6FF" stopOpacity="0.22" />
+          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+        </radialGradient>
         <linearGradient id="hero-purple" x1="118" y1="212" x2="458" y2="58" gradientUnits="userSpaceOnUse">
           <stop stopColor="#6C5CF5" />
           <stop offset="0.52" stopColor="#8C79FA" />
@@ -125,14 +122,13 @@ function HeroRibbon() {
           <stop stopColor="#FFD3C6" />
           <stop offset="1" stopColor="#FF8E86" />
         </radialGradient>
-        <filter id="hero-shadow" x="-20%" y="-25%" width="140%" height="160%">
-          <feDropShadow dx="0" dy="12" stdDeviation="12" floodColor="#6254F5" floodOpacity="0.14" />
+        <filter id="hero-shadow" x="-30%" y="-40%" width="160%" height="180%">
+          <feDropShadow dx="0" dy="10" stdDeviation="11" floodColor="#6254F5" floodOpacity="0.12" />
         </filter>
       </defs>
 
-      {/* 背景柔光弧带 */}
-      <path d="M0 194C92 124 200 132 328 70C414 30 492 10 560 16V0H0Z" fill="url(#hero-band-a)" />
-      <path d="M0 300C110 236 228 270 360 204C440 164 510 170 560 136V300H0Z" fill="url(#hero-band-b)" />
+      {/* 柔光（无边框） */}
+      <ellipse cx="292" cy="164" rx="268" ry="136" fill="url(#hero-glow)" />
 
       {/* 三色交织丝带 */}
       <g filter="url(#hero-shadow)">
@@ -259,7 +255,7 @@ function ProgressRing({ value }: { value: number | null }) {
 
   return (
     <div
-      className="relative size-[88px] shrink-0 xl:size-[108px]"
+      className="relative size-[84px] shrink-0 xl:size-[96px]"
       role="img"
       aria-label={value === null ? '简历完成度暂未加载' : `简历完成度 ${Math.round(clamped)}%`}
     >
@@ -457,8 +453,17 @@ export function DashboardPage() {
     <AppShell>
       <div>
         {/* Hero */}
-        <section className="relative grid items-start gap-3 pb-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:gap-4 lg:pb-4 xl:pb-0">
-          <div className="relative z-10 lg:pt-5 xl:pt-7">
+        <section className="relative isolate grid items-start gap-3 pb-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:gap-4">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-4 -top-3 bottom-0 -z-10 overflow-hidden sm:-inset-x-6"
+          >
+            <div className="absolute -top-24 right-[4%] h-[300px] w-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(169,200,255,0.42),rgba(169,200,255,0))] blur-2xl" />
+            <div className="absolute top-4 right-[-4%] h-[280px] w-[460px] rounded-full bg-[radial-gradient(closest-side,rgba(255,178,156,0.34),rgba(255,178,156,0))] blur-2xl" />
+            <div className="absolute -top-16 left-[14%] h-[240px] w-[540px] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.95),rgba(255,255,255,0))] blur-2xl" />
+            <div className="absolute -top-20 left-[-8%] h-48 w-[130%] -rotate-6 bg-gradient-to-r from-white/0 via-white/45 to-white/0 blur-2xl" />
+          </div>
+          <div className="relative z-10 lg:pt-2 xl:pt-3">
             <h1 className="text-[28px] leading-[1.25] font-bold tracking-[-0.02em] text-ink xl:text-[34px] 2xl:text-[36px]">
               你好，开启职业新旅程
               <span
@@ -471,7 +476,7 @@ export function DashboardPage() {
             <p className="mt-2.5 text-[15px] leading-relaxed text-foreground/65 xl:mt-3 xl:text-base">
               用更好的简历，遇见更大的世界
             </p>
-            <div className="mt-5 xl:mt-7">
+            <div className="mt-4 xl:mt-5">
               <Button
                 type="button"
                 onClick={() => void handleCreate()}
@@ -492,18 +497,18 @@ export function DashboardPage() {
             className="pointer-events-none relative hidden justify-end lg:flex"
             aria-hidden="true"
           >
-            <div className="w-full max-w-[440px]">
+            <div className="w-full max-w-[420px] xl:max-w-[470px]">
               <HeroRibbon />
             </div>
           </div>
         </section>
 
         {/* 三张快捷卡片 */}
-        <section className="mt-4 grid gap-4 md:grid-cols-3" aria-label="简历与求职快捷入口">
+        <section className="mt-3 grid gap-4 md:grid-cols-3" aria-label="简历与求职快捷入口">
           {/* 简历管理 */}
-          <article className="card-hover relative flex items-center gap-3 overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card xl:gap-4 xl:p-5">
+          <article className="card-hover relative flex items-center gap-3 overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card xl:gap-4">
             {loading ? (
-              <Skeleton className="size-[88px] shrink-0 rounded-full xl:size-[108px]" />
+              <Skeleton className="size-[84px] shrink-0 rounded-full xl:size-[96px]" />
             ) : (
               <ProgressRing value={loadError ? null : completion} />
             )}
@@ -531,7 +536,7 @@ export function DashboardPage() {
           </article>
 
           {/* AI 优化建议 */}
-          <article className="card-hover relative flex items-center gap-3 overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card xl:gap-4 xl:p-5">
+          <article className="card-hover relative flex items-center gap-3 overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card xl:gap-4">
             <AiDecor />
             <SparkleMark />
             <div className="relative z-10 min-w-0">
@@ -551,7 +556,7 @@ export function DashboardPage() {
           </article>
 
           {/* 实习准备 */}
-          <article className="card-hover relative flex items-center gap-3 overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card xl:gap-4 xl:p-5">
+          <article className="card-hover relative flex items-center gap-3 overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card xl:gap-4">
             <InternDecor />
             <span
               className="relative z-10 flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-gradient-cta text-white shadow-cta xl:size-10"
@@ -578,11 +583,11 @@ export function DashboardPage() {
 
         {/* 成长、机会与品牌海报 */}
         <section
-          className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-[1.05fr_1.45fr_1.2fr]"
+          className="mt-3 grid gap-4 md:grid-cols-2 xl:grid-cols-[1.05fr_1.45fr_1.2fr]"
           aria-label="职业成长与热门机会"
         >
           {/* 职业成长 */}
-          <article className="relative flex flex-col overflow-hidden rounded-[20px] border border-border/60 bg-card p-5 shadow-card">
+          <article className="relative flex flex-col overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[18px] leading-tight font-semibold tracking-[-0.01em] text-ink xl:text-[19px]">
                 职业成长
@@ -595,7 +600,7 @@ export function DashboardPage() {
             </div>
 
             <div
-              className="mt-4 flex h-[86px] items-end gap-2 xl:gap-3"
+              className="mt-3 flex h-[68px] items-end gap-2 xl:h-[76px] xl:gap-3"
               role="img"
               aria-label={`近 7 天简历完成度。${chartSummary}`}
             >
@@ -616,13 +621,13 @@ export function DashboardPage() {
               ))}
             </div>
 
-            <p className="mt-4 text-[13px] leading-relaxed text-foreground/75">
+            <p className="mt-3 text-[13px] leading-relaxed text-foreground/75">
               {growthCaption({ loading, recordedCount: recordedDays.length, delta })}
             </p>
           </article>
 
           {/* 热门机会 */}
-          <article className="relative flex flex-col overflow-hidden rounded-[20px] border border-border/60 bg-card p-5 shadow-card">
+          <article className="relative flex flex-col overflow-hidden rounded-[20px] border border-border/60 bg-card p-4 shadow-card">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[18px] leading-tight font-semibold tracking-[-0.01em] text-ink xl:text-[19px]">
                 热门机会
@@ -637,14 +642,14 @@ export function DashboardPage() {
               </button>
             </div>
 
-            <ul className="mt-2.5 space-y-1">
+            <ul className="mt-2 space-y-0.5">
               {HOT_OPPORTUNITIES.map((item) => (
                 <li key={item.id}>
                   <button
                     type="button"
                     onClick={() => setSelectedJob(item)}
                     aria-label={`查看 ${item.company} ${item.title} 详情`}
-                    className="flex w-full items-center gap-3 rounded-xl px-1.5 py-2 text-left transition-colors hover:bg-brand-soft focus-visible:bg-brand-soft focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+                    className="flex w-full items-center gap-3 rounded-xl px-1.5 py-1.5 text-left transition-colors hover:bg-brand-soft focus-visible:bg-brand-soft focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
                   >
                     <CompanyMark
                       initial={item.initial}
@@ -672,7 +677,7 @@ export function DashboardPage() {
           </article>
 
           {/* 品牌海报 */}
-          <div className="relative mx-auto aspect-[312/236] w-full max-w-[420px] md:col-span-2 xl:col-span-1 xl:mx-0 xl:aspect-auto xl:min-h-[224px] xl:max-w-none">
+          <div className="relative mx-auto aspect-[312/236] w-full max-w-[420px] md:col-span-2 xl:col-span-1 xl:mx-0 xl:aspect-auto xl:min-h-[204px] xl:max-w-none">
             <button
               type="button"
               onClick={() => navigate('/internships')}
@@ -682,8 +687,8 @@ export function DashboardPage() {
               <img
                 src="/dashboard/slogan-poster.png"
                 alt="去更大的世界，发光吧：一名背着书包的学生眺望城市天际线"
-                width={312}
-                height={236}
+                width={860}
+                height={662}
                 className="absolute inset-0 h-full w-full object-cover"
               />
             </button>
