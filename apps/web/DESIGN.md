@@ -88,7 +88,7 @@ Token 定义在 `src/index.css` 的 `:root` 和 `@theme` 中。**不要写死新
 ## 3. Logo 与品牌图标
 
 - 图标文件：`public/icon.png`（品牌三色交织丝带），组件 `src/components/BrandLogo.tsx`，favicon 同一文件。
-- 登录 / 注册页使用去除白底的透明丝带 `public/auth/ribbon-mark.png`（由 `icon.png` 派生，不改变图形），通过 `<BrandLogo mark="ribbon" />` 调用；其他位置保持原图标。
+- 登录 / 注册页使用去除白底的透明丝带 `public/auth/ribbon-mark.png`（由 `public/icon.png` 派生，不改变图形），通过 `<BrandLogo mark="ribbon" />` 调用；其他位置保持原图标。
 - 不得重新设计或替换成别的图标风格；不拉伸、不压缩；周围保留留白。
 - 导航栏使用「图标 + ResumePilot 文字」组合；浅色主题用白色/透明底。
 
@@ -111,7 +111,7 @@ font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui,
 
 ## 5. 布局与间距
 
-现代 SaaS 工作台（对齐 `UI.png`）：外层为浅紫渐变画布（`bg-gradient-shell`），内层是最大宽度 1520px 的圆角应用画框（桌面端 28px 圆角、轻阴影，高度撑满视口，内容在画框内滚动）；画框内左侧固定 216px 导航栏（`AppShell`），主面板使用 `bg-gradient-dashboard`，顶部 64px 工具栏承载全局搜索、通知面板与账号菜单，主内容区最大宽度 1360px（padding `px-4 py-4 md:px-6 md:py-5 lg:px-8 lg:pt-4 lg:pb-6`）。列表 / 卡片网格间距 `gap-4`（16px），区块间距 `space-y-4`。4px 基准。
+现代 SaaS 工作台（对齐品牌设计稿）：外层为浅紫渐变画布（`bg-gradient-shell`），内层是最大宽度 1520px 的圆角应用画框（桌面端 28px 圆角、轻阴影，高度撑满视口，内容在画框内滚动）；画框内左侧固定 216px 导航栏（`AppShell`），主面板使用 `bg-gradient-dashboard`，顶部 64px 工具栏承载全局搜索、通知面板与账号菜单，主内容区最大宽度 1360px（padding `px-4 py-4 md:px-6 md:py-5 lg:px-8 lg:pt-4 lg:pb-6`）。列表 / 卡片网格间距 `gap-4`（16px），区块间距 `space-y-4`。4px 基准。
 
 | 元素 | 尺寸 |
 | --- | --- |
@@ -155,7 +155,7 @@ font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui,
 
 ## 9. 页面规范
 
-- **Dashboard（`/`）**：按 `UI.png` 实现。Hero 为「你好，开启职业新旅程」+ 副标题 + 主 CTA「开始制作简历」+ 右侧三色丝带主视觉；三张快捷卡片（简历管理完成度环 / AI 优化建议 / 实习准备）；下方三栏为「职业成长」（近 7 天完成度快照，按真实数据记录在本地，无历史时如实显示起步状态）、「热门机会」（腾讯 / 字节跳动 / 阿里巴巴，点击打开岗位详情并引导去 AI 优化）、品牌海报（`public/dashboard/slogan-poster.png`，由 `UI.png` 裁切）。
+- **Dashboard（`/`）**：按品牌设计稿实现。Hero 为「你好，开启职业新旅程」+ 副标题 + 主 CTA「开始制作简历」+ 右侧三色丝带主视觉；三张快捷卡片（简历管理完成度环 / AI 优化建议 / 实习准备）；下方三栏为「职业成长」（近 7 天完成度快照，按真实数据记录在本地，无历史时如实显示起步状态）、「热门机会」（腾讯 / 字节跳动 / 阿里巴巴，点击打开岗位详情并引导去 AI 优化）、品牌海报（`public/dashboard/slogan-poster.png`，由品牌海报设计稿裁切）。
 - **简历管理（`/resumes`）**：信息结构清晰、版本管理、模板徽章；偏专业，少装饰。
 - **编辑器（`/resumes/:id/edit`）**：写简历 / 设计 / 检查 / 分享 四标签页；设计页用模板画廊卡片。
 - **AI 优化（`/resumes/:id/ai`）**：浅紫作为 AI 识别色；不是聊天机器人界面，而是「匹配度评分 + 关键词 +
