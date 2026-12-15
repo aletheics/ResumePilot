@@ -56,7 +56,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
-        <Toaster position="top-center" richColors />
+        <Toaster position="top-center" richColors closeButton />
         </AuthProvider>
       </ThemeProvider>
     </BrowserRouter>
