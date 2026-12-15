@@ -3,6 +3,8 @@ export interface PublicUser {
   email: string;
   name: string;
   avatar?: string;
+  /** 游客体验账号（免注册，数据仅临时保存） */
+  isGuest?: boolean;
   createdAt?: string;
 }
 

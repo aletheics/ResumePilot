@@ -5,6 +5,8 @@ export interface UserRecord {
   passwordHash: string;
   /** 头像 data URL；空字符串或未设置时展示昵称首字母 */
   avatar?: string;
+  /** 游客体验账号（免注册，临时数据，不可用密码登录/改密码） */
+  isGuest?: boolean;
   createdAt: string;
 }
 
@@ -13,6 +15,7 @@ export interface PublicUser {
   email: string;
   name: string;
   avatar?: string;
+  isGuest?: boolean;
   createdAt?: string;
 }
 

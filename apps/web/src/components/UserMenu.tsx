@@ -89,7 +89,9 @@ export function UserMenu({
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-ink">{user?.name || '同学'}</p>
-              <p className="mt-0.5 truncate text-xs text-muted-foreground">{user?.email}</p>
+              <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                {user?.isGuest ? '游客体验模式 · 数据临时保存' : user?.email}
+              </p>
             </div>
           </div>
           <div className="my-1 h-px bg-border" role="separator" />

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, User } from 'lucide-react';
+import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, Sparkles, User } from 'lucide-react';
 import { useAuth } from '../auth/context';
 import { AuthBackdrop } from '@/components/auth/AuthBackdrop';
 import { AuthCheckbox, AuthField } from '@/components/auth/AuthField';
@@ -428,7 +428,7 @@ function AuthLoading() {
 }
 
 export function LoginPage() {
-  const { user, loading, login, register } = useAuth();
+  const { user, loading, login, register, guestLogin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -449,6 +449,7 @@ export function LoginPage() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formAlert, setFormAlert] = useState<FormAlert | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [guestBusy, setGuestBusy] = useState(false);
   const [infoDialog, setInfoDialog] = useState<InfoDialogKind | null>(null);
   const [focusTarget, setFocusTarget] = useState<string | null>(null);
 
@@ -652,6 +653,23 @@ export function LoginPage() {
     }
   }
 
+  async function handleGuestLogin() {
+    if (submitting || guestBusy) return;
+    setGuestBusy(true);
+    setFormAlert(null);
+    try {
+      const { resumeId } = await guestLogin();
+      navigate(`/resumes/${resumeId}/edit`, { replace: true });
+    } catch (err: unknown) {
+      setFormAlert({
+        kind: 'server',
+        message: err instanceof ApiError ? err.message : '游客模式启动失败，请稍后重试',
+      });
+    } finally {
+      setGuestBusy(false);
+    }
+  }
+
   function quickLoginWithEmail() {
     switchMode('login');
     setFocusTarget(FIELD_META.password.id);
@@ -780,6 +798,26 @@ export function LoginPage() {
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                 {meta.description}
               </p>
+
+              <div className="mt-4 rounded-[16px] border border-primary/25 bg-brand-light/45 p-2.5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={submitting || guestBusy}
+                  onClick={() => void handleGuestLogin()}
+                  className="h-[46px] w-full rounded-[13px] border-primary/30 bg-card text-[14px] font-medium text-primary hover:bg-brand-light hover:text-primary"
+                >
+                  {guestBusy ? (
+                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Sparkles className="size-4" aria-hidden="true" />
+                  )}
+                  {guestBusy ? '正在进入游客模式…' : '游客体验（免注册，直接上手）'}
+                </Button>
+                <p className="mt-1.5 text-center text-[11px] leading-relaxed text-muted-foreground">
+                  自动生成一份示例简历并进入编辑器，可体验 AI 优化、ATS 检查、模板与导出等全部功能
+                </p>
+              </div>
 
               <form
                 className="mt-5 space-y-3"

@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { hashPassword, requireAuth, signToken, verifyPassword } from '../lib/auth.js';
 import { mutateDb, readDb } from '../lib/db.js';
-import { createId } from '../lib/resume.js';
-import type { PublicUser, UserRecord } from '../types.js';
+import { createGuestSampleResumeData, createId } from '../lib/resume.js';
+import type { PublicUser, Resume, UserRecord } from '../types.js';
 
 const router = Router();
 
@@ -12,9 +12,12 @@ function toPublicUser(user: UserRecord): PublicUser {
     email: user.email,
     name: user.name,
     avatar: user.avatar ?? '',
+    isGuest: Boolean(user.isGuest),
     createdAt: user.createdAt,
   };
 }
+
+const GUEST_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const AVATAR_PATTERN = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -85,6 +88,66 @@ router.get('/me', requireAuth, async (req, res, next) => {
   }
 });
 
+/**
+ * 游客模式（面向评审 / 新同学）：无需注册，一键创建临时游客账号并附带一份示例简历。
+ * 游客账号不可用密码登录、不可修改密码，超过 7 天自动清理。
+ */
+router.post('/guest', async (_req, res, next) => {
+  try {
+    const now = Date.now();
+    const nowIso = new Date(now).toISOString();
+    const created = await mutateDb((db) => {
+      // 顺手清理过期的游客数据，避免 db.json 越积越大
+      const cutoff = now - GUEST_TTL_MS;
+      const expired = new Set(
+        db.users
+          .filter((user) => user.isGuest && Date.parse(user.createdAt) < cutoff)
+          .map((user) => user.id),
+      );
+      if (expired.size > 0) {
+        db.users = db.users.filter((user) => !expired.has(user.id));
+        db.resumes = db.resumes.filter((resume) => !expired.has(resume.userId));
+        db.aiSettings = db.aiSettings.filter((item) => !expired.has(item.userId));
+        db.applications = db.applications.filter((item) => !expired.has(item.userId));
+        db.coverLetters = db.coverLetters.filter((item) => !expired.has(item.userId));
+      }
+
+      const user: UserRecord = {
+        id: createId('usr'),
+        email: `guest-${createId('g').slice(-10)}@guest.resumepilot.local`,
+        name: '游客同学',
+        passwordHash: hashPassword(createId('guestpw')),
+        isGuest: true,
+        createdAt: nowIso,
+      };
+      db.users.push(user);
+
+      const resume: Resume = {
+        id: createId('res'),
+        userId: user.id,
+        title: '示例简历 · 前端开发实习生',
+        targetJob: '前端开发实习生',
+        template: 'classic',
+        accent: '#0E9F8E',
+        data: createGuestSampleResumeData(),
+        deletedAt: null,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      db.resumes.push(resume);
+      return { user, resume };
+    });
+
+    return res.status(201).json({
+      token: signToken(created.user.id),
+      user: toPublicUser(created.user),
+      resumeId: created.resume.id,
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 router.put('/profile', requireAuth, async (req, res, next) => {
   try {
     const hasName = req.body?.name !== undefined;
@@ -114,6 +177,12 @@ router.put('/profile', requireAuth, async (req, res, next) => {
     const updated = await mutateDb((db) => {
       const user = db.users.find((item) => item.id === req.userId);
       if (!user) return { error: '账号不存在', status: 401 as const };
+      if (hasEmail && user.isGuest) {
+        return {
+          error: '游客模式不支持修改登录邮箱，注册正式账号后可设置',
+          status: 400 as const,
+        };
+      }
       if (hasEmail && email && db.users.some((item) => item.email === email && item.id !== user.id)) {
         return { error: '该邮箱已被其他账号使用', status: 409 as const };
       }
@@ -146,12 +215,16 @@ router.put('/password', requireAuth, async (req, res, next) => {
     const result = await mutateDb((db) => {
       const user = db.users.find((item) => item.id === req.userId);
       if (!user) return 'missing' as const;
+      if (user.isGuest) return 'guest' as const;
       if (!verifyPassword(currentPassword, user.passwordHash)) return 'wrong' as const;
       user.passwordHash = hashPassword(newPassword);
       return 'ok' as const;
     });
 
     if (result === 'missing') return res.status(401).json({ error: '账号不存在' });
+    if (result === 'guest') {
+      return res.status(400).json({ error: '游客模式无需修改密码，注册正式账号后再设置密码' });
+    }
     if (result === 'wrong') return res.status(400).json({ error: '当前密码不正确' });
     return res.json({ ok: true });
   } catch (error) {

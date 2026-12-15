@@ -55,6 +55,7 @@ export function ProfilePage() {
       .catch(() => undefined);
   }, []);
 
+  const isGuest = Boolean(user?.isGuest);
   const initial = (user?.name || user?.email || '同').trim().slice(0, 1).toUpperCase();
   const avatar = user?.avatar ?? '';
   const joinedAt = user?.createdAt
@@ -101,17 +102,21 @@ export function ProfilePage() {
       toast.error('昵称不能为空');
       return;
     }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(trimmedEmail)) {
+    if (!isGuest && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(trimmedEmail)) {
       toast.error('邮箱格式不正确');
       return;
     }
-    if (trimmedName === (user?.name ?? '') && trimmedEmail === (user?.email ?? '')) {
+    if (
+      trimmedName === (user?.name ?? '') &&
+      (isGuest || trimmedEmail === (user?.email ?? ''))
+    ) {
       toast.info('资料没有改动');
       return;
     }
     setSavingProfile(true);
     try {
-      await updateProfile({ name: trimmedName, email: trimmedEmail });
+      // 游客账号不支持修改登录邮箱
+      await updateProfile(isGuest ? { name: trimmedName } : { name: trimmedName, email: trimmedEmail });
       toast.success('个人资料已保存');
     } catch (error) {
       toast.error(error instanceof ApiError ? error.message : '保存失败，请重试');
@@ -191,7 +196,14 @@ export function ProfilePage() {
               />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-lg font-semibold text-foreground">{user?.name || '同学'}</p>
+              <p className="flex items-center gap-1.5 truncate text-lg font-semibold text-foreground">
+                {user?.name || '同学'}
+                {isGuest ? (
+                  <span className="shrink-0 rounded-full bg-brand-light px-2 py-0.5 text-[10px] font-medium text-primary">
+                    游客模式
+                  </span>
+                ) : null}
+              </p>
               <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
                 <Mail className="size-3.5 shrink-0" />
                 {user?.email}
@@ -241,8 +253,14 @@ export function ProfilePage() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="name@example.com"
-                className="mt-1"
+                disabled={isGuest}
+                className="mt-1 disabled:cursor-not-allowed disabled:opacity-60"
               />
+              {isGuest ? (
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  游客模式使用临时账号，注册正式账号后可设置登录邮箱
+                </p>
+              ) : null}
             </div>
             <Button type="submit" disabled={savingProfile} className="w-full sm:w-auto">
               {savingProfile ? (
@@ -275,10 +293,22 @@ export function ProfilePage() {
             </div>
           </dl>
 
-          <Button variant="outline" className="mt-6" onClick={logout}>
-            <LogOut className="size-4" />
-            退出登录
-          </Button>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {isGuest ? (
+              <Button
+                onClick={() => {
+                  logout();
+                  navigate('/register');
+                }}
+              >
+                注册正式账号
+              </Button>
+            ) : null}
+            <Button variant="outline" onClick={logout}>
+              <LogOut className="size-4" />
+              退出登录
+            </Button>
+          </div>
         </div>
 
         <div className="space-y-4 lg:col-span-7">
@@ -290,6 +320,11 @@ export function ProfilePage() {
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
               修改后下次登录请使用新密码，当前登录状态不会失效。
             </p>
+            {isGuest ? (
+              <p className="mt-4 rounded-xl bg-brand-soft px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
+                当前为游客体验账号，无需设置密码；点击左侧「注册正式账号」后即可设置登录邮箱和密码，长期保存你的简历。
+              </p>
+            ) : (
             <form className="mt-4 space-y-3" onSubmit={(event) => void handleChangePassword(event)}>
               <div>
                 <label htmlFor="current-password" className="text-xs font-medium text-muted-foreground">
@@ -344,6 +379,7 @@ export function ProfilePage() {
                 {changingPassword ? '提交中…' : '修改密码'}
               </Button>
             </form>
+            )}
           </div>
 
           <div className="rounded-2xl border border-border bg-card p-6">

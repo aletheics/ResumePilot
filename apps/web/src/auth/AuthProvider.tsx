@@ -48,6 +48,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
+  const guestLogin = useCallback(async () => {
+    const result = await api.guestLogin();
+    // 游客登录态放 sessionStorage：关闭标签页即退出，避免残留在公用电脑上
+    setToken(result.token, false);
+    setUser(result.user);
+    return { resumeId: result.resumeId };
+  }, []);
+
   const updateProfile = useCallback(
     async (input: { name?: string; email?: string; avatar?: string }) => {
       const result = await api.updateProfile(input);
@@ -57,8 +65,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<AuthState>(
-    () => ({ user, loading, login, register, logout, updateProfile }),
-    [user, loading, login, register, logout, updateProfile],
+    () => ({ user, loading, login, register, logout, updateProfile, guestLogin }),
+    [user, loading, login, register, logout, updateProfile, guestLogin],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

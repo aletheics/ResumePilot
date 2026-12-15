@@ -107,6 +107,11 @@ export const api = {
 
   me: () => request<{ user: PublicUser }>('/auth/me'),
 
+  guestLogin: () =>
+    request<{ token: string; user: PublicUser; resumeId: string }>('/auth/guest', {
+      method: 'POST',
+    }),
+
   updateProfile: (input: { name?: string; email?: string; avatar?: string }) =>
     request<{ user: PublicUser }>('/auth/profile', {
       method: 'PUT',
