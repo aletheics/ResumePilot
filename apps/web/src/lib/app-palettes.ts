@@ -29,11 +29,11 @@ export const APP_PALETTES: AppPalette[] = [
   { id: 'mohei', name: '墨黑', value: '#1D2E2C', poster: '/dashboard/poster-mohei.webp', hint: '克制 · 经典' },
 ];
 
-export const DEFAULT_APP_PALETTE: AppPaletteId = 'qinglv';
+export const DEFAULT_APP_PALETTE: AppPaletteId = 'mohei';
 
 export function getAppPalette(id: string | null | undefined): AppPalette {
   const palette = APP_PALETTES.find((item) => item.id === id);
-  return palette ?? APP_PALETTES[0];
+  return palette ?? (APP_PALETTES.find((item) => item.id === DEFAULT_APP_PALETTE) ?? APP_PALETTES[0]);
 }
 
 // ---------------------------------------------------------------------------
