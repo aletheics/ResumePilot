@@ -6,6 +6,7 @@ export interface PublicUser {
 
 export interface Basics {
   name: string;
+  photo: string;
   gender: string;
   jobTitle: string;
   phone: string;
@@ -77,7 +78,8 @@ export type TemplateId =
   | 'mono'
   | 'jingpin'
   | 'shenlan'
-  | 'qinglan';
+  | 'qinglan'
+  | 'jiangzi';
 
 export const TEMPLATE_LABELS: Record<TemplateId, string> = {
   classic: '经典单栏',
@@ -90,6 +92,7 @@ export const TEMPLATE_LABELS: Record<TemplateId, string> = {
   jingpin: '精品蓝灰',
   shenlan: '深蓝商务',
   qinglan: '青蓝清新',
+  jiangzi: '绛紫侧栏',
 };
 
 export interface Resume {

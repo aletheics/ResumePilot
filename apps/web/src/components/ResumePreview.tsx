@@ -2,6 +2,7 @@ import type { ResumeData, TemplateId } from '../types/resume';
 import { DEFAULT_RESUME_ACCENT, ResumeAccentContext } from './templates/shared';
 import { AcademicTemplate } from './templates/AcademicTemplate';
 import { BusinessTemplate } from './templates/BusinessTemplate';
+import { JiangziTemplate } from './templates/JiangziTemplate';
 import { JingpinTemplate } from './templates/JingpinTemplate';
 import { CampusTemplate } from './templates/CampusTemplate';
 import { ClassicTemplate } from './templates/ClassicTemplate';
@@ -22,6 +23,7 @@ const TEMPLATE_COMPONENTS: Record<TemplateId, typeof ClassicTemplate> = {
   jingpin: JingpinTemplate,
   shenlan: ShenlanTemplate,
   qinglan: QinglanTemplate,
+  jiangzi: JiangziTemplate,
 };
 
 export function ResumePreview({

@@ -151,6 +151,13 @@ export function BusinessTemplate({ data }: { data: ResumeData }) {
         className="flex w-[30%] shrink-0 flex-col gap-5 px-6 py-9 text-white"
         style={{ backgroundColor: SIDEBAR_BG }}
       >
+        {basics.photo ? (
+          <img
+            src={basics.photo}
+            alt="个人照片"
+            className="h-[116px] w-[87px] rounded-lg border-2 border-white/50 object-cover"
+          />
+        ) : null}
         {contacts.length > 0 ? (
           <div>
             <SideHeading>联系方式</SideHeading>

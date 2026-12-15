@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
+import { toast } from 'sonner';
+import { Upload, UserRound } from 'lucide-react';
 import type { EducationItem, ExperienceItem, ProjectItem, ResumeData } from '../types/resume';
 import { newCampus, newEducation, newExperience, newProject } from '../lib/resume';
+import { compressPhotoFile } from '../lib/photo';
 import type { CampusItem } from '../types/resume';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -77,6 +80,24 @@ function AwardEditor({
 
 export function ResumeForm({ data, onChange }: ResumeFormProps) {
   const [skillInput, setSkillInput] = useState('');
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+
+  async function handlePhotoUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setPhotoBusy(true);
+    try {
+      const photo = await compressPhotoFile(file);
+      updateBasics({ photo });
+      toast.success('已上传个人照片');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : '照片上传失败');
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
 
   function patch(patchData: Partial<ResumeData>) {
     onChange({ ...data, ...patchData });
@@ -187,6 +208,48 @@ export function ResumeForm({ data, onChange }: ResumeFormProps) {
   return (
     <div className="space-y-4">
       <SectionCard title="基本信息" description="HR 第一眼看到的内容，尽量填全">
+        <div className="mb-3 flex items-center gap-3 rounded-xl border border-dashed border-border bg-muted/30 p-3">
+          {data.basics.photo ? (
+            <img
+              src={data.basics.photo}
+              alt="个人照片"
+              className="h-[92px] w-[70px] shrink-0 rounded-md border border-border object-cover"
+            />
+          ) : (
+            <span className="flex h-[92px] w-[70px] shrink-0 items-center justify-center rounded-md bg-secondary text-muted-foreground">
+              <UserRound className="size-6" strokeWidth={1.6} />
+            </span>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-medium text-foreground">个人照片（免冠照）</p>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+              中国校招 / 实习简历常放一张一寸或两寸免冠正装照；支持 JPG / PNG / WebP，会自动压缩。不传照片也可以投递。
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={(event) => void handlePhotoUpload(event)}
+              />
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={photoBusy}
+                onClick={() => photoInputRef.current?.click()}
+              >
+                <Upload className="size-3.5" />
+                {photoBusy ? '处理中…' : data.basics.photo ? '更换照片' : '上传照片'}
+              </Button>
+              {data.basics.photo ? (
+                <Button size="sm" variant="ghost" onClick={() => updateBasics({ photo: '' })}>
+                  移除照片
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        </div>
         <div className="grid grid-cols-2 gap-3">
           <TextField
             label="姓名"

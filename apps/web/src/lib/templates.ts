@@ -125,6 +125,15 @@ export const TEMPLATE_CATALOG: TemplateMeta[] = [
     atsSafe: true,
     suggestedAccent: '#489CA2',
   },
+  {
+    id: 'jiangzi',
+    name: '绛紫侧栏',
+    description: '左侧照片 + 右侧绛紫侧栏，主栏用衬线栏目标题，适合实习与校招投递。',
+    tags: ['绛紫', '侧栏', '照片', '实习', '校招', '双栏'],
+    columns: 2,
+    atsSafe: false,
+    suggestedAccent: '#8E4F5C',
+  },
 ];
 
 export const TEMPLATE_ORDER: TemplateId[] = TEMPLATE_CATALOG.map((item) => item.id);

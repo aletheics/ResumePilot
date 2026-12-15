@@ -218,6 +218,33 @@ function TemplateThumb({ template }: { template: TemplateId }) {
       </div>
     );
   }
+  if (template === 'jiangzi') {
+    return (
+      <div className="flex h-32 w-full overflow-hidden rounded-lg border border-border bg-white p-2">
+        <div className="flex flex-1 flex-col gap-1 p-1.5">
+          <div className="flex items-start gap-1.5">
+            <div className="h-8 w-6 rounded bg-[#8E4F5C]/25" />
+            <div className="flex-1 space-y-1 pt-0.5">
+              <div className="h-2 w-3/4 rounded bg-[#1D2E2C]" />
+              <div className="h-1 w-1/2 rounded bg-[#CFDEDB]" />
+            </div>
+          </div>
+          <div className="mt-1 h-1.5 w-1/3 rounded bg-[#8E4F5C]" />
+          <div className="h-1 w-full rounded bg-[#E2ECEA]" />
+          <div className="h-1 w-5/6 rounded bg-[#E2ECEA]" />
+          <div className="h-1.5 w-1/3 rounded bg-[#8E4F5C]" />
+          <div className="h-1 w-full rounded bg-[#E2ECEA]" />
+        </div>
+        <div className="flex w-[30%] flex-col gap-1 rounded-sm bg-[#8E4F5C] p-1.5">
+          <div className="h-1.5 w-2/3 rounded bg-white/70" />
+          <div className="h-1 w-full rounded bg-white/30" />
+          <div className="h-1 w-5/6 rounded bg-white/30" />
+          <div className="mt-1 h-1.5 w-2/3 rounded bg-white/70" />
+          <div className="h-1 w-full rounded bg-white/30" />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="flex h-32 w-full flex-col gap-1.5 rounded-lg border border-border bg-white p-2.5">
       <div className="h-2.5 w-1/2 rounded bg-[#1D2E2C]" />

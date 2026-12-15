@@ -9,6 +9,7 @@ export function createDefaultResumeData(): ResumeData {
   return {
     basics: {
       name: '',
+      photo: '',
       gender: '',
       jobTitle: '',
       phone: '',
@@ -51,6 +52,7 @@ const RESUME_TEMPLATES: readonly ResumeTemplate[] = [
   'jingpin',
   'shenlan',
   'qinglan',
+  'jiangzi',
 ];
 
 export function normalizeTemplate(value: unknown): ResumeTemplate {
@@ -130,6 +132,7 @@ export function normalizeResumeData(input: unknown): ResumeData {
   return {
     basics: {
       name: asString(rawBasics.name),
+      photo: asString(rawBasics.photo).slice(0, 4_000_000),
       gender: asString(rawBasics.gender),
       jobTitle: asString(rawBasics.jobTitle),
       phone: asString(rawBasics.phone),

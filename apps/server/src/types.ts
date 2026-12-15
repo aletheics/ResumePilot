@@ -14,6 +14,8 @@ export interface PublicUser {
 
 export interface Basics {
   name: string;
+  /** 个人照片（免冠照），data URL；空字符串表示不上传照片 */
+  photo: string;
   gender: string;
   jobTitle: string;
   phone: string;
@@ -85,7 +87,8 @@ export type ResumeTemplate =
   | 'mono'
   | 'jingpin'
   | 'shenlan'
-  | 'qinglan';
+  | 'qinglan'
+  | 'jiangzi';
 
 export interface Resume {
   id: string;

@@ -49,24 +49,33 @@ export function ModernTemplate({ data }: { data: ResumeData }) {
         </div>
       ) : null}
 
-      <header>
-        <h1 className="text-[30px] leading-none font-light tracking-tight text-neutral-900">
-          {basics.name || '你的姓名'}
-          {basics.gender ? (
-            <span className="ml-2 text-[12px] font-normal text-neutral-500">{basics.gender}</span>
+      <header className="flex items-start justify-between gap-6">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[30px] leading-none font-light tracking-tight text-neutral-900">
+            {basics.name || '你的姓名'}
+            {basics.gender ? (
+              <span className="ml-2 text-[12px] font-normal text-neutral-500">{basics.gender}</span>
+            ) : null}
+          </h1>
+          {intents.length > 0 ? (
+            <p className="mt-2 flex flex-wrap gap-x-3 text-[11.5px] tracking-wide" style={{ color: accent }}>
+              {intents.map((item) => (
+                <span key={item}>{item}</span>
+              ))}
+            </p>
           ) : null}
-        </h1>
-        {intents.length > 0 ? (
-          <p className="mt-2 flex flex-wrap gap-x-3 text-[11.5px] tracking-wide" style={{ color: accent }}>
-            {intents.map((item) => (
-              <span key={item}>{item}</span>
-            ))}
-          </p>
-        ) : null}
-        {contacts.length > 0 ? (
-          <p className="mt-3 text-[11px] leading-relaxed text-neutral-400">
-            {contacts.join('  ·  ')}
-          </p>
+          {contacts.length > 0 ? (
+            <p className="mt-3 text-[11px] leading-relaxed text-neutral-400">
+              {contacts.join('  ·  ')}
+            </p>
+          ) : null}
+        </div>
+        {basics.photo ? (
+          <img
+            src={basics.photo}
+            alt="个人照片"
+            className="h-[112px] w-[84px] shrink-0 rounded-md border border-neutral-200 object-cover"
+          />
         ) : null}
       </header>
 

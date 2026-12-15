@@ -70,11 +70,20 @@ export function MonoTemplate({ data }: { data: ResumeData }) {
             </p>
           ) : null}
         </div>
-        <div className="text-right text-[11px] leading-[1.65] text-neutral-600">
-          {basics.gender ? <p>{basics.gender}</p> : null}
-          {contacts.map((item) => (
-            <p key={item}>{item}</p>
-          ))}
+        <div className="flex items-end gap-4">
+          <div className="pb-0.5 text-right text-[11px] leading-[1.65] text-neutral-600">
+            {basics.gender ? <p>{basics.gender}</p> : null}
+            {contacts.map((item) => (
+              <p key={item}>{item}</p>
+            ))}
+          </div>
+          {basics.photo ? (
+            <img
+              src={basics.photo}
+              alt="个人照片"
+              className="h-[100px] w-[75px] shrink-0 border border-neutral-900 object-cover grayscale"
+            />
+          ) : null}
         </div>
       </header>
 

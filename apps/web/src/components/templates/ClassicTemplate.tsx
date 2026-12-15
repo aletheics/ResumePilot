@@ -69,13 +69,22 @@ export function ClassicTemplate({ data }: { data: ResumeData }) {
               </p>
             ) : null}
           </div>
-          {contacts.length > 0 ? (
-            <div className="max-w-[300px] text-right text-[11.5px] leading-[1.7] text-neutral-500">
-              {contacts.map((item) => (
-                <p key={item}>{item}</p>
-              ))}
-            </div>
-          ) : null}
+          <div className="flex items-start gap-4">
+            {contacts.length > 0 ? (
+              <div className="max-w-[240px] pt-1 text-right text-[11.5px] leading-[1.7] text-neutral-500">
+                {contacts.map((item) => (
+                  <p key={item}>{item}</p>
+                ))}
+              </div>
+            ) : null}
+            {basics.photo ? (
+              <img
+                src={basics.photo}
+                alt="个人照片"
+                className="h-[100px] w-[75px] shrink-0 rounded-md border border-neutral-200 object-cover"
+              />
+            ) : null}
+          </div>
         </div>
       </header>
 

@@ -15,6 +15,7 @@ export function createEmptyResumeData(): ResumeData {
   return {
     basics: {
       name: '',
+      photo: '',
       gender: '',
       jobTitle: '',
       phone: '',

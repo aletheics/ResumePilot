@@ -87,13 +87,22 @@ export function JingpinTemplate({ data }: { data: ResumeData }) {
               </p>
             ) : null}
           </div>
-          {contacts.length > 0 ? (
-            <div className="max-w-[280px] text-right text-[11px] leading-[1.7] text-neutral-600">
-              {contacts.map((item) => (
-                <p key={item}>{item}</p>
-              ))}
-            </div>
-          ) : null}
+          <div className="flex items-end gap-4">
+            {contacts.length > 0 ? (
+              <div className="max-w-[220px] pb-1 text-right text-[11px] leading-[1.7] text-neutral-600">
+                {contacts.map((item) => (
+                  <p key={item}>{item}</p>
+                ))}
+              </div>
+            ) : null}
+            {basics.photo ? (
+              <img
+                src={basics.photo}
+                alt="个人照片"
+                className="h-[100px] w-[75px] shrink-0 rounded-sm border border-neutral-200 object-cover"
+              />
+            ) : null}
+          </div>
         </div>
         <div className="mt-2 flex items-center gap-2">
           <span className="h-[3px] w-16 rounded-full" style={{ backgroundColor: GOLD }} />

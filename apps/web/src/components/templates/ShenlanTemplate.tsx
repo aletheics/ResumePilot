@@ -59,6 +59,13 @@ export function ShenlanTemplate({ data }: { data: ResumeData }) {
         style={{ backgroundColor: accent }}
       >
         <div>
+          {basics.photo ? (
+            <img
+              src={basics.photo}
+              alt="个人照片"
+              className="mb-3 h-[116px] w-[87px] rounded-lg border-2 border-white/50 object-cover"
+            />
+          ) : null}
           <h1 className="text-[26px] leading-tight font-bold tracking-wide">
             {basics.name || '你的姓名'}
           </h1>

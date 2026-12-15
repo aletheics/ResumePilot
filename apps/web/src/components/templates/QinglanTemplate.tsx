@@ -66,9 +66,18 @@ export function QinglanTemplate({ data }: { data: ResumeData }) {
               </p>
             ) : null}
           </div>
-          {basics.gender ? (
-            <span className="text-[11px] text-neutral-500">{basics.gender}</span>
-          ) : null}
+          <div className="flex items-center gap-3">
+            {basics.gender ? (
+              <span className="text-[11px] text-neutral-500">{basics.gender}</span>
+            ) : null}
+            {basics.photo ? (
+              <img
+                src={basics.photo}
+                alt="个人照片"
+                className="h-[92px] w-[69px] shrink-0 rounded-md border border-white/70 object-cover"
+              />
+            ) : null}
+          </div>
         </div>
         {contacts.length > 0 ? (
           <p className="mt-2 text-[11px] leading-[1.7] text-neutral-600">
