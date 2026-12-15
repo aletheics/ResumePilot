@@ -19,6 +19,7 @@ import { api, ApiError } from '../lib/api';
 import { resumeCompletion } from '../lib/completeness';
 import { OPPORTUNITIES, type Opportunity } from '../lib/opportunities';
 import { cn } from '../lib/utils';
+import { useTheme } from '../lib/theme';
 import type { ResumeSummary } from '../types/resume';
 
 const HOT_OPPORTUNITIES = OPPORTUNITIES.filter((item) => item.hot).slice(0, 3);
@@ -191,9 +192,9 @@ function ProgressRing({ value }: { value: number | null }) {
       <svg viewBox="0 0 112 112" className="h-full w-full -rotate-90">
         <defs>
           <linearGradient id="completion-ring" x1="16" y1="96" x2="96" y2="16" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#0E9F8E" />
-            <stop offset="0.55" stopColor="#2FBBA8" />
-            <stop offset="1" stopColor="#7EE0D2" />
+            <stop style={{ stopColor: 'var(--color-brand)' }} />
+            <stop offset="0.55" style={{ stopColor: 'var(--color-violet-2)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--color-brand-light)' }} />
           </linearGradient>
         </defs>
         <circle cx="56" cy="56" r={radius} fill="none" strokeWidth="10" className="stroke-brand-light" />
@@ -275,6 +276,7 @@ function growthCaption({
 
 export function DashboardPage() {
   const { user } = useAuth();
+  const { palette } = useTheme();
   const navigate = useNavigate();
   const userId = user?.id ?? '';
   const requestRef = useRef(0);
@@ -605,10 +607,10 @@ export function DashboardPage() {
               className="card-hover absolute inset-0 block overflow-hidden rounded-[20px] border border-border/50 bg-card text-left shadow-card focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-dash focus-visible:outline-none"
             >
               <img
-                src="/dashboard/slogan-poster.png"
+                src={palette.poster}
                 alt="去更大的世界，发光吧：一名背着书包的学生眺望城市天际线"
                 width={860}
-                height={662}
+                height={689}
                 className="absolute inset-0 h-full w-full object-cover"
               />
             </button>

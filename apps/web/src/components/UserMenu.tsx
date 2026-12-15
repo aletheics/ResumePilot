@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Keyboard, LogOut, Moon, Sun, User } from 'lucide-react';
+import { Keyboard, LogOut, Moon, Palette, Sun, User } from 'lucide-react';
 import { useAuth } from '../auth/context';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import type { Theme } from '@/lib/theme';
+import { ThemePaletteDialog } from './ThemePaletteDialog';
 
 export function UserMenu({
   theme,
@@ -17,6 +18,7 @@ export function UserMenu({
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -111,6 +113,18 @@ export function UserMenu({
             role="menuitem"
             onClick={() => {
               setOpen(false);
+              setPaletteOpen(true);
+            }}
+            className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm text-foreground/80 transition-colors hover:bg-brand-soft hover:text-primary focus-visible:bg-brand-soft focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+          >
+            <Palette className="size-4" strokeWidth={1.8} />
+            主题配色
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
               setShortcutsOpen(true);
             }}
             className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm text-foreground/80 transition-colors hover:bg-brand-soft hover:text-primary focus-visible:bg-brand-soft focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
@@ -130,6 +144,7 @@ export function UserMenu({
         </div>
       ) : null}
       <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+      <ThemePaletteDialog open={paletteOpen} onOpenChange={setPaletteOpen} />
     </div>
   );
 }

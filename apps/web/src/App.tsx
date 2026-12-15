@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { Toaster } from '@/components/ui/sonner';
+import { ThemeProvider } from '@/lib/theme';
 import { AuthProvider } from './auth/AuthProvider';
 import { RequireAuth } from './auth/RequireAuth';
 import { AiOptimizePage } from './pages/AiOptimizePage';
@@ -33,7 +34,8 @@ function RouteFallback() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
@@ -55,7 +57,8 @@ export default function App() {
           </Routes>
         </Suspense>
         <Toaster position="top-center" richColors />
-      </AuthProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </BrowserRouter>
   );
 }
