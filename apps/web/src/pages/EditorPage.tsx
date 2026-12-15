@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Bot,
   Check,
+  Eye,
   Copy,
   Download,
   FileJson,
@@ -23,6 +24,7 @@ import { toast } from 'sonner';
 import { AssistantPanel } from '../components/AssistantPanel';
 import { CheckContent } from '../components/CheckPanel';
 import { ResumeForm } from '../components/ResumeForm';
+import { EditableResumePreview } from '../components/EditableResumePreview';
 import { ResumePreview } from '../components/ResumePreview';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -279,6 +281,7 @@ export function EditorPage() {
   const [saving, setSaving] = useState(false);
   useTheme();
   const [zoom, setZoom] = useState(100);
+  const [previewEditing, setPreviewEditing] = useState(false);
   const [templateQuery, setTemplateQuery] = useState('');
   const [templateFilter, setTemplateFilter] = useState<TemplateFilter>('all');
 
@@ -531,6 +534,15 @@ export function EditorPage() {
             <div className="hidden justify-self-center md:block">{modeTabs}</div>
 
             <div className="flex items-center justify-self-end gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 rounded-full px-3 text-[13px]"
+                disabled={saving}
+                onClick={() => void save()}
+              >
+                {saving ? '保存中…' : '保存'}
+              </Button>
               <Button
                 variant="ghost"
                 size="sm"
@@ -823,24 +835,43 @@ export function EditorPage() {
           <section className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
             <div className="scrollbar-none flex-1 overflow-auto p-4 lg:p-8">
               <div className="mx-auto w-fit">
-                <div className="mb-3 flex items-center justify-between gap-8 px-1 text-xs text-muted-foreground">
+                <div className="mb-3 flex items-center justify-between gap-4 px-1 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">
                     <span
                       className="size-1.5 rounded-full"
                       style={{ backgroundColor: accent }}
                       aria-hidden="true"
                     />
-                    预览 · {TEMPLATE_MAP[template].name}
+                    {previewEditing ? '编辑简历内容' : `预览 · ${TEMPLATE_MAP[template].name}`}
                   </span>
-                  <span className="rounded-full border border-border/70 bg-card/75 px-2.5 py-0.5 text-[11px] text-muted-foreground">
-                    第 1 页 · A4
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewEditing((prev) => !prev)}
+                      className={cn(
+                        'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors',
+                        previewEditing
+                          ? 'border-primary bg-brand-soft text-primary'
+                          : 'border-border/70 bg-card/75 text-muted-foreground hover:border-primary/40 hover:text-primary',
+                      )}
+                    >
+                      {previewEditing ? <Eye className="size-3.5" /> : <PencilLine className="size-3.5" />}
+                      {previewEditing ? '查看模板效果' : '手动编辑预览'}
+                    </button>
+                    <span className="rounded-full border border-border/70 bg-card/75 px-2.5 py-0.5 text-[11px] text-muted-foreground">
+                      第 1 页 · A4
+                    </span>
+                  </div>
                 </div>
                 <div
                   className="resume-zoom-layer origin-top transition-transform duration-200"
                   style={zoom === 100 ? undefined : { transform: `scale(${zoom / 100})` }}
                 >
-                  <ResumePreview data={data} template={template} accent={accent} />
+                  {previewEditing ? (
+                    <EditableResumePreview data={data} onChange={setData} />
+                  ) : (
+                    <ResumePreview data={data} template={template} accent={accent} />
+                  )}
                 </div>
               </div>
             </div>
