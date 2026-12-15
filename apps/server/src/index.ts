@@ -4,7 +4,6 @@ import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { isAllowedOrigin, PORT, PUBLIC_DIR } from './config.js';
 import { DB_FILE } from './config.js';
-import { STORAGE_BACKEND } from './lib/db.js';
 import aiRouter from './routes/ai.js';
 import applicationsRouter from './routes/applications.js';
 import lettersRouter from './routes/letters.js';
@@ -29,12 +28,7 @@ app.use(
 app.use(express.json({ limit: '15mb' }));
 
 app.get('/api/health', (_req, res) => {
-  res.json({
-    ok: true,
-    service: 'resumepilot-server',
-    storage: STORAGE_BACKEND,
-    ...(STORAGE_BACKEND === 'json' ? { dataFile: DB_FILE } : {}),
-  });
+  res.json({ ok: true, service: 'resumepilot-server', dataFile: DB_FILE });
 });
 
 app.use('/api/auth', authRouter);
@@ -70,9 +64,7 @@ app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
 
 app.listen(PORT, () => {
   console.log(`ResumePilot API 已启动: http://localhost:${PORT}`);
-  if (STORAGE_BACKEND === 'json') console.log(`数据文件: ${DB_FILE}`);
-  else if (STORAGE_BACKEND === 'postgres') console.log('数据存储: Supabase Postgres（DATABASE_URL）');
-  else console.log('数据存储: Supabase REST（resumepilot_state）');
+  console.log(`数据文件: ${DB_FILE}`);
 });
 
 export default app;
