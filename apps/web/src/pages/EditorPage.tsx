@@ -4,11 +4,14 @@ import {
   ArrowLeft,
   Bot,
   Check,
+  ChevronDown,
   Eye,
   Copy,
   Download,
+  FileImage,
   FileJson,
   FileText,
+  FileType,
   ListChecks,
   Loader2,
   Maximize2,
@@ -33,6 +36,8 @@ import { api, ApiError } from '../lib/api';
 import { checkResume } from '../lib/ats';
 import { downloadTextFile, resumeToMarkdown } from '../lib/completeness';
 import { printResumePdf } from '../lib/print';
+import { exportResumeWord } from '../lib/exportWord';
+import { exportResumeImage } from '../lib/exportImage';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/lib/theme';
 import { TEMPLATE_LABELS, type ResumeData, type TemplateId } from '../types/resume';
@@ -284,6 +289,9 @@ export function EditorPage() {
   const [previewEditing, setPreviewEditing] = useState(false);
   const [templateQuery, setTemplateQuery] = useState('');
   const [templateFilter, setTemplateFilter] = useState<TemplateFilter>('all');
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const [exporting, setExporting] = useState<'pdf' | 'word' | 'png' | 'jpg' | null>(null);
+  const exportMenuRef = useRef<HTMLDivElement>(null);
 
   const atsReport = useMemo(() => (data ? checkResume(data) : null), [data]);
   const filteredTemplates = useMemo(
@@ -359,6 +367,24 @@ export function EditorPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  useEffect(() => {
+    if (!exportMenuOpen) return;
+    function onPointerDown(event: MouseEvent) {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(event.target as Node)) {
+        setExportMenuOpen(false);
+      }
+    }
+    function onEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setExportMenuOpen(false);
+    }
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onEscape);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onEscape);
+    };
+  }, [exportMenuOpen]);
+
   function handleAccentChange(next: string, immediate = true) {
     const normalized = normalizeAccentColor(next);
     setAccent(normalized);
@@ -419,8 +445,45 @@ export function EditorPage() {
     }, 80);
   }
 
+  /** 导出统一使用隐藏的模板渲染纸面（即使当前处于手动编辑预览，导出的也是正式模板效果） */
+  function getExportPaper() {
+    return document.getElementById('resume-export-paper') ?? document.getElementById('resume-paper');
+  }
+
   function handleExportPdf() {
-    printResumePdf(document.getElementById('resume-paper'), title || '简历');
+    setExportMenuOpen(false);
+    printResumePdf(getExportPaper(), title || '简历');
+  }
+
+  async function handleExportWord() {
+    if (!data) return;
+    setExportMenuOpen(false);
+    setExporting('word');
+    try {
+      await exportResumeWord(data, { accent, title: title || '简历' });
+      toast.success('Word 文档已开始下载');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : '导出 Word 失败，请重试');
+    } finally {
+      setExporting(null);
+    }
+  }
+
+  async function handleExportImage(format: 'png' | 'jpeg') {
+    setExportMenuOpen(false);
+    setExporting(format === 'png' ? 'png' : 'jpg');
+    try {
+      await exportResumeImage(getExportPaper(), {
+        title: title || '简历',
+        format,
+        pixelRatio: 2,
+      });
+      toast.success(`图片（${format === 'png' ? 'PNG' : 'JPG'}）已开始下载`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : '导出图片失败，请重试');
+    } finally {
+      setExporting(null);
+    }
   }
 
   function handleAssistantApply(next: ResumeData) {
@@ -552,14 +615,74 @@ export function EditorPage() {
                 <Sparkles className="size-4 text-primary" />
                 <span className="hidden sm:inline">AI 优化</span>
               </Button>
-              <Button
-                size="sm"
-                onClick={() => window.print()}
-                className="h-9 rounded-full bg-gradient-cta px-4 text-[13px] font-medium text-white shadow-cta hover:brightness-[1.04]"
-              >
-                <Download className="size-4" />
-                <span className="hidden sm:inline">导出 PDF</span>
-              </Button>
+              <div ref={exportMenuRef} className="relative">
+                <Button
+                  size="sm"
+                  onClick={() => setExportMenuOpen((open) => !open)}
+                  aria-haspopup="menu"
+                  aria-expanded={exportMenuOpen}
+                  className="h-9 rounded-full bg-gradient-cta px-4 text-[13px] font-medium text-white shadow-cta hover:brightness-[1.04]"
+                >
+                  {exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+                  <span className="hidden sm:inline">{exporting ? '导出中…' : '导出'}</span>
+                  <ChevronDown className="size-3.5 opacity-80" />
+                </Button>
+                {exportMenuOpen ? (
+                  <div
+                    role="menu"
+                    className="absolute top-full right-0 z-50 mt-2 w-56 rounded-2xl border border-border bg-card p-1.5 shadow-card"
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleExportPdf}
+                      className="flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-secondary"
+                    >
+                      <FileText className="mt-0.5 size-4 shrink-0 text-primary" />
+                      <span>
+                        <span className="block text-[13px] font-medium text-foreground">导出 PDF</span>
+                        <span className="block text-[11px] text-muted-foreground">A4 单页 / 打印另存为 PDF</span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => void handleExportWord()}
+                      className="flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-secondary"
+                    >
+                      <FileType className="mt-0.5 size-4 shrink-0 text-primary" />
+                      <span>
+                        <span className="block text-[13px] font-medium text-foreground">导出 Word</span>
+                        <span className="block text-[11px] text-muted-foreground">.docx，可在 Word / WPS 继续编辑</span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => void handleExportImage('png')}
+                      className="flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-secondary"
+                    >
+                      <FileImage className="mt-0.5 size-4 shrink-0 text-primary" />
+                      <span>
+                        <span className="block text-[13px] font-medium text-foreground">导出图片（PNG）</span>
+                        <span className="block text-[11px] text-muted-foreground">高清 2x 整页截图</span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => void handleExportImage('jpeg')}
+                      className="flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-secondary"
+                    >
+                      <FileImage className="mt-0.5 size-4 shrink-0 text-primary" />
+                      <span>
+                        <span className="block text-[13px] font-medium text-foreground">导出图片（JPG）</span>
+                        <span className="block text-[11px] text-muted-foreground">体积更小，适合网申上传</span>
+                      </span>
+                    </button>
+                  </div>
+                ) : null}
+              </div>
             </div>
           </div>
           <div className="flex justify-center border-t border-border/60 px-3 py-2 md:hidden">{modeTabs}</div>
@@ -764,6 +887,54 @@ export function EditorPage() {
 
                 <button
                   type="button"
+                  onClick={() => void handleExportWord()}
+                  className="card-hover flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left"
+                >
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-[#EAF1FF] text-[#4A7BD6]">
+                    <FileType className="size-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium text-foreground">导出 Word</span>
+                    <span className="block text-xs text-muted-foreground">
+                      下载 .docx 文档，可在 Word / WPS 中直接修改
+                    </span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => void handleExportImage('png')}
+                  className="card-hover flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left"
+                >
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-mint-light text-[#2E9A86]">
+                    <FileImage className="size-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium text-foreground">导出图片（PNG）</span>
+                    <span className="block text-xs text-muted-foreground">
+                      高清 2x 整页图片，适合直接发送或上传
+                    </span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => void handleExportImage('jpeg')}
+                  className="card-hover flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left"
+                >
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-mint-light text-[#2E9A86]">
+                    <FileImage className="size-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium text-foreground">导出图片（JPG）</span>
+                    <span className="block text-xs text-muted-foreground">
+                      体积更小，适合网申系统限制文件大小时使用
+                    </span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => {
                     downloadTextFile(
                       `${title || '简历'}.md`,
@@ -831,6 +1002,14 @@ export function EditorPage() {
             </div>
           ) : null}
         </aside>
+
+          {/* 导出专用：隐藏渲染一份正式模板纸面，保证 PDF / Word / 图片导出都是模板效果 */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed top-0 -left-[10000px] opacity-0"
+          >
+            <ResumePreview data={data} template={template} accent={accent} paperId="resume-export-paper" />
+          </div>
 
           <section className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
             <div className="scrollbar-none flex-1 overflow-auto p-4 lg:p-8">

@@ -30,16 +30,18 @@ export function ResumePreview({
   data,
   template,
   accent = DEFAULT_RESUME_ACCENT,
+  paperId = 'resume-paper',
 }: {
   data: ResumeData;
   template: TemplateId;
   accent?: string;
+  paperId?: string;
 }) {
   const Template = TEMPLATE_COMPONENTS[template] ?? ClassicTemplate;
 
   return (
     <div
-      id="resume-paper"
+      id={paperId}
       className="relative mx-auto flex min-h-[1123px] w-[794px] flex-col overflow-hidden bg-white text-neutral-800 shadow-[0_12px_40px_rgba(15,23,42,0.16)]"
       style={{ printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }}
     >

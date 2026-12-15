@@ -349,11 +349,15 @@
 
   #resume-print-root {
     display: block !important;
+    width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   #resume-print-root #resume-print-paper {
     width: 210mm !important;
-    min-height: 297mm !important;
+    min-height: 0 !important;
+    height: auto !important;
     margin: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
@@ -362,6 +366,13 @@
     overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  /* 模板内部固定了 1123px（≈297.2mm）的最小高度，比 A4 页高多出一点就会挤出空白第二页，
+     打印时统一压到 296mm，既铺满页面又留出安全余量 */
+  #resume-print-root #resume-print-paper .min-h-\[1123px\],
+  body:not(:has(#resume-print-root)) #resume-paper .min-h-\[1123px\] {
+    min-height: 296mm !important;
   }
 
   /* 兜底：直接按 Ctrl+P 且没有打印根节点时，只显示编辑器里的 #resume-paper */
@@ -379,7 +390,7 @@
     top: 0 !important;
     left: 0 !important;
     width: 210mm !important;
-    min-height: 297mm !important;
+    min-height: 0 !important;
     margin: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
