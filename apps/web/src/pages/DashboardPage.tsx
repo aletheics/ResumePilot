@@ -94,77 +94,6 @@ function buildGrowthWeek(snapshots: GrowthSnapshot[]): GrowthDay[] {
   });
 }
 
-function HeroRibbon() {
-  return (
-    <svg viewBox="0 0 560 300" className="h-auto w-full" aria-hidden="true">
-      <defs>
-        <radialGradient id="hero-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop stopColor="#D9D4FF" stopOpacity="0.55" />
-          <stop offset="0.55" stopColor="#C9D6FF" stopOpacity="0.22" />
-          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="hero-purple" x1="118" y1="212" x2="458" y2="58" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#6C5CF5" />
-          <stop offset="0.52" stopColor="#8C79FA" />
-          <stop offset="1" stopColor="#B8A8FF" />
-        </linearGradient>
-        <linearGradient id="hero-blue" x1="82" y1="272" x2="400" y2="138" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#4B78F4" />
-          <stop offset="0.55" stopColor="#5E9DF9" />
-          <stop offset="1" stopColor="#78DDF2" />
-        </linearGradient>
-        <linearGradient id="hero-peach" x1="350" y1="232" x2="540" y2="160" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#FFA998" />
-          <stop offset="0.55" stopColor="#FF968C" />
-          <stop offset="1" stopColor="#FFB5A7" />
-        </linearGradient>
-        <radialGradient id="hero-spark" cx="0.35" cy="0.3" r="0.85">
-          <stop stopColor="#FFD3C6" />
-          <stop offset="1" stopColor="#FF8E86" />
-        </radialGradient>
-        <filter id="hero-shadow" x="-30%" y="-40%" width="160%" height="180%">
-          <feDropShadow dx="0" dy="10" stdDeviation="11" floodColor="#6254F5" floodOpacity="0.12" />
-        </filter>
-      </defs>
-
-      {/* 柔光（无边框） */}
-      <ellipse cx="292" cy="164" rx="268" ry="136" fill="url(#hero-glow)" />
-
-      {/* 三色交织丝带 */}
-      <g filter="url(#hero-shadow)">
-        <path
-          d="M92 188C136 113 232 48 322 44C408 40 470 92 462 172C458 202 440 224 412 234C396 192 356 164 306 160C236 154 158 172 92 188Z"
-          fill="url(#hero-purple)"
-        />
-        <path
-          d="M104 172C152 126 234 108 306 124C352 134 388 164 414 198C384 216 352 226 310 234C244 246 186 266 132 281C88 291 58 262 70 222C77 200 90 184 104 172Z"
-          fill="url(#hero-blue)"
-        />
-        <path
-          d="M292 160C336 146 388 166 418 198C388 214 352 226 312 232C326 208 316 180 292 160Z"
-          fill="#FFFFFF"
-          fillOpacity="0.28"
-        />
-        <path
-          d="M406 198C448 186 496 158 528 146C552 138 564 164 553 194C534 244 478 276 420 276C372 276 344 248 332 216C354 210 380 204 406 198Z"
-          fill="url(#hero-peach)"
-        />
-        <path
-          d="M398 200C420 204 436 218 436 238C414 240 390 234 368 224Z"
-          fill="#FFFFFF"
-          fillOpacity="0.22"
-        />
-      </g>
-
-      {/* 星芒 */}
-      <path
-        d="M500 50C503 66 510 73 526 76C510 79 503 86 500 102C497 86 490 79 474 76C490 73 497 66 500 50Z"
-        fill="url(#hero-spark)"
-      />
-    </svg>
-  );
-}
-
 function AiDecor() {
   return (
     <svg
@@ -225,9 +154,9 @@ function InternDecor() {
   );
 }
 
-function SparkleMark() {
+function SparkleMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 40 40" className="size-8 shrink-0 xl:size-9" aria-hidden="true">
+    <svg viewBox="0 0 40 40" className={cn('size-8 shrink-0 xl:size-9', className)} aria-hidden="true">
       <defs>
         <linearGradient id="spark-coral" x1="4" y1="36" x2="34" y2="6" gradientUnits="userSpaceOnUse">
           <stop stopColor="#FFB29C" />
@@ -461,7 +390,6 @@ export function DashboardPage() {
             <div className="absolute -top-24 right-[4%] h-[300px] w-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(169,200,255,0.42),rgba(169,200,255,0))] blur-2xl" />
             <div className="absolute top-4 right-[-4%] h-[280px] w-[460px] rounded-full bg-[radial-gradient(closest-side,rgba(255,178,156,0.34),rgba(255,178,156,0))] blur-2xl" />
             <div className="absolute -top-16 left-[14%] h-[240px] w-[540px] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.95),rgba(255,255,255,0))] blur-2xl" />
-            <div className="absolute -top-20 left-[-8%] h-48 w-[130%] -rotate-6 bg-gradient-to-r from-white/0 via-white/45 to-white/0 blur-2xl" />
           </div>
           <div className="relative z-10 lg:pt-2 xl:pt-3">
             <h1 className="text-[28px] leading-[1.25] font-bold tracking-[-0.02em] text-ink xl:text-[34px] 2xl:text-[36px]">
@@ -494,11 +422,18 @@ export function DashboardPage() {
           </div>
 
           <div
-            className="pointer-events-none relative hidden justify-end lg:flex"
+            className="pointer-events-none relative hidden items-center justify-end lg:flex"
             aria-hidden="true"
           >
-            <div className="w-full max-w-[420px] xl:max-w-[470px]">
-              <HeroRibbon />
+            <div className="relative w-[236px] xl:w-[282px] 2xl:w-[304px]">
+              <img
+                src="/auth/ribbon-mark.png"
+                alt=""
+                width={512}
+                height={512}
+                className="h-auto w-full -rotate-3 select-none drop-shadow-[0_18px_36px_rgba(98,84,245,0.16)]"
+              />
+              <SparkleMark className="absolute -top-1 -right-2 size-8 rotate-12 opacity-95 xl:size-9" />
             </div>
           </div>
         </section>
