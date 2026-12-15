@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   Bot,
   Check,
@@ -6,13 +6,16 @@ import {
   ListChecks,
   Loader2,
   MessageCircle,
+  PencilLine,
   Sparkles,
+  Undo2,
   Upload,
   Wand2,
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { api, ApiError } from '../lib/api';
 import { applySuggestion } from '../lib/resume';
@@ -62,6 +65,30 @@ const MODES: Array<{
   },
 ];
 
+const BASIC_FIELD_LABELS: Record<string, string> = {
+  name: '姓名',
+  gender: '性别',
+  jobTitle: '求职意向',
+  phone: '手机号',
+  email: '邮箱',
+  wechat: '微信',
+  city: '现居城市',
+  expectedCity: '期望城市',
+  expectedSalary: '期望薪资',
+  availability: '到岗时间',
+  github: 'GitHub',
+  website: '个人网站',
+  summary: '自我评价',
+};
+
+function suggestionLabel(suggestion: AiSuggestion): string {
+  if (suggestion.section === 'basics') {
+    const fieldLabel = BASIC_FIELD_LABELS[suggestion.field];
+    if (fieldLabel) return `基本信息 · ${fieldLabel}`;
+  }
+  return SECTION_LABELS[suggestion.section];
+}
+
 const PRIORITY_LABEL: Record<NonNullable<AiSuggestion['priority']>, string> = {
   high: '高优先级',
   medium: '中优先级',
@@ -110,6 +137,31 @@ export function AssistantPanel({
   const [appliedIds, setAppliedIds] = useState<string[]>([]);
   const [answers, setAnswers] = useState('');
   const [answersLoading, setAnswersLoading] = useState(false);
+  const [lastSnapshot, setLastSnapshot] = useState<ResumeData | null>(null);
+  const [showManual, setShowManual] = useState(false);
+  const [manual, setManual] = useState({
+    jobTitle: data.basics.jobTitle,
+    availability: data.basics.availability,
+    expectedCity: data.basics.expectedCity,
+    expectedSalary: data.basics.expectedSalary,
+    summary: data.basics.summary,
+  });
+
+  useEffect(() => {
+    setManual({
+      jobTitle: data.basics.jobTitle,
+      availability: data.basics.availability,
+      expectedCity: data.basics.expectedCity,
+      expectedSalary: data.basics.expectedSalary,
+      summary: data.basics.summary,
+    });
+  }, [
+    data.basics.jobTitle,
+    data.basics.availability,
+    data.basics.expectedCity,
+    data.basics.expectedSalary,
+    data.basics.summary,
+  ]);
 
   const currentMode = MODES.find((item) => item.id === mode) ?? MODES[0];
 
@@ -132,6 +184,7 @@ export function AssistantPanel({
       }
     }
     if (ids.length > 0) {
+      setLastSnapshot(sourceData);
       onApply(next);
       setAppliedIds(ids);
       toast.success(`AI 已自动应用 ${ids.length} 处修改并保存`);
@@ -251,6 +304,7 @@ export function AssistantPanel({
       toast.error('无法定位到对应简历条目，请回到「写简历」手动修改');
       return;
     }
+    setLastSnapshot(data);
     onApply(updated);
     setAppliedIds((prev) => [...prev, suggestion.id]);
     toast.success('已应用并保存');
@@ -261,6 +315,19 @@ export function AssistantPanel({
     const pending = result.suggestions.filter((item) => !appliedIds.includes(item.id));
     if (pending.length === 0) return;
     applyMany(pending, data);
+  }
+
+  function handleUndo() {
+    if (!lastSnapshot) return;
+    onApply(lastSnapshot);
+    setLastSnapshot(null);
+    setAppliedIds([]);
+    toast.success('已撤销本次 AI 修改');
+  }
+
+  function handleSaveManual() {
+    onApply({ ...data, basics: { ...data.basics, ...manual } });
+    toast.success('已保存手动修改');
   }
 
   const hasQuestions = Boolean(result?.questions && result.questions.length > 0);
@@ -302,9 +369,73 @@ export function AssistantPanel({
           );
         })}
       </div>
-      <p className="-mt-2 rounded-xl bg-brand-soft px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
-        {currentMode.hint}
-      </p>
+      <div className="-mt-2 flex items-start justify-between gap-2 rounded-xl bg-brand-soft px-3 py-2">
+        <p className="text-[11px] leading-relaxed text-muted-foreground">{currentMode.hint}</p>
+        <button
+          type="button"
+          onClick={() => setShowManual((prev) => !prev)}
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border/70 bg-card px-2 py-0.5 text-[10.5px] font-medium text-primary transition-colors hover:border-primary/40"
+        >
+          <PencilLine className="size-3" />
+          {showManual ? '收起手动编辑' : '手动修改'}
+        </button>
+      </div>
+
+      {showManual ? (
+        <div className="space-y-2.5 rounded-2xl border border-border/70 bg-card p-3">
+          <p className="text-xs font-semibold text-foreground">手动微调基本信息</p>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="space-y-1 text-[11px] text-muted-foreground">
+              求职意向
+              <Input
+                value={manual.jobTitle}
+                onChange={(event) => setManual((prev) => ({ ...prev, jobTitle: event.target.value }))}
+                placeholder="前端开发工程师"
+                className="h-8 text-xs"
+              />
+            </label>
+            <label className="space-y-1 text-[11px] text-muted-foreground">
+              到岗时间
+              <Input
+                value={manual.availability}
+                onChange={(event) => setManual((prev) => ({ ...prev, availability: event.target.value }))}
+                placeholder="可立即到岗 / 实习 6 个月"
+                className="h-8 text-xs"
+              />
+            </label>
+            <label className="space-y-1 text-[11px] text-muted-foreground">
+              期望城市
+              <Input
+                value={manual.expectedCity}
+                onChange={(event) => setManual((prev) => ({ ...prev, expectedCity: event.target.value }))}
+                placeholder="杭州 / 上海"
+                className="h-8 text-xs"
+              />
+            </label>
+            <label className="space-y-1 text-[11px] text-muted-foreground">
+              期望薪资
+              <Input
+                value={manual.expectedSalary}
+                onChange={(event) => setManual((prev) => ({ ...prev, expectedSalary: event.target.value }))}
+                placeholder="8k-12k / 面议"
+                className="h-8 text-xs"
+              />
+            </label>
+          </div>
+          <label className="block space-y-1 text-[11px] text-muted-foreground">
+            自我评价
+            <Textarea
+              value={manual.summary}
+              onChange={(event) => setManual((prev) => ({ ...prev, summary: event.target.value }))}
+              rows={3}
+              className="resize-y text-xs leading-relaxed"
+            />
+          </label>
+          <Button type="button" size="sm" className="h-8 w-full rounded-full" onClick={handleSaveManual}>
+            保存手动修改
+          </Button>
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap gap-1.5">
         {QUICK_PROMPTS.map((prompt) => (
@@ -466,22 +597,30 @@ export function AssistantPanel({
 
           {!hasQuestions && result.suggestions.length > 0 ? (
             <>
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-medium text-foreground">
                   {autoApplied
                     ? `AI 已自动应用 ${appliedIds.length} 处修改`
                     : `${mode === 'suggest' ? '改写建议' : '修改结果'}（${appliedIds.length}/${result.suggestions.length} 已应用）`}
                 </p>
-                {mode === 'suggest' ? (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={applyAll}
-                    disabled={appliedIds.length >= result.suggestions.length}
-                  >
-                    全部应用
-                  </Button>
-                ) : null}
+                <div className="flex items-center gap-1.5">
+                  {lastSnapshot && appliedIds.length > 0 ? (
+                    <Button size="sm" variant="ghost" onClick={handleUndo}>
+                      <Undo2 className="size-3.5" />
+                      撤销本次修改
+                    </Button>
+                  ) : null}
+                  {mode === 'suggest' ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={applyAll}
+                      disabled={appliedIds.length >= result.suggestions.length}
+                    >
+                      全部应用
+                    </Button>
+                  ) : null}
+                </div>
               </div>
               <ul className="space-y-2.5">
                 {result.suggestions.map((suggestion) => {
@@ -497,7 +636,7 @@ export function AssistantPanel({
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-foreground/80">
-                            {SECTION_LABELS[suggestion.section]}
+                            {suggestionLabel(suggestion)}
                           </span>
                           <PriorityBadge priority={suggestion.priority} />
                         </div>

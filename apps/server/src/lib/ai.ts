@@ -23,7 +23,7 @@ const SYSTEM_PROMPT = `你是中国校招/实习求职方向的资深简历顾�
     {
       "section": "basics | education | experience | project | campus | skills",
       "targetId": "对应条目 id（basics / skills / 新增区块不需要）",
-      "field": "summary | detail | highlights | skills",
+      "field": "当 section=basics 时：name | gender | jobTitle | phone | email | wechat | city | expectedCity | expectedSalary | availability | github | website | summary；其余 section：summary | detail | highlights | skills",
       "index": "如果改写的是 highlights 数组中的某一条，填写下标，否则省略",
       "original": "原文",
       "rewritten": "改写后的中文文案，带量化结果，不要空话",
@@ -393,7 +393,7 @@ const ASSISTANT_PROMPT = `你是 ResumePilot 的 AI 改简历助手，面向中�
     {
       "section": "basics | education | experience | project | campus | skills",
       "targetId": "对应条目 id（basics / skills 不需要）",
-      "field": "summary | detail | highlights | skills",
+      "field": "当 section=basics 时：name | gender | jobTitle | phone | email | wechat | city | expectedCity | expectedSalary | availability | github | website | summary；其余 section：summary | detail | highlights | skills",
       "index": 0,
       "original": "原文",
       "rewritten": "改写后的中文文案",
@@ -408,7 +408,8 @@ const ASSISTANT_PROMPT = `你是 ResumePilot 的 AI 改简历助手，面向中�
 3. 给出 1-4 条与指令最相关的建议，按 priority 排序；
 4. 中文简历风格：强动词开头（主导 / 搭建 / 优化 / 设计），避免「负责」「参与」开头，突出结果与数据；
 5. reply 用一句中文说明改了什么，自然友好；
-6. 如果用户提供了参考模板（文字或图片），请先理解它的结构、措辞与格式，参考其风格改写简历中的真实内容，但不得照搬模板中不属于用户的事实，也不得编造。`;
+6. 如果用户提供了参考模板（文字或图片），请先理解它的结构、措辞与格式，参考其风格改写简历中的真实内容，但不得照搬模板中不属于用户的事实，也不得编造；
+7. 用户要求修改到岗时间、期望城市、期望薪资、求职意向、联系方式、姓名、性别、现居城市、GitHub、个人网站等基本信息字段时，section 填 basics，field 填对应字段名（availability / expectedCity / expectedSalary / jobTitle / phone / email / wechat / city / name / gender / github / website），original 填当前值，rewritten 填修改后的值；绝对不要把这些修改写进 summary（自我评价），也不要在改写其他内容时顺带重复写入。`;
 
 const ASSISTANT_ASK_PROMPT = `你是 ResumePilot 的 AI 改简历助手，面向中国大学生校招与实习求职。
 用户想修改简历，但需求还不够具体。在动手改写前，请先向用户提出 2-3 个简短、具体的中文澄清问题，
@@ -595,6 +596,69 @@ export function buildMockRewrite(
       suggestions: [],
       provider: 'mock',
       notice: '当前为本地规则模式的澄清提问；配置 AI Key 后可由大模型生成更贴合的问题。',
+    };
+  }
+
+  // 先识别「把到岗时间改成 1 年」这类对基本信息字段的直接修改，避免误改到自我评价
+  const BASIC_FIELD_RULES: Array<{
+    field: keyof ResumeData['basics'];
+    label: string;
+    pattern: RegExp;
+  }> = [
+    { field: 'availability', label: '到岗时间', pattern: /到岗时间|到岗|实习时长|实习时间|可实习|入职时间/ },
+    { field: 'expectedCity', label: '期望城市', pattern: /期望城市|意向城市|工作城市|期望地点/ },
+    { field: 'expectedSalary', label: '期望薪资', pattern: /期望薪资|期望薪酬|薪资要求|期望工资/ },
+    { field: 'jobTitle', label: '求职意向', pattern: /求职意向|目标岗位|应聘岗位|意向岗位/ },
+    { field: 'phone', label: '手机号', pattern: /手机号|手机号码|手机|联系电话/ },
+    { field: 'email', label: '邮箱', pattern: /邮箱|电子邮件/ },
+    { field: 'wechat', label: '微信', pattern: /微信号|微信/ },
+    { field: 'city', label: '现居城市', pattern: /现居城市|所在城市|现居地|现居/ },
+    { field: 'name', label: '姓名', pattern: /姓名|名字/ },
+    { field: 'gender', label: '性别', pattern: /性别/ },
+    { field: 'github', label: 'GitHub', pattern: /github/i },
+    { field: 'website', label: '个人网站', pattern: /个人网站|作品集/ },
+  ];
+
+  const extractAssignedValue = (instructionText: string): string | null => {
+    const explicit = instructionText.match(
+      /(?:改为|改成|修改为|更新为|换成|设为|设置为|写为|填为|变更为)\s*[“"'「『]?([^，。；;,!.?\n]+)/,
+    );
+    if (explicit?.[1]) {
+      return explicit[1].replace(/[”"'」』]+$/g, '').trim();
+    }
+    return null;
+  };
+
+  const structuredSuggestions: AiSuggestion[] = [];
+  for (const rule of BASIC_FIELD_RULES) {
+    if (!rule.pattern.test(text)) continue;
+    const value = extractAssignedValue(text);
+    if (!value) continue;
+    const current = String(data.basics[rule.field] ?? '');
+    // 补充：如果用户只说数字（如 1年），直接使用；其他内容保留原样
+    structuredSuggestions.push({
+      id: `sug_mock_field_${rule.field}_${Date.now().toString(36)}`,
+      section: 'basics',
+      field: rule.field,
+      original: current,
+      rewritten: value,
+      reason: `按你的要求修改基本信息中的「${rule.label}」`,
+      priority: 'high',
+    });
+  }
+
+  if (structuredSuggestions.length > 0) {
+    const changes = structuredSuggestions
+      .map((item) => {
+        const rule = BASIC_FIELD_RULES.find((r) => r.field === item.field);
+        return `${rule?.label ?? item.field} → ${item.rewritten}`;
+      })
+      .join('，');
+    return {
+      reply: `已按你的要求修改基本信息：${changes}`,
+      suggestions: structuredSuggestions,
+      provider: 'mock',
+      notice: '当前为本地规则改写；到「AI 优化」页的 AI 设置中填写 API Key 即可启用大模型改写。',
     };
   }
 

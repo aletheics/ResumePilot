@@ -158,7 +158,28 @@ export function applySuggestion(data: ResumeData, suggestion: AiSuggestion): Res
 
   switch (suggestion.section) {
     case 'basics': {
-      next.basics.summary = suggestion.rewritten;
+      const basicsFields = [
+        'name',
+        'photo',
+        'gender',
+        'jobTitle',
+        'phone',
+        'email',
+        'wechat',
+        'city',
+        'expectedCity',
+        'expectedSalary',
+        'availability',
+        'github',
+        'website',
+        'summary',
+      ] as const;
+      const field = (suggestion.field || 'summary') as (typeof basicsFields)[number];
+      if ((basicsFields as readonly string[]).includes(field) && field !== 'photo') {
+        (next.basics as unknown as Record<string, string>)[field] = suggestion.rewritten;
+      } else {
+        next.basics.summary = suggestion.rewritten;
+      }
       return next;
     }
     case 'education': {
