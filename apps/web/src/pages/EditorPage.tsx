@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Bot,
@@ -62,6 +62,12 @@ import {
 } from '../lib/templates';
 
 type EditorMode = 'write' | 'design' | 'check' | 'ai' | 'share';
+
+const EDITOR_MODE_KEY_PREFIX = 'resumepilot.editor.mode.';
+
+function isEditorMode(value: string | null | undefined): value is EditorMode {
+  return value === 'write' || value === 'design' || value === 'check' || value === 'ai' || value === 'share';
+}
 
 /** 用于判断简历内容是否有未保存改动的快照 */
 function contentSnapshot(title: string, targetJob: string, data: ResumeData | null) {
@@ -288,7 +294,33 @@ function TemplateThumb({ template }: { template: TemplateId }) {
 export function EditorPage() {
   const { resumeId = '' } = useParams();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<EditorMode>('write');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [mode, setMode] = useState<EditorMode>(() => {
+    // 刷新页面后保留当前所在标签页：优先 URL ?tab=，其次本地缓存
+    const tab = searchParams.get('tab');
+    if (isEditorMode(tab)) return tab;
+    try {
+      const stored = localStorage.getItem(`${EDITOR_MODE_KEY_PREFIX}${resumeId}`);
+      if (isEditorMode(stored)) return stored;
+    } catch {
+      /* 本地存储不可用时忽略 */
+    }
+    return 'write';
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(`${EDITOR_MODE_KEY_PREFIX}${resumeId}`, mode);
+    } catch {
+      /* 本地存储不可用时忽略 */
+    }
+    const currentTab = searchParams.get('tab');
+    if ((mode === 'write' && !currentTab) || currentTab === mode) return;
+    const next = new URLSearchParams(searchParams);
+    if (mode === 'write') next.delete('tab');
+    else next.set('tab', mode);
+    setSearchParams(next, { replace: true });
+  }, [mode, resumeId, searchParams, setSearchParams]);
   const [title, setTitle] = useState('');
   const [targetJob, setTargetJob] = useState('');
   const [data, setData] = useState<ResumeData | null>(null);
