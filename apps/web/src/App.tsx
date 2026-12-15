@@ -1,4 +1,6 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import { Toaster } from '@/components/ui/sonner';
 import { AuthProvider } from './auth/AuthProvider';
 import { RequireAuth } from './auth/RequireAuth';
@@ -8,28 +10,44 @@ import { CareerPage } from './pages/CareerPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EditorPage } from './pages/EditorPage';
 import { InternshipsPage } from './pages/InternshipsPage';
-import { LoginPage } from './pages/LoginPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { ResumeListPage } from './pages/ResumeListPage';
+
+// 登录 / 注册页按需加载，避免主包在首屏前就下载整套认证页代码
+const LoginPage = lazy(() =>
+  import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })),
+);
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-screen items-center justify-center gap-2 bg-background text-sm text-muted-foreground">
+      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+      加载中…
+    </div>
+  );
+}
 
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route element={<RequireAuth />}>
-            <Route path="/" element={<DashboardPage />} />
-            <Route path="/resumes" element={<ResumeListPage />} />
-            <Route path="/resumes/:resumeId/edit" element={<EditorPage />} />
-            <Route path="/resumes/:resumeId/ai" element={<AiOptimizePage />} />
-            <Route path="/ai" element={<AiToolsPage />} />
-            <Route path="/internships" element={<InternshipsPage />} />
-            <Route path="/career" element={<CareerPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-          </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<LoginPage />} />
+            <Route element={<RequireAuth />}>
+              <Route path="/" element={<DashboardPage />} />
+              <Route path="/resumes" element={<ResumeListPage />} />
+              <Route path="/resumes/:resumeId/edit" element={<EditorPage />} />
+              <Route path="/resumes/:resumeId/ai" element={<AiOptimizePage />} />
+              <Route path="/ai" element={<AiToolsPage />} />
+              <Route path="/internships" element={<InternshipsPage />} />
+              <Route path="/career" element={<CareerPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
         <Toaster position="top-center" richColors />
       </AuthProvider>
     </BrowserRouter>

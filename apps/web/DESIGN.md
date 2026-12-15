@@ -60,24 +60,35 @@ Token 定义在 `src/index.css` 的 `:root` 和 `@theme` 中。**不要写死新
 | `--color-success` | `#2E9A86` | 成长正向提示文字 |
 | `--color-warning` | `#C96A52` | 回落 / 提醒文字 |
 
+### 登录 / 注册页专用中性色
+
+| Token | HEX | 用途 |
+| --- | --- | --- |
+| `--color-auth-ink` | `#565B82` | 左侧英文 / 中文品牌口号文字 |
+| `--color-field` | `#D4D4EA` | 登录注册输入框边框 |
+| `--color-placeholder` | `#8E91AC` | 登录注册输入框占位文字 |
+
 ## 2. 渐变（克制使用）
 
 定义在 `:root`，工具类：`.bg-gradient-brand` / `.bg-gradient-growth` / `.bg-gradient-warm` / `.bg-gradient-hero` /
-`.text-gradient-brand`。
+`.bg-gradient-cta` / `.bg-auth-canvas` / `.text-gradient-brand`。
 
 ```css
 --gradient-brand: linear-gradient(135deg, #6254F5 0%, #9690FF 45%, #A9C8FF 100%);
 --gradient-growth: linear-gradient(135deg, #9ADFD1 0%, #A9C8FF 100%);
 --gradient-warm: linear-gradient(135deg, #FFB29C 0%, #FFD2C5 100%);
 --gradient-hero: linear-gradient(135deg, #F1EEFF 0%, #F7F7FD 55%, #EAF7FA 100%);
+--gradient-cta: linear-gradient(180deg, #6F61F7 0%, #5B4CF2 100%);
+--gradient-auth: 浅紫 / 天蓝 / 暖桃多层径向渐变 + 斜向底色（登录注册页画布）；
 ```
 
-允许位置：首页 Hero、AI 功能重点卡片、品牌 Logo 背景、少量重点数据可视化、空状态插画、头像底色。
+允许位置：首页 Hero、AI 功能重点卡片、品牌 Logo 背景、登录注册页画布、主 CTA 与选中态、少量重点数据可视化、空状态插画、头像底色。
 禁止：所有按钮都用渐变、每张卡片都用渐变、彩虹渐变、高饱和霓虹、渐变作为正文文字背景。
 
 ## 3. Logo 与品牌图标
 
 - 图标文件：`public/icon.png`（品牌三色交织丝带），组件 `src/components/BrandLogo.tsx`，favicon 同一文件。
+- 登录 / 注册页使用去除白底的透明丝带 `public/auth/ribbon-mark.png`（由 `icon.png` 派生，不改变图形），通过 `<BrandLogo mark="ribbon" />` 调用；其他位置保持原图标。
 - 不得重新设计或替换成别的图标风格；不拉伸、不压缩；周围保留留白。
 - 导航栏使用「图标 + ResumePilot 文字」组合；浅色主题用白色/透明底。
 
@@ -151,7 +162,7 @@ font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui,
   原文/改写对比 + 逐条应用」的分析工作台。
 - **实习机会（`/internships`）**：公司头像色块、城市/学历/薪资标签、收藏与投递入口、简洁分类筛选。
 - **职业规划（`/career`）**：成长路径、指标卡、技能画像，紫色 / 薄荷绿 / 天蓝适度区分。
-- **登录（`/login`）**：左侧渐变 Hero + 品牌图标与口号，右侧登录/注册表单。
+- **登录与注册（`/login`、`/register`）**：按参考图实现双模式认证页。浅紫渐变画布叠加柔光波浪与左下角城市天际线（`components/auth/AuthBackdrop.tsx`）；左侧为三色丝带 + 环绕轨道 + 「Make Your Next Move Matter. / 去更大的世界发光吧。」主视觉（`components/auth/AuthHeroVisual.tsx`），右侧为半透明圆角卡片（`.auth-card`）。顶部为「登录 / 注册」系统切换（支持左右方向键与 Home / End），切换时同步路由并保留 `from` 回跳地址；输入框使用 `AuthField`（常驻标签 + 图标 + 失焦校验 + 错误提示）。登录模式包含「记住登录状态」（勾选写入 `localStorage`，取消写入 `sessionStorage`）、密码显示切换与「忘记密码？」说明弹窗；注册模式包含昵称、确认密码、密码强度条、用户协议 / 隐私政策弹窗与必选勾选；第三方登录按钮以弹窗说明暂未接入 OAuth。提交时校验全部字段，多字段错误显示顶部摘要并可点击定位，服务端错误在表单顶部提示。
 
 ## 10. 响应式与无障碍
 

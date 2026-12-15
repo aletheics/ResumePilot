@@ -22,12 +22,35 @@ export class ApiError extends Error {
 }
 
 export function getToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+  try {
+    return localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
 }
 
-export function setToken(token: string | null): void {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
+/**
+ * 保存登录令牌。
+ * remember 为 true 时写入 localStorage（关闭浏览器后仍保持登录），
+ * 为 false 时写入 sessionStorage（关闭当前标签页后失效）。
+ */
+export function setToken(token: string | null, remember = true): void {
+  try {
+    if (!token) {
+      localStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(TOKEN_KEY);
+      return;
+    }
+    if (remember) {
+      localStorage.setItem(TOKEN_KEY, token);
+      sessionStorage.removeItem(TOKEN_KEY);
+    } else {
+      sessionStorage.setItem(TOKEN_KEY, token);
+      localStorage.removeItem(TOKEN_KEY);
+    }
+  } catch {
+    /* 浏览器禁用本地存储时忽略，仅影响登录状态持久化 */
+  }
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {

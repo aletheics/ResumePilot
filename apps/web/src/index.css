@@ -28,12 +28,19 @@
   --color-success: #2E9A86;
   --color-warning: #C96A52;
 
+  /* 登录 / 注册页专用中性色（均落在品牌色系内） */
+  --color-auth-ink: #565B82;
+  --color-field: #D4D4EA;
+  --color-placeholder: #8E91AC;
+
   /* 阴影层级 */
   --shadow-soft: 0 6px 20px -12px rgba(37, 38, 64, 0.22);
   --shadow-card: 0 18px 36px -24px rgba(55, 50, 130, 0.2), 0 2px 8px -4px rgba(55, 50, 130, 0.06);
   --shadow-shell: 0 32px 80px -38px rgba(78, 66, 190, 0.34);
   --shadow-cta: 0 12px 24px -12px rgba(98, 84, 245, 0.58);
   --shadow-panel: 0 24px 60px -28px rgba(31, 32, 64, 0.38);
+  --shadow-auth: 0 36px 80px -42px rgba(86, 82, 170, 0.42), 0 4px 16px -8px rgba(86, 82, 170, 0.12);
+  --shadow-field: 0 1px 2px rgba(37, 38, 64, 0.04);
 }
 
 :root {
@@ -52,6 +59,11 @@
     linear-gradient(120deg, #F5F4FE 0%, #F7F6FE 46%, #F3F2FE 100%);
   --gradient-cta: linear-gradient(180deg, #6F61F7 0%, #5B4CF2 100%);
   --gradient-bar: linear-gradient(180deg, #6254F5 0%, #9B94FF 100%);
+  --gradient-auth:
+    radial-gradient(54% 62% at 90% 4%, rgba(190, 212, 255, 0.62) 0%, rgba(190, 212, 255, 0) 70%),
+    radial-gradient(52% 56% at 102% 100%, rgba(255, 188, 168, 0.52) 0%, rgba(255, 188, 168, 0) 72%),
+    radial-gradient(48% 42% at 0% 100%, rgba(182, 184, 255, 0.4) 0%, rgba(182, 184, 255, 0) 72%),
+    linear-gradient(124deg, #E7E7FC 0%, #E9EBFD 36%, #F0F0FD 66%, #F4EFFA 100%);
 }
 
 @theme inline {
@@ -229,6 +241,19 @@
 
   .bg-gradient-bar {
     background-image: var(--gradient-bar);
+  }
+
+  .bg-auth-canvas {
+    background-color: #e9e9fc;
+    background-image: var(--gradient-auth);
+  }
+
+  .auth-card {
+    background: linear-gradient(165deg, rgba(253, 253, 255, 0.94) 0%, rgba(247, 247, 253, 0.9) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow-auth);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
   }
 
   .text-gradient-brand {
