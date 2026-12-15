@@ -29,6 +29,8 @@ export interface TemplateMeta {
   columns: 1 | 2;
   /** 单一阅读顺序 + 纯文本标题，招聘系统解析更稳定 */
   atsSafe: boolean;
+  /** 切换到此模板时，若用户未自定义主题色则自动推荐的强调色 */
+  suggestedAccent?: string;
 }
 
 /** 面向中文校招 / 实习场景的模板目录，设计面板用于筛选与搜索 */
@@ -40,6 +42,7 @@ export const TEMPLATE_CATALOG: TemplateMeta[] = [
     tags: ['校招', '通用', '简洁', '应届生'],
     columns: 1,
     atsSafe: true,
+    suggestedAccent: '#0E9F8E',
   },
   {
     id: 'campus',
@@ -48,6 +51,7 @@ export const TEMPLATE_CATALOG: TemplateMeta[] = [
     tags: ['校招', '实习', '应届生', '清爽'],
     columns: 1,
     atsSafe: true,
+    suggestedAccent: '#0E9F8E',
   },
   {
     id: 'two-column',
@@ -56,6 +60,7 @@ export const TEMPLATE_CATALOG: TemplateMeta[] = [
     tags: ['信息密度高', '技术', '实习', '双栏'],
     columns: 2,
     atsSafe: false,
+    suggestedAccent: '#2F6BFF',
   },
   {
     id: 'modern',
@@ -64,6 +69,7 @@ export const TEMPLATE_CATALOG: TemplateMeta[] = [
     tags: ['极简', '设计', '产品', '留白'],
     columns: 1,
     atsSafe: true,
+    suggestedAccent: '#0F8FA8',
   },
   {
     id: 'business',
@@ -72,6 +78,7 @@ export const TEMPLATE_CATALOG: TemplateMeta[] = [
     tags: ['商务', '金融', '咨询', '运营', '双栏'],
     columns: 2,
     atsSafe: false,
+    suggestedAccent: '#1D2E2C',
   },
   {
     id: 'academic',
@@ -80,6 +87,7 @@ export const TEMPLATE_CATALOG: TemplateMeta[] = [
     tags: ['学术', '保研', '科研', '考研', '论文'],
     columns: 1,
     atsSafe: true,
+    suggestedAccent: '#1D2E2C',
   },
   {
     id: 'mono',
@@ -88,6 +96,34 @@ export const TEMPLATE_CATALOG: TemplateMeta[] = [
     tags: ['国企', '银行', '公务员', '黑白', '传统'],
     columns: 1,
     atsSafe: true,
+    suggestedAccent: '#1D2E2C',
+  },
+  {
+    id: 'jingpin',
+    name: '精品蓝灰',
+    description: '蓝灰色块栏目标题 + 金色点缀，沉稳大方，适合校招与实习投递。',
+    tags: ['蓝灰', '精品', '通用', '校招'],
+    columns: 1,
+    atsSafe: true,
+    suggestedAccent: '#4E7282',
+  },
+  {
+    id: 'shenlan',
+    name: '深蓝商务',
+    description: '深蓝侧栏配白底主栏，分区清晰，适合商务、金融、国企类岗位。',
+    tags: ['深蓝', '商务', '金融', '国企', '双栏'],
+    columns: 2,
+    atsSafe: false,
+    suggestedAccent: '#002E48',
+  },
+  {
+    id: 'qinglan',
+    name: '青蓝清新',
+    description: '青蓝标题与浅色信息栏，清新自然，适合医疗、教育、服务类岗位。',
+    tags: ['青蓝', '清新', '校招', '实习'],
+    columns: 1,
+    atsSafe: true,
+    suggestedAccent: '#489CA2',
   },
 ];
 

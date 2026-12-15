@@ -48,6 +48,9 @@ const RESUME_TEMPLATES: readonly ResumeTemplate[] = [
   'academic',
   'business',
   'mono',
+  'jingpin',
+  'shenlan',
+  'qinglan',
 ];
 
 export function normalizeTemplate(value: unknown): ResumeTemplate {

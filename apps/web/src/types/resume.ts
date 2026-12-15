@@ -74,7 +74,10 @@ export type TemplateId =
   | 'campus'
   | 'academic'
   | 'business'
-  | 'mono';
+  | 'mono'
+  | 'jingpin'
+  | 'shenlan'
+  | 'qinglan';
 
 export const TEMPLATE_LABELS: Record<TemplateId, string> = {
   classic: '经典单栏',
@@ -84,6 +87,9 @@ export const TEMPLATE_LABELS: Record<TemplateId, string> = {
   academic: '学术论文',
   business: '商务稳健',
   mono: '黑白公文',
+  jingpin: '精品蓝灰',
+  shenlan: '深蓝商务',
+  qinglan: '青蓝清新',
 };
 
 export interface Resume {

@@ -82,7 +82,10 @@ export type ResumeTemplate =
   | 'campus'
   | 'academic'
   | 'business'
-  | 'mono';
+  | 'mono'
+  | 'jingpin'
+  | 'shenlan'
+  | 'qinglan';
 
 export interface Resume {
   id: string;

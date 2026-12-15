@@ -2,10 +2,13 @@ import type { ResumeData, TemplateId } from '../types/resume';
 import { DEFAULT_RESUME_ACCENT, ResumeAccentContext } from './templates/shared';
 import { AcademicTemplate } from './templates/AcademicTemplate';
 import { BusinessTemplate } from './templates/BusinessTemplate';
+import { JingpinTemplate } from './templates/JingpinTemplate';
 import { CampusTemplate } from './templates/CampusTemplate';
 import { ClassicTemplate } from './templates/ClassicTemplate';
 import { ModernTemplate } from './templates/ModernTemplate';
+import { QinglanTemplate } from './templates/QinglanTemplate';
 import { MonoTemplate } from './templates/MonoTemplate';
+import { ShenlanTemplate } from './templates/ShenlanTemplate';
 import { TwoColumnTemplate } from './templates/TwoColumnTemplate';
 
 const TEMPLATE_COMPONENTS: Record<TemplateId, typeof ClassicTemplate> = {
@@ -16,6 +19,9 @@ const TEMPLATE_COMPONENTS: Record<TemplateId, typeof ClassicTemplate> = {
   academic: AcademicTemplate,
   business: BusinessTemplate,
   mono: MonoTemplate,
+  jingpin: JingpinTemplate,
+  shenlan: ShenlanTemplate,
+  qinglan: QinglanTemplate,
 };
 
 export function ResumePreview({

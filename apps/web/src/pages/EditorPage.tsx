@@ -159,6 +159,65 @@ function TemplateThumb({ template }: { template: TemplateId }) {
       </div>
     );
   }
+  if (template === 'jingpin') {
+    return (
+      <div className="flex h-32 w-full flex-col gap-1.5 rounded-lg border border-border bg-white p-2.5">
+        <div className="flex items-end justify-between">
+          <div className="h-2.5 w-2/5 rounded bg-[#1D2E2C]" />
+          <div className="h-1 w-1/4 rounded bg-[#CFDEDB]" />
+        </div>
+        <div className="h-[3px] w-8 rounded bg-[#C19F67]" />
+        <div className="h-2 w-1/4 rounded-sm bg-[#4E7282]" />
+        <div className="h-1 w-full rounded bg-[#E2ECEA]" />
+        <div className="h-2 w-1/4 rounded-sm bg-[#4E7282]" />
+        <div className="h-1 w-5/6 rounded bg-[#E2ECEA]" />
+        <div className="h-1 w-2/3 rounded bg-[#E2ECEA]" />
+      </div>
+    );
+  }
+  if (template === 'shenlan') {
+    return (
+      <div className="flex h-32 w-full overflow-hidden rounded-lg border border-border bg-white p-2">
+        <div className="flex w-[32%] flex-col gap-1 rounded-sm bg-[#002E48] p-1.5">
+          <div className="h-2 w-3/4 rounded bg-white/80" />
+          <div className="h-1 w-full rounded bg-white/30" />
+          <div className="h-1 w-5/6 rounded bg-white/30" />
+          <div className="mt-1 h-1 w-2/3 rounded bg-white/50" />
+          <div className="h-1 w-full rounded bg-white/25" />
+        </div>
+        <div className="flex flex-1 flex-col gap-1 p-1.5">
+          <div className="h-1.5 w-1/3 rounded bg-[#002E48]/70" />
+          <div className="h-1 w-full rounded bg-[#E2ECEA]" />
+          <div className="h-1 w-5/6 rounded bg-[#E2ECEA]" />
+          <div className="mt-1 h-1.5 w-2/5 rounded bg-[#002E48]/70" />
+          <div className="h-1 w-full rounded bg-[#E2ECEA]" />
+          <div className="h-1 w-11/12 rounded bg-[#E2ECEA]" />
+        </div>
+      </div>
+    );
+  }
+  if (template === 'qinglan') {
+    return (
+      <div className="flex h-32 w-full flex-col gap-1.5 rounded-lg border border-border bg-white p-2.5">
+        <div className="flex items-center gap-1.5 rounded-md bg-[#489CA2]/10 px-1.5 py-1.5">
+          <div className="h-2 w-2/5 rounded bg-[#489CA2]" />
+        </div>
+        <div className="flex items-center gap-1">
+          <div className="size-1.5 rotate-45 bg-[#489CA2]" />
+          <div className="h-1.5 w-1/4 rounded bg-[#489CA2]" />
+          <div className="h-px flex-1 bg-[#489CA2]/40" />
+        </div>
+        <div className="h-1 w-full rounded bg-[#E2ECEA]" />
+        <div className="h-1 w-5/6 rounded bg-[#E2ECEA]" />
+        <div className="flex items-center gap-1">
+          <div className="size-1.5 rotate-45 bg-[#489CA2]" />
+          <div className="h-1.5 w-1/4 rounded bg-[#489CA2]" />
+          <div className="h-px flex-1 bg-[#489CA2]/40" />
+        </div>
+        <div className="h-1 w-2/3 rounded bg-[#E2ECEA]" />
+      </div>
+    );
+  }
   return (
     <div className="flex h-32 w-full flex-col gap-1.5 rounded-lg border border-border bg-white p-2.5">
       <div className="h-2.5 w-1/2 rounded bg-[#1D2E2C]" />
@@ -288,9 +347,23 @@ export function EditorPage() {
   }
 
   async function handleTemplateChange(next: TemplateId) {
+    const prevSuggested = TEMPLATE_MAP[template]?.suggestedAccent?.toUpperCase();
+    const nextSuggested = TEMPLATE_MAP[next]?.suggestedAccent?.toUpperCase();
+    const accentUpper = accent.toUpperCase();
+    let nextAccent = accent;
+    if (
+      nextSuggested &&
+      (accentUpper === DEFAULT_RESUME_ACCENT.toUpperCase() || accentUpper === prevSuggested)
+    ) {
+      nextAccent = nextSuggested;
+    }
     setTemplate(next);
+    if (nextAccent !== accent) setAccent(nextAccent);
     try {
-      await api.updateResume(resumeId, { template: next });
+      await api.updateResume(resumeId, {
+        template: next,
+        ...(nextAccent !== accent ? { accent: nextAccent } : {}),
+      });
       toast.success(`已切换模板：${TEMPLATE_LABELS[next]}`);
     } catch (error) {
       toast.error(error instanceof ApiError ? error.message : '模板保存失败');
