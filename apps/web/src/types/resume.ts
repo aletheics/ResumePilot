@@ -138,9 +138,12 @@ export interface AnalyzeResult {
   notice?: string;
 }
 
+export type AssistantMode = 'auto' | 'ask' | 'suggest';
+
 export interface AssistantResult {
   reply: string;
   suggestions: AiSuggestion[];
+  questions?: string[];
   provider: 'openai' | 'mock';
   notice?: string;
 }

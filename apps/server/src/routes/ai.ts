@@ -60,24 +60,30 @@ router.post('/assistant', async (req, res, next) => {
       return res.status(400).json({ error: '请告诉 AI 你想怎么改简历，例如「把实习经历写得更量化」' });
     }
     const targetJob = String(req.body?.targetJob ?? '').trim();
+    const modeRaw = String(req.body?.mode ?? 'suggest');
+    const mode = modeRaw === 'auto' || modeRaw === 'ask' ? modeRaw : 'suggest';
+    const templateText = String(req.body?.templateText ?? '').trim().slice(0, 4000);
+    const answers = String(req.body?.answers ?? '').trim().slice(0, 2000);
+    const askQuestions = mode === 'ask' && !answers;
     const data = normalizeResumeData(req.body?.resume);
     const db = await readDb();
     const settings = db.aiSettings.find((item) => item.userId === req.userId);
+    const options = { askQuestions, templateText, answers };
 
     if (settings?.apiKey) {
       try {
-        const result = await rewriteWithAiProvider(settings, data, instruction, targetJob);
+        const result = await rewriteWithAiProvider(settings, data, instruction, targetJob, options);
         return res.json(result);
       } catch (error) {
         const result: AssistantResult = {
-          ...buildMockRewrite(data, instruction, targetJob),
+          ...buildMockRewrite(data, instruction, targetJob, options),
           notice: `AI 接口调用失败，已使用本地规则改写：${(error as Error).message}`,
         };
         return res.json(result);
       }
     }
 
-    const result: AssistantResult = buildMockRewrite(data, instruction, targetJob);
+    const result: AssistantResult = buildMockRewrite(data, instruction, targetJob, options);
     return res.json(result);
   } catch (error) {
     return next(error);

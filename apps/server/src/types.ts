@@ -195,9 +195,13 @@ export interface AnalyzeResult {
   notice?: string;
 }
 
+export type AssistantMode = 'auto' | 'ask' | 'suggest';
+
 export interface AssistantResult {
   reply: string;
   suggestions: AiSuggestion[];
+  /** ask 模式下 AI 反问的问题（用户回答后会再生成改写） */
+  questions?: string[];
   provider: 'openai' | 'mock';
   notice?: string;
 }

@@ -3,6 +3,7 @@ import type {
   AnalyzeResult,
   ApplicationItem,
   ApplicationStage,
+  AssistantMode,
   AssistantResult,
   CoverLetterDraftResult,
   CoverLetterItem,
@@ -169,8 +170,14 @@ export const api = {
 
   deleteApplication: (id: string) => request<void>(`/applications/${id}`, { method: 'DELETE' }),
 
-  assistant: (input: { resume: ResumeData; instruction: string; targetJob?: string }) =>
-    request<AssistantResult>('/ai/assistant', { method: 'POST', body: JSON.stringify(input) }),
+  assistant: (input: {
+    resume: ResumeData;
+    instruction: string;
+    targetJob?: string;
+    mode?: AssistantMode;
+    templateText?: string;
+    answers?: string;
+  }) => request<AssistantResult>('/ai/assistant', { method: 'POST', body: JSON.stringify(input) }),
 
   listLetters: () => request<{ items: CoverLetterItem[] }>('/letters'),
 

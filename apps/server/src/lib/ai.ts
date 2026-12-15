@@ -406,31 +406,126 @@ const ASSISTANT_PROMPT = `你是 ResumePilot 的 AI 改简历助手，面向中�
 4. 中文简历风格：强动词开头（主导 / 搭建 / 优化 / 设计），避免「负责」「参与」开头，突出结果与数据；
 5. reply 用一句中文说明改了什么，自然友好。`;
 
+const ASSISTANT_ASK_PROMPT = `你是 ResumePilot 的 AI 改简历助手，面向中国大学生校招与实习求职。
+用户想修改简历，但需求还不够具体。在动手改写前，请先向用户提出 2-3 个简短、具体的中文澄清问题，
+帮助确认他的真实经历、量化数据、目标岗位偏好或语气风格。
+请严格输出 JSON（不要输出 markdown 代码块）：
+{ "reply": "一句话说明你还需要确认什么", "questions": ["问题1", "问题2"] }
+不要编造简历中没有的经历。`;
+
+/** 根据 section 与原文，尽量为建议补齐 targetId / index，避免应用时找不到条目 */
+function resolveSuggestionTargets(data: ResumeData, suggestions: AiSuggestion[]): AiSuggestion[] {
+  const norm = (value: string | undefined) => (value ?? '').trim();
+
+  return suggestions.map((suggestion) => {
+    const original = norm(suggestion.original);
+    let targetId = suggestion.targetId;
+    let index = suggestion.index;
+
+    if (suggestion.section === 'education') {
+      if (!targetId || !data.education.some((item) => item.id === targetId)) {
+        const hit = data.education.find(
+          (item) =>
+            (original && norm(item.detail) === original) ||
+            (original && norm(item.school) && original.includes(norm(item.school))),
+        );
+        targetId = hit?.id ?? data.education[0]?.id;
+      }
+      return { ...suggestion, targetId };
+    }
+
+    if (
+      suggestion.section === 'experience' ||
+      suggestion.section === 'project' ||
+      suggestion.section === 'campus'
+    ) {
+      const list =
+        suggestion.section === 'experience'
+          ? data.experiences
+          : suggestion.section === 'project'
+            ? data.projects
+            : data.campus;
+
+      let target = list.find((item) => item.id === targetId);
+      if (!target && original) {
+        target = list.find((item) => item.highlights.some((h) => norm(h) === original));
+      }
+      if (!target && original) {
+        target = list.find((item) =>
+          item.highlights.some((h) => {
+            const value = norm(h);
+            return value.length > 0 && (value.includes(original) || original.includes(value));
+          }),
+        );
+      }
+      if (!target && list.length > 0) target = list[0];
+      if (!target) return suggestion;
+
+      if (index === undefined && original) {
+        const foundIndex = target.highlights.findIndex((h) => norm(h) === original);
+        if (foundIndex >= 0) index = foundIndex;
+      }
+      return { ...suggestion, targetId: target.id, index: index ?? 0 };
+    }
+
+    return suggestion;
+  });
+}
+
 export async function rewriteWithAiProvider(
   settings: AiSettingsRecord,
   data: ResumeData,
   instruction: string,
   targetJob = '',
+  options: {
+    askQuestions?: boolean;
+    templateText?: string;
+    answers?: string;
+  } = {},
 ): Promise<AssistantResult> {
+  const systemPrompt = options.askQuestions ? ASSISTANT_ASK_PROMPT : ASSISTANT_PROMPT;
+  const extraParts: string[] = [
+    `【目标岗位】\n${targetJob || '未填写'}`,
+    `【改写指令】\n${instruction}`,
+  ];
+  if (options.templateText?.trim()) {
+    extraParts.push(
+      `【用户提供的参考模板 / 格式要求】\n${options.templateText.trim()}\n` +
+        '请参考它的结构、措辞或格式来改写，但只能使用简历中已有的真实经历与信息，不得编造事实。',
+    );
+  }
+  if (options.answers?.trim()) {
+    extraParts.push(`【用户对澄清问题的回答】\n${options.answers.trim()}`);
+  }
+  extraParts.push(`【简历 JSON】\n${JSON.stringify(data, null, 2)}`);
+
   const content = await requestChatCompletion(
     settings,
     [
-      { role: 'system', content: ASSISTANT_PROMPT },
-      {
-        role: 'user',
-        content:
-          `【目标岗位】\n${targetJob || '未填写'}\n\n【改写指令】\n${instruction}\n\n` +
-          `【简历 JSON】\n${JSON.stringify(data, null, 2)}`,
-      },
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: extraParts.join('\n\n') },
     ],
     { json: true, temperature: 0.4 },
   );
   const parsed = parseJsonObject(content);
-  const suggestions = Array.isArray(parsed.suggestions)
+
+  if (options.askQuestions) {
+    const questions = Array.isArray(parsed.questions)
+      ? parsed.questions.filter((item): item is string => typeof item === 'string' && item.trim().length > 0).slice(0, 4)
+      : [];
+    const reply =
+      typeof parsed.reply === 'string' && parsed.reply.trim()
+        ? parsed.reply.trim()
+        : '为了更准确地改写，我需要先确认几个问题。';
+    return { reply, questions, suggestions: [], provider: 'openai' };
+  }
+
+  const rawSuggestions = Array.isArray(parsed.suggestions)
     ? parsed.suggestions
         .map((item, index) => coerceSuggestion(item, index))
         .filter((item): item is AiSuggestion => item !== null)
     : [];
+  const suggestions = resolveSuggestionTargets(data, rawSuggestions);
   const reply =
     typeof parsed.reply === 'string' && parsed.reply.trim()
       ? parsed.reply.trim()
@@ -456,8 +551,29 @@ export function buildMockRewrite(
   data: ResumeData,
   instruction: string,
   targetJob = '',
+  options: { askQuestions?: boolean; templateText?: string; answers?: string } = {},
 ): AssistantResult {
   const text = instruction.trim();
+
+  if (options.askQuestions) {
+    const firstExp = data.experiences[0];
+    const firstProj = data.projects[0];
+    const questions = [
+      firstExp || firstProj
+        ? `关于「${firstExp?.company || firstProj?.name || '这段经历'}」，你实际负责的核心工作是什么？有没有可以量化的结果？`
+        : '你希望重点突出的经历是什么？有没有可以量化的结果？',
+      '你希望改写后的语气更正式专业，还是更精简直接？',
+      '目标岗位最看重哪些能力或关键词？',
+    ];
+    return {
+      reply: '为了改得更贴合你的真实情况，我想先确认几个问题：',
+      questions,
+      suggestions: [],
+      provider: 'mock',
+      notice: '当前为本地规则模式的澄清提问；配置 AI Key 后可由大模型生成更贴合的问题。',
+    };
+  }
+
   const wantsQuantify = /量化|数字|数据|结果|成果|star/i.test(text);
   const wantsConcise = /精简|简洁|简短|压缩|缩短|提炼/.test(text);
   const wantsProject = /项目/.test(text);
@@ -583,8 +699,12 @@ export function buildMockRewrite(
     );
   }
 
+  const templateHint = options.templateText?.trim()
+    ? '（已参考你提供的模板 / 要求）'
+    : '';
+  const answerHint = options.answers?.trim() ? '（已结合你的回答）' : '';
   return {
-    reply: `已按你的要求「${text.slice(0, 36)}${text.length > 36 ? '…' : ''}」整理了 ${suggestions.length} 条改写建议（本地规则模式；配置 AI Key 后可获得更自然的对话式改写）。`,
+    reply: `已按你的要求「${text.slice(0, 36)}${text.length > 36 ? '…' : ''}」${templateHint}${answerHint}整理了 ${suggestions.length} 条改写建议（本地规则模式；配置 AI Key 后可获得更自然的对话式改写）。`,
     suggestions,
     provider: 'mock',
     notice: '当前为本地规则改写；到「AI 优化」页的 AI 设置中填写 API Key 即可启用大模型改写。',

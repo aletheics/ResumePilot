@@ -115,8 +115,45 @@ function replaceAt(list: string[], index: number, value: string): string[] {
  * 把一条 AI 建议写回简历数据，返回新对象（不修改入参）。
  * 定位不到目标条目时返回 null，由调用方提示用户。
  */
+type HighlightItem = { id: string; highlights: string[] };
+
+function findHighlightTarget<T extends HighlightItem>(
+  list: T[],
+  suggestion: AiSuggestion,
+): { target: T; index: number } | null {
+  const original = suggestion.original.trim();
+  let target = list.find((item) => item.id === suggestion.targetId);
+
+  if (!target && original) {
+    target = list.find((item) => item.highlights.some((h) => h.trim() === original));
+  }
+  if (!target && original) {
+    target = list.find((item) =>
+      item.highlights.some((h) => {
+        const value = h.trim();
+        return value.length > 0 && (value.includes(original) || original.includes(value));
+      }),
+    );
+  }
+  if (!target && list.length > 0) target = list[0];
+  if (!target) return null;
+
+  let index = suggestion.index;
+  if (index === undefined || index < 0) {
+    index = original ? target.highlights.findIndex((h) => h.trim() === original) : -1;
+    if (index < 0) index = 0;
+  }
+  return { target, index };
+}
+
+/**
+ * 把一条 AI 建议写回简历数据，返回新对象（不修改入参）。
+ * 优先使用 targetId 精确定位；模型未给出 / 给出不存在的 id 时，按「原文内容」自动匹配条目，
+ * 避免出现「该建议对应的简历条目已不存在」导致无法应用。
+ */
 export function applySuggestion(data: ResumeData, suggestion: AiSuggestion): ResumeData | null {
   const next = structuredClone(data);
+  const original = suggestion.original.trim();
 
   switch (suggestion.section) {
     case 'basics': {
@@ -124,27 +161,47 @@ export function applySuggestion(data: ResumeData, suggestion: AiSuggestion): Res
       return next;
     }
     case 'education': {
-      const target = next.education.find((item) => item.id === suggestion.targetId);
+      let target = next.education.find((item) => item.id === suggestion.targetId);
+      if (!target && original) {
+        target = next.education.find(
+          (item) =>
+            item.detail.trim() === original ||
+            (item.school.trim() && original.includes(item.school.trim())),
+        );
+      }
+      if (!target && next.education.length > 0) target = next.education[0];
       if (!target) return null;
       target.detail = suggestion.rewritten;
       return next;
     }
     case 'experience': {
-      const target = next.experiences.find((item) => item.id === suggestion.targetId);
-      if (!target) return null;
-      target.highlights = replaceAt(target.highlights, suggestion.index ?? 0, suggestion.rewritten);
+      const resolved = findHighlightTarget(next.experiences, suggestion);
+      if (!resolved) return null;
+      resolved.target.highlights = replaceAt(
+        resolved.target.highlights,
+        resolved.index,
+        suggestion.rewritten,
+      );
       return next;
     }
     case 'project': {
-      const target = next.projects.find((item) => item.id === suggestion.targetId);
-      if (!target) return null;
-      target.highlights = replaceAt(target.highlights, suggestion.index ?? 0, suggestion.rewritten);
+      const resolved = findHighlightTarget(next.projects, suggestion);
+      if (!resolved) return null;
+      resolved.target.highlights = replaceAt(
+        resolved.target.highlights,
+        resolved.index,
+        suggestion.rewritten,
+      );
       return next;
     }
     case 'campus': {
-      const target = next.campus.find((item) => item.id === suggestion.targetId);
-      if (!target) return null;
-      target.highlights = replaceAt(target.highlights, suggestion.index ?? 0, suggestion.rewritten);
+      const resolved = findHighlightTarget(next.campus, suggestion);
+      if (!resolved) return null;
+      resolved.target.highlights = replaceAt(
+        resolved.target.highlights,
+        resolved.index,
+        suggestion.rewritten,
+      );
       return next;
     }
     case 'skills': {

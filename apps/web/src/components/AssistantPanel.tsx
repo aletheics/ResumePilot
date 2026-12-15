@@ -1,11 +1,26 @@
 import { useState, type FormEvent } from 'react';
-import { Bot, Check, Loader2, Sparkles, Wand2 } from 'lucide-react';
+import {
+  Bot,
+  Check,
+  FileText,
+  ListChecks,
+  Loader2,
+  MessageCircle,
+  Sparkles,
+  Wand2,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { api, ApiError } from '../lib/api';
 import { applySuggestion } from '../lib/resume';
-import { SECTION_LABELS, type AiSuggestion, type AssistantResult, type ResumeData } from '../types/resume';
+import {
+  SECTION_LABELS,
+  type AiSuggestion,
+  type AssistantMode,
+  type AssistantResult,
+  type ResumeData,
+} from '../types/resume';
 import { cn } from '@/lib/utils';
 
 const QUICK_PROMPTS = [
@@ -13,6 +28,36 @@ const QUICK_PROMPTS = [
   '把自我评价改得更精炼、更有针对性',
   '突出项目经历里的职责和结果',
   '帮我检查并补充技能关键词',
+];
+
+const MODES: Array<{
+  id: AssistantMode;
+  label: string;
+  hint: string;
+  submitLabel: string;
+  icon: typeof Wand2;
+}> = [
+  {
+    id: 'auto',
+    label: '直接改',
+    hint: 'AI 会根据你的要求直接修改简历并自动保存，适合明确知道自己要什么的时候',
+    submitLabel: '让 AI 直接修改简历',
+    icon: Wand2,
+  },
+  {
+    id: 'ask',
+    label: '询问式',
+    hint: 'AI 先反问 2-3 个问题确认细节，再根据你的回答修改简历并保存',
+    submitLabel: '让 AI 先问我几个问题',
+    icon: MessageCircle,
+  },
+  {
+    id: 'suggest',
+    label: '只建议',
+    hint: 'AI 只列出改写建议，不会改动简历，由你逐条决定是否应用',
+    submitLabel: '获取 AI 改写建议',
+    icon: ListChecks,
+  },
 ];
 
 const PRIORITY_LABEL: Record<NonNullable<AiSuggestion['priority']>, string> = {
@@ -50,37 +95,105 @@ export function AssistantPanel({
   targetJob: string;
   onApply: (next: ResumeData) => void;
 }) {
+  const [mode, setMode] = useState<AssistantMode>('auto');
   const [instruction, setInstruction] = useState('');
+  const [templateText, setTemplateText] = useState('');
+  const [showTemplate, setShowTemplate] = useState(false);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AssistantResult | null>(null);
   const [appliedIds, setAppliedIds] = useState<string[]>([]);
+  const [answers, setAnswers] = useState('');
+  const [answersLoading, setAnswersLoading] = useState(false);
 
-  async function ask(event?: FormEvent) {
-    event?.preventDefault();
+  const currentMode = MODES.find((item) => item.id === mode) ?? MODES[0];
+
+  function switchMode(next: AssistantMode) {
+    if (next === mode) return;
+    setMode(next);
+    setResult(null);
+    setAppliedIds([]);
+    setAnswers('');
+  }
+
+  function applyMany(suggestions: AiSuggestion[], sourceData: ResumeData) {
+    let next = sourceData;
+    const ids: string[] = [];
+    for (const suggestion of suggestions) {
+      const updated = applySuggestion(next, suggestion);
+      if (updated) {
+        next = updated;
+        ids.push(suggestion.id);
+      }
+    }
+    if (ids.length > 0) {
+      onApply(next);
+      setAppliedIds(ids);
+      toast.success(`AI 已自动应用 ${ids.length} 处修改并保存`);
+      return next;
+    }
+    return sourceData;
+  }
+
+  async function requestAssistant(options: { answers?: string; silent?: boolean } = {}) {
     const text = instruction.trim();
     if (text.length < 2) {
       toast.error('请告诉 AI 你想怎么改简历');
       return;
     }
-    setLoading(true);
+    const isAnswerStep = Boolean(options.answers?.trim());
+    const setBusy = isAnswerStep ? setAnswersLoading : setLoading;
+    setBusy(true);
     try {
-      const response = await api.assistant({ resume: data, instruction: text, targetJob });
+      const response = await api.assistant({
+        resume: data,
+        instruction: text,
+        targetJob,
+        mode,
+        templateText: templateText.trim() || undefined,
+        answers: options.answers?.trim() || undefined,
+      });
+
+      if (response.questions && response.questions.length > 0) {
+        setResult(response);
+        setAppliedIds([]);
+        setAnswers('');
+        if (response.notice) toast.info(response.notice);
+        return;
+      }
+
       setResult(response);
-      setAppliedIds([]);
-      if (response.provider === 'mock') {
-        toast.info('当前为本地规则改写，配置 AI Key 后可获得更自然的改写');
+      if (response.notice) toast.info(response.notice);
+
+      const shouldAutoApply = mode === 'auto' || (mode === 'ask' && isAnswerStep);
+      if (shouldAutoApply && response.suggestions.length > 0) {
+        applyMany(response.suggestions, data);
+      } else {
+        setAppliedIds([]);
       }
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'AI 改写失败，请稍后重试');
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
+  }
+
+  function handleAsk(event: FormEvent) {
+    event.preventDefault();
+    void requestAssistant();
+  }
+
+  function handleSubmitAnswers() {
+    if (!answers.trim()) {
+      toast.error('请先回答 AI 的问题，或点击重新提问');
+      return;
+    }
+    void requestAssistant({ answers });
   }
 
   function applyOne(suggestion: AiSuggestion) {
     const updated = applySuggestion(data, suggestion);
     if (!updated) {
-      toast.error('该建议对应的简历条目已不存在，请回到「写简历」检查');
+      toast.error('无法定位到对应简历条目，请回到「写简历」手动修改');
       return;
     }
     onApply(updated);
@@ -92,23 +205,11 @@ export function AssistantPanel({
     if (!result) return;
     const pending = result.suggestions.filter((item) => !appliedIds.includes(item.id));
     if (pending.length === 0) return;
-    let next = data;
-    const ids: string[] = [];
-    for (const suggestion of pending) {
-      const updated = applySuggestion(next, suggestion);
-      if (updated) {
-        next = updated;
-        ids.push(suggestion.id);
-      }
-    }
-    if (ids.length === 0) {
-      toast.error('这些建议对应的简历条目已不存在，请回到「写简历」检查');
-      return;
-    }
-    onApply(next);
-    setAppliedIds((prev) => [...prev, ...ids]);
-    toast.success(`已应用 ${ids.length} 条改写并保存`);
+    applyMany(pending, data);
   }
+
+  const hasQuestions = Boolean(result?.questions && result.questions.length > 0);
+  const autoApplied = mode === 'auto' || (mode === 'ask' && !hasQuestions && appliedIds.length > 0);
 
   return (
     <div className="space-y-4">
@@ -118,9 +219,37 @@ export function AssistantPanel({
           AI 改简历助手
         </h2>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          用一句话告诉 AI 你想怎么改，例如「把实习经历写得更量化」。AI 会给出逐条改写建议，确认后一键应用到简历。
+          用一句话告诉 AI 你想怎么改。「直接改」会自主完成修改并保存，「询问式」先问清细节再改，「只建议」则由你决定是否应用。
         </p>
       </div>
+
+      {/* 模式切换 */}
+      <div className="grid grid-cols-3 gap-1 rounded-2xl border border-border/70 bg-secondary/60 p-1">
+        {MODES.map((item) => {
+          const Icon = item.icon;
+          const active = mode === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => switchMode(item.id)}
+              className={cn(
+                'flex items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-medium transition-colors',
+                active
+                  ? 'bg-card text-primary shadow-soft'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <Icon className="size-3.5" />
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+      <p className="-mt-2 rounded-xl bg-brand-soft px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+        {currentMode.hint}
+      </p>
 
       <div className="flex flex-wrap gap-1.5">
         {QUICK_PROMPTS.map((prompt) => (
@@ -135,7 +264,7 @@ export function AssistantPanel({
         ))}
       </div>
 
-      <form onSubmit={(event) => void ask(event)} className="space-y-2.5">
+      <form onSubmit={handleAsk} className="space-y-2.5">
         <Textarea
           value={instruction}
           onChange={(event) => setInstruction(event.target.value)}
@@ -144,17 +273,35 @@ export function AssistantPanel({
           className="resize-y bg-card text-xs leading-relaxed"
           aria-label="告诉 AI 你想怎么改简历"
         />
+
+        <div>
+          <button
+            type="button"
+            onClick={() => setShowTemplate((prev) => !prev)}
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-primary"
+          >
+            <FileText className="size-3.5" />
+            {showTemplate ? '收起参考模板 / 格式要求' : '参考模板 / 格式要求（可选）'}
+          </button>
+          {showTemplate ? (
+            <Textarea
+              value={templateText}
+              onChange={(event) => setTemplateText(event.target.value)}
+              rows={4}
+              placeholder="粘贴你想要的模板结构、示例简历或格式要求，AI 会参考它改写你的真实经历，不会编造内容"
+              className="mt-2 resize-y bg-card text-xs leading-relaxed"
+              aria-label="参考模板或格式要求"
+            />
+          ) : null}
+        </div>
+
         <Button
           type="submit"
-          disabled={loading}
+          disabled={loading || answersLoading}
           className="h-9 w-full rounded-full bg-gradient-cta text-[13px] font-medium text-white shadow-cta hover:brightness-[1.04]"
         >
-          {loading ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : (
-            <Wand2 className="size-4" />
-          )}
-          {loading ? 'AI 正在改写…' : '让 AI 帮我改简历'}
+          {loading ? <Loader2 className="size-4 animate-spin" /> : <currentMode.icon className="size-4" />}
+          {loading ? 'AI 正在处理…' : currentMode.submitLabel}
         </Button>
       </form>
 
@@ -179,15 +326,58 @@ export function AssistantPanel({
             </div>
           </div>
 
-          {result.suggestions.length > 0 ? (
+          {hasQuestions ? (
+            <div className="space-y-3 rounded-2xl border border-border bg-card p-3.5">
+              <div>
+                <p className="text-xs font-semibold text-foreground">AI 想先确认这些细节</p>
+                <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-foreground/85">
+                  {result?.questions?.map((question) => (
+                    <li key={question}>{question}</li>
+                  ))}
+                </ol>
+              </div>
+              <Textarea
+                value={answers}
+                onChange={(event) => setAnswers(event.target.value)}
+                rows={4}
+                placeholder="逐条回答上面的问题，例如：1. 我主要负责… 2. 指标提升了… 3. 希望更正式"
+                className="resize-y bg-card text-xs leading-relaxed"
+                aria-label="回答 AI 的问题"
+              />
+              <Button
+                type="button"
+                disabled={answersLoading}
+                onClick={handleSubmitAnswers}
+                className="h-9 w-full rounded-full bg-gradient-cta text-[13px] font-medium text-white shadow-cta hover:brightness-[1.04]"
+              >
+                {answersLoading ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Wand2 className="size-4" />
+                )}
+                {answersLoading ? 'AI 正在修改…' : '提交回答并修改简历'}
+              </Button>
+            </div>
+          ) : null}
+
+          {!hasQuestions && result.suggestions.length > 0 ? (
             <>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-medium text-foreground">
-                  改写建议（{appliedIds.length}/{result.suggestions.length} 已应用）
+                  {autoApplied
+                    ? `AI 已自动应用 ${appliedIds.length} 处修改`
+                    : `${mode === 'suggest' ? '改写建议' : '修改结果'}（${appliedIds.length}/${result.suggestions.length} 已应用）`}
                 </p>
-                <Button size="sm" variant="outline" onClick={applyAll} disabled={appliedIds.length >= result.suggestions.length}>
-                  全部应用
-                </Button>
+                {mode === 'suggest' ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={applyAll}
+                    disabled={appliedIds.length >= result.suggestions.length}
+                  >
+                    全部应用
+                  </Button>
+                ) : null}
               </div>
               <ul className="space-y-2.5">
                 {result.suggestions.map((suggestion) => {
@@ -207,21 +397,41 @@ export function AssistantPanel({
                           </span>
                           <PriorityBadge priority={suggestion.priority} />
                         </div>
-                        <Button
-                          size="sm"
-                          variant={applied ? 'ghost' : 'default'}
-                          disabled={applied}
-                          onClick={() => applyOne(suggestion)}
-                        >
-                          {applied ? (
-                            <>
-                              <Check className="size-3.5" />
-                              已应用
-                            </>
-                          ) : (
-                            '应用'
-                          )}
-                        </Button>
+                        {mode === 'suggest' ? (
+                          <Button
+                            size="sm"
+                            variant={applied ? 'ghost' : 'default'}
+                            disabled={applied}
+                            onClick={() => applyOne(suggestion)}
+                          >
+                            {applied ? (
+                              <>
+                                <Check className="size-3.5" />
+                                已应用
+                              </>
+                            ) : (
+                              '应用'
+                            )}
+                          </Button>
+                        ) : (
+                          <span
+                            className={cn(
+                              'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium',
+                              applied
+                                ? 'bg-mint-light text-success'
+                                : 'bg-secondary text-muted-foreground',
+                            )}
+                          >
+                            {applied ? (
+                              <>
+                                <Check className="size-3" />
+                                已修改
+                              </>
+                            ) : (
+                              '未应用'
+                            )}
+                          </span>
+                        )}
                       </div>
                       {suggestion.original ? (
                         <p className="mt-2.5 rounded-xl bg-secondary px-2.5 py-2 text-[11.5px] leading-relaxed text-muted-foreground line-through decoration-muted-foreground/40">
@@ -242,6 +452,12 @@ export function AssistantPanel({
               </ul>
             </>
           ) : null}
+
+          {!hasQuestions && result.suggestions.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-border bg-card px-4 py-6 text-center text-xs leading-relaxed text-muted-foreground">
+              这条指令暂时没有生成可应用的修改，可以换一种说法或补充一些细节再试。
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -250,7 +466,7 @@ export function AssistantPanel({
           <Wand2 className="mx-auto size-6 text-primary" />
           <p className="mt-2 text-sm font-medium text-foreground">AI 改简历，一句话就够了</p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            输入你的想法，AI 会结合当前简历内容生成可直接应用的改写建议；不会编造你没有的经历。
+            选择「直接改」让 AI 自主完成修改并保存，或切到「询问式」先确认细节、「只建议」自己决定是否应用。
           </p>
         </div>
       ) : null}
