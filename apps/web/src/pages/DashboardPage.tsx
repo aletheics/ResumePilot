@@ -382,7 +382,7 @@ export function DashboardPage() {
     <AppShell>
       <div>
         {/* Hero */}
-        <section className="relative isolate grid items-start gap-3 pb-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:gap-4">
+        <section className="relative isolate pb-1">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -inset-x-4 -top-3 bottom-0 -z-10 overflow-hidden sm:-inset-x-6"
@@ -421,21 +421,6 @@ export function DashboardPage() {
             </div>
           </div>
 
-          <div
-            className="pointer-events-none relative hidden items-center justify-end lg:flex"
-            aria-hidden="true"
-          >
-            <div className="relative w-[176px] xl:w-[204px] 2xl:w-[220px]">
-              <img
-                src="/auth/ribbon-mark.png"
-                alt=""
-                width={512}
-                height={512}
-                className="h-auto w-full select-none drop-shadow-[0_16px_30px_rgba(14,159,142,0.16)]"
-              />
-              <SparkleMark className="absolute -top-1 -right-1 size-6 rotate-12 opacity-95 xl:size-7" />
-            </div>
-          </div>
         </section>
 
         {/* 三张快捷卡片 */}
