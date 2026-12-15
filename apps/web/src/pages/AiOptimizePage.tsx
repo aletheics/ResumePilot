@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Cpu,
+  Loader2,
+  RefreshCw,
+  Settings2,
+  Sparkles,
+  XCircle,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,6 +40,97 @@ import { SECTION_LABELS } from '../types/resume';
 
 const FIELD_LABEL_CLASS = 'text-xs font-medium text-muted-foreground';
 
+type ProviderPreset = {
+  id: string;
+  name: string;
+  baseUrl: string;
+  models: string[];
+  hint: string;
+};
+
+/** 常见大模型厂商的 OpenAI 兼容接口预设；模型名可按实际账号可用模型修改 */
+const PROVIDERS: ProviderPreset[] = [
+  {
+    id: 'deepseek',
+    name: 'DeepSeek',
+    baseUrl: 'https://api.deepseek.com/v1',
+    models: ['deepseek-chat', 'deepseek-reasoner'],
+    hint: '性价比高，中文稳定',
+  },
+  {
+    id: 'qwen',
+    name: '通义千问',
+    baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+    models: ['qwen-plus', 'qwen-max', 'qwen-turbo', 'qwen-long'],
+    hint: '阿里云百炼，中文理解强',
+  },
+  {
+    id: 'zhipu',
+    name: '智谱 GLM',
+    baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+    models: ['glm-4-plus', 'glm-4-air', 'glm-4-flash'],
+    hint: '智谱 AI，价格友好',
+  },
+  {
+    id: 'moonshot',
+    name: 'Kimi 月之暗面',
+    baseUrl: 'https://api.moonshot.cn/v1',
+    models: ['moonshot-v1-8k', 'moonshot-v1-32k', 'moonshot-v1-128k', 'kimi-latest'],
+    hint: '长文本理解，适合长 JD',
+  },
+  {
+    id: 'minimax',
+    name: 'MiniMax',
+    baseUrl: 'https://api.minimaxi.com/v1',
+    models: ['MiniMax-Text-01', 'abab6.5s-chat', 'abab6.5-chat'],
+    hint: 'MiniMax 开放平台',
+  },
+  {
+    id: 'doubao',
+    name: '豆包 / 火山方舟',
+    baseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
+    models: ['doubao-1-5-pro-32k-250115', 'doubao-1-5-lite-32k-250115'],
+    hint: '火山方舟，可填接入点 ID',
+  },
+  {
+    id: 'openai',
+    name: 'OpenAI',
+    baseUrl: 'https://api.openai.com/v1',
+    models: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini', 'gpt-4.1'],
+    hint: 'OpenAI 官方接口',
+  },
+  {
+    id: 'custom',
+    name: '自定义接口',
+    baseUrl: '',
+    models: [],
+    hint: '任意 OpenAI 兼容接口',
+  },
+];
+
+function detectProviderId(baseUrl: string): string {
+  const value = baseUrl.toLowerCase();
+  if (!value) return 'custom';
+  const hits: Array<[string, string]> = [
+    ['deepseek', 'deepseek'],
+    ['dashscope', 'qwen'],
+    ['bigmodel', 'zhipu'],
+    ['moonshot', 'moonshot'],
+    ['minimax', 'minimax'],
+    ['volces', 'doubao'],
+    ['openai.com', 'openai'],
+  ];
+  for (const [keyword, id] of hits) {
+    if (value.includes(keyword)) return id;
+  }
+  return 'custom';
+}
+
+function providerName(baseUrl: string): string {
+  const id = detectProviderId(baseUrl);
+  return PROVIDERS.find((item) => item.id === id)?.name ?? '自定义模型';
+}
+
 const PRIORITY_LABEL: Record<NonNullable<AiSuggestion['priority']>, string> = {
   high: '高优先级',
   medium: '中优先级',
@@ -55,7 +155,7 @@ function PriorityBadge({ priority }: { priority?: AiSuggestion['priority'] }) {
 function AnalysisSkeleton() {
   return (
     <div className="space-y-4">
-      <Card>
+      <Card className="rounded-2xl">
         <CardContent className="flex flex-wrap items-center gap-6">
           <Skeleton className="h-32 w-32 rounded-full" />
           <div className="min-w-0 flex-1 space-y-2">
@@ -71,7 +171,7 @@ function AnalysisSkeleton() {
         </CardContent>
       </Card>
       {[0, 1, 2].map((index) => (
-        <div key={index} className="rounded-xl border border-border bg-card p-4">
+        <div key={index} className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center justify-between">
             <Skeleton className="h-5 w-24" />
             <Skeleton className="h-7 w-24" />
@@ -124,12 +224,19 @@ export function AiOptimizePage() {
   const [result, setResult] = useState<AnalyzeResult | null>(null);
   const [applied, setApplied] = useState<string[]>([]);
   const [settings, setSettings] = useState<AiSettingsView | null>(null);
-  const [showSettings, setShowSettings] = useState(false);
-  const [baseUrl, setBaseUrl] = useState('');
-  const [model, setModel] = useState('');
-  const [apiKey, setApiKey] = useState('');
-  const [savingSettings, setSavingSettings] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
+
+  // 模型设置弹窗状态
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [providerId, setProviderId] = useState('deepseek');
+  const [draftBaseUrl, setDraftBaseUrl] = useState(PROVIDERS[0].baseUrl);
+  const [draftModel, setDraftModel] = useState(PROVIDERS[0].models[0]);
+  const [draftApiKey, setDraftApiKey] = useState('');
+  const [availableModels, setAvailableModels] = useState<string[]>(PROVIDERS[0].models);
+  const [fetchingModels, setFetchingModels] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [testStatus, setTestStatus] = useState<{ ok: boolean; message: string } | null>(null);
+  const [savingSettings, setSavingSettings] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -140,9 +247,6 @@ export function AiOptimizePage() {
         setTitle(resumeResult.resume.title);
         setData(resumeResult.resume.data);
         setSettings(settingsResult.settings);
-        setBaseUrl(settingsResult.settings.baseUrl);
-        setModel(settingsResult.settings.model);
-        setShowSettings(!settingsResult.settings.hasApiKey);
       })
       .catch((err: unknown) => {
         if (!cancelled) {
@@ -153,10 +257,26 @@ export function AiOptimizePage() {
         if (!cancelled) setLoading(false);
       });
 
+    try {
+      const savedJd = localStorage.getItem(`resumepilot.jd.${resumeId}`);
+      if (savedJd) setJd(savedJd);
+    } catch {
+      /* 忽略本地存储异常 */
+    }
+
     return () => {
       cancelled = true;
     };
   }, [resumeId]);
+
+  useEffect(() => {
+    if (loading) return;
+    try {
+      if (jd) localStorage.setItem(`resumepilot.jd.${resumeId}`, jd);
+    } catch {
+      /* 忽略本地存储异常 */
+    }
+  }, [jd, resumeId, loading]);
 
   const remaining = useMemo(
     () => result?.analysis.suggestions.filter((item) => !applied.includes(item.id)) ?? [],
@@ -167,6 +287,117 @@ export function AiOptimizePage() {
     () => result?.analysis.suggestions.find((item) => item.id === detailId) ?? null,
     [result, detailId],
   );
+
+  const modelOptions = useMemo(
+    () => Array.from(new Set([...availableModels, ...(draftModel ? [draftModel] : [])])),
+    [availableModels, draftModel],
+  );
+
+  function openSettings() {
+    const savedBase = settings?.baseUrl || PROVIDERS[0].baseUrl;
+    const savedModel = settings?.model || PROVIDERS[0].models[0];
+    const pid = detectProviderId(savedBase);
+    const preset = PROVIDERS.find((item) => item.id === pid);
+    setProviderId(preset && preset.id !== 'custom' ? preset.id : 'custom');
+    setDraftBaseUrl(savedBase);
+    setDraftModel(savedModel);
+    setDraftApiKey('');
+    setAvailableModels(preset && preset.id !== 'custom' ? preset.models : []);
+    setTestStatus(null);
+    setSettingsOpen(true);
+  }
+
+  function chooseProvider(preset: ProviderPreset) {
+    setProviderId(preset.id);
+    setDraftBaseUrl(preset.baseUrl);
+    if (preset.models.length > 0 && !preset.models.includes(draftModel)) {
+      setDraftModel(preset.models[0]);
+    }
+    setAvailableModels(preset.models);
+    setTestStatus(null);
+  }
+
+  async function handleFetchModels() {
+    if (!draftBaseUrl.trim()) {
+      toast.error('请先填写 Base URL');
+      return;
+    }
+    setFetchingModels(true);
+    try {
+      const res = await api.fetchAiModels({
+        baseUrl: draftBaseUrl.trim(),
+        apiKey: draftApiKey.trim() || undefined,
+      });
+      if (res.models.length === 0) {
+        toast.info('接口返回的模型列表为空，可以直接手动输入模型名');
+      } else {
+        setAvailableModels((prev) => Array.from(new Set([...prev, ...res.models])));
+        if (!draftModel && res.models.length > 0) setDraftModel(res.models[0]);
+        toast.success(`已获取 ${res.models.length} 个可用模型`);
+      }
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : '获取模型列表失败');
+    } finally {
+      setFetchingModels(false);
+    }
+  }
+
+  async function handleTestConnection() {
+    if (!draftBaseUrl.trim() || !draftModel.trim()) {
+      toast.error('请先填写 Base URL 与模型名称');
+      return;
+    }
+    if (!draftApiKey.trim() && !settings?.hasApiKey) {
+      toast.error('请先填写 API Key');
+      return;
+    }
+    setTesting(true);
+    setTestStatus(null);
+    try {
+      const res = await api.testAiConnection({
+        baseUrl: draftBaseUrl.trim(),
+        model: draftModel.trim(),
+        apiKey: draftApiKey.trim() || undefined,
+      });
+      setTestStatus({ ok: true, message: `连接成功，模型回复：${res.reply}` });
+      toast.success('连接成功，模型可用');
+    } catch (err) {
+      const message = err instanceof ApiError ? err.message : '测试失败，请检查配置';
+      setTestStatus({ ok: false, message });
+      toast.error(message);
+    } finally {
+      setTesting(false);
+    }
+  }
+
+  async function handleSaveSettings() {
+    if (!draftBaseUrl.trim() || !/^https?:\/\//.test(draftBaseUrl.trim())) {
+      toast.error('Base URL 需要以 http:// 或 https:// 开头');
+      return;
+    }
+    if (!draftModel.trim()) {
+      toast.error('请选择或填写模型名称');
+      return;
+    }
+    setSavingSettings(true);
+    try {
+      const saved = await api.saveAiSettings({
+        baseUrl: draftBaseUrl.trim(),
+        model: draftModel.trim(),
+        apiKey: draftApiKey.trim() || undefined,
+      });
+      setSettings(saved.settings);
+      setDraftApiKey('');
+      setSettingsOpen(false);
+      toast.success(
+        `已保存，当前模型：${providerName(saved.settings.baseUrl)} · ${saved.settings.model}`,
+      );
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : '保存 AI 配置失败');
+    } finally {
+      setSavingSettings(false);
+    }
+  }
 
   async function handleAnalyze() {
     if (!data) return;
@@ -228,20 +459,6 @@ export function AiOptimizePage() {
     }
   }
 
-  async function handleSaveSettings() {
-    setSavingSettings(true);
-    try {
-      const saved = await api.saveAiSettings({ baseUrl, model, apiKey });
-      setSettings(saved.settings);
-      setApiKey('');
-      toast.success('AI 配置已保存，下次分析将调用你的模型');
-    } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : '保存 AI 配置失败');
-    } finally {
-      setSavingSettings(false);
-    }
-  }
-
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center gap-2 text-sm text-muted-foreground">
@@ -255,41 +472,57 @@ export function AiOptimizePage() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3">
         <p className="text-sm text-muted-foreground">简历不存在或无权访问</p>
-        <Link to="/" className="text-sm text-foreground underline underline-offset-4">
-          返回简历列表
+        <Link to="/resumes" className="text-sm text-primary underline underline-offset-4">
+          返回简历管理
         </Link>
       </div>
     );
   }
 
+  const activeModelLabel = settings?.hasApiKey
+    ? `${providerName(settings.baseUrl)} · ${settings.model}`
+    : '未配置模型';
+
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
-          <div className="min-w-0">
+      <header className="sticky top-0 z-20 border-b border-border/70 bg-card/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
+          <div className="flex min-w-0 items-center gap-3">
             <Link
               to={`/resumes/${resumeId}/edit`}
-              className="text-xs text-muted-foreground transition-colors hover:text-foreground"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border/70 bg-card text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+              aria-label="返回编辑器"
             >
-              ← 返回编辑器
+              <ArrowLeft className="size-4" />
             </Link>
-            <h1 className="font-heading line-clamp-1 text-base text-foreground">
-              AI 优化 · {title}
-            </h1>
+            <div className="min-w-0">
+              <p className="text-[11px] text-muted-foreground">AI 简历优化</p>
+              <h1 className="truncate text-[15px] font-semibold text-foreground">{title}</h1>
+            </div>
           </div>
-          <Button variant="outline" size="sm" onClick={() => setShowSettings((prev) => !prev)}>
-            {settings?.hasApiKey ? `AI 设置（${settings.apiKeyPreview}）` : 'AI 设置（未配置 Key）'}
-          </Button>
+
+          <button
+            type="button"
+            onClick={openSettings}
+            className="flex h-9 max-w-[60vw] items-center gap-2 rounded-full border border-border/70 bg-card px-3 text-xs text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
+          >
+            <Cpu className="size-4 shrink-0 text-primary" />
+            <span className="truncate">{activeModelLabel}</span>
+            <Settings2 className="size-3.5 shrink-0 text-muted-foreground" />
+          </button>
         </div>
       </header>
 
       <main className="mx-auto grid max-w-6xl gap-4 px-4 py-6 lg:grid-cols-[380px_1fr] lg:items-start">
         <div className="space-y-4">
-          <Card>
+          <Card className="rounded-2xl">
             <CardHeader>
-              <CardTitle className="text-sm">目标岗位 JD</CardTitle>
+              <CardTitle className="flex items-center gap-1.5 text-sm">
+                <Sparkles className="size-4 text-primary" />
+                目标岗位 JD
+              </CardTitle>
               <CardDescription className="text-xs">
-                从招聘软件复制完整的岗位描述
+                从 BOSS 直聘 / 智联招聘复制完整的岗位描述，内容越完整分析越准
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -298,95 +531,98 @@ export function AiOptimizePage() {
                 value={jd}
                 onChange={(event) => setJd(event.target.value)}
                 placeholder="粘贴 JD，例如：负责公司核心业务前端开发，熟悉 React / TypeScript，了解 Node.js…"
-                className="resize-y leading-relaxed"
+                className="resize-y text-xs leading-relaxed"
               />
-              <div className="mt-3 flex items-center justify-between">
-                <span className="text-[11px] text-muted-foreground">{jd.length} 字</span>
-                <Button onClick={() => void handleAnalyze()} disabled={analyzing || jd.trim().length < 30}>
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <span className="text-[11px] text-muted-foreground">
+                  {jd.length} 字{jd.length > 0 && jd.length < 30 ? '（至少 30 字）' : ''}
+                </span>
+                <Button
+                  onClick={() => void handleAnalyze()}
+                  disabled={analyzing || jd.trim().length < 30}
+                  className="h-9 rounded-full bg-gradient-cta px-4 text-[13px] font-medium text-white shadow-cta hover:brightness-[1.04]"
+                >
+                  {analyzing ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Sparkles className="size-4" />
+                  )}
                   {analyzing ? '分析中…' : '开始 AI 分析'}
                 </Button>
               </div>
             </CardContent>
           </Card>
 
-          {showSettings ? (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm">AI 接口配置</CardTitle>
-                <CardDescription className="text-xs">
-                  支持任意 OpenAI 兼容接口，Key 只保存在你的服务端
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="ai-base-url" className={FIELD_LABEL_CLASS}>
-                      Base URL
-                    </Label>
-                    <Input
-                      id="ai-base-url"
-                      value={baseUrl}
-                      onChange={(event) => setBaseUrl(event.target.value)}
-                      placeholder="https://api.openai.com/v1"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="ai-model" className={FIELD_LABEL_CLASS}>
-                      模型
-                    </Label>
-                    <Input
-                      id="ai-model"
-                      value={model}
-                      onChange={(event) => setModel(event.target.value)}
-                      placeholder="gpt-4o-mini / deepseek-chat"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="ai-key" className={FIELD_LABEL_CLASS}>
-                      API Key
-                    </Label>
-                    <Input
-                      id="ai-key"
-                      type="password"
-                      value={apiKey}
-                      onChange={(event) => setApiKey(event.target.value)}
-                      placeholder={settings?.hasApiKey ? '已保存，留空则不修改' : 'sk-...'}
-                    />
-                  </div>
-                  <Button
-                    className="w-full"
-                    onClick={() => void handleSaveSettings()}
-                    disabled={savingSettings}
-                  >
-                    {savingSettings ? '保存中…' : '保存配置'}
-                  </Button>
-                  <p className="text-[11px] leading-relaxed text-muted-foreground">
-                    未配置 Key 时会使用本地关键词规则给出分析，保证流程可用。
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          ) : null}
+          <Card className="rounded-2xl">
+            <CardContent className="flex items-center gap-3 p-4">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-light text-primary">
+                <Cpu className="size-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-foreground">
+                  {settings?.hasApiKey ? activeModelLabel : '尚未配置大模型'}
+                </p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                  {settings?.hasApiKey
+                    ? `API Key：${settings.apiKeyPreview}，点击可切换模型`
+                    : '当前使用本地规则分析；配置任意 OpenAI 兼容模型后更精准'}
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                className="shrink-0 rounded-full"
+                onClick={openSettings}
+              >
+                {settings?.hasApiKey ? '切换模型' : '配置模型'}
+              </Button>
+            </CardContent>
+          </Card>
         </div>
 
         <div className="space-y-4">
           {analyzing ? (
             <AnalysisSkeleton />
           ) : !result ? (
-            <div className="rounded-xl border border-dashed border-border bg-card/60 px-6 py-16 text-center">
-              <p className="text-sm font-medium text-foreground">粘贴 JD 后点击「开始 AI 分析」</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                会给出匹配度评分、关键词缺口，以及可一键应用的逐条改写建议
+            <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center">
+              <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-light text-primary">
+                <Sparkles className="size-6" />
+              </span>
+              <p className="mt-4 text-base font-semibold text-foreground">
+                粘贴 JD 后点击「开始 AI 分析」
               </p>
+              <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
+                会给出匹配度评分、关键词缺口，以及可以直接应用到简历的逐条改写建议。
+              </p>
+              <div className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2 text-left">
+                {[
+                  ['1', '粘贴岗位 JD'],
+                  ['2', 'AI 分析匹配度'],
+                  ['3', '一键应用建议'],
+                ].map(([step, label]) => (
+                  <div
+                    key={step}
+                    className="rounded-xl border border-border/70 bg-background/60 p-2.5"
+                  >
+                    <span className="flex size-5 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary">
+                      {step}
+                    </span>
+                    <p className="mt-1.5 text-[11px] text-muted-foreground">{label}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           ) : (
             <>
-              <Card>
+              <Card className="rounded-2xl">
                 <CardContent className="flex flex-wrap items-center gap-6">
                   <ScoreRing score={result.analysis.score} />
                   <div className="min-w-0 flex-1">
                     <p className="text-xs text-muted-foreground">
-                      分析来源：{result.provider === 'openai' ? '你的 AI 模型' : '本地规则引擎'}
+                      分析来源：
+                      {result.provider === 'openai'
+                        ? `${providerName(settings?.baseUrl ?? '')}${result.model ? ` · ${result.model}` : ''}`
+                        : '本地规则引擎'}
                     </p>
                     <p className="mt-1 text-sm leading-relaxed text-foreground">
                       {result.analysis.summary}
@@ -407,18 +643,29 @@ export function AiOptimizePage() {
                 </CardContent>
               </Card>
 
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-foreground">
                   改写建议（{applied.length}/{result.analysis.suggestions.length} 已应用）
                 </h2>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => void handleApplyAll()}
-                  disabled={remaining.length === 0}
-                >
-                  一键应用剩余建议
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => void handleAnalyze()}
+                    disabled={analyzing || jd.trim().length < 30}
+                  >
+                    <RefreshCw className="size-3.5" />
+                    重新分析
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void handleApplyAll()}
+                    disabled={remaining.length === 0}
+                  >
+                    一键应用剩余建议
+                  </Button>
+                </div>
               </div>
 
               <ul className="space-y-3">
@@ -458,11 +705,11 @@ export function AiOptimizePage() {
                       </div>
 
                       {suggestion.original ? (
-                        <p className="mt-3 rounded-lg bg-muted px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                        <p className="mt-3 rounded-xl bg-secondary px-3 py-2 text-xs leading-relaxed text-muted-foreground">
                           原文：{suggestion.original}
                         </p>
                       ) : null}
-                      <p className="mt-2 rounded-lg bg-muted px-3 py-2 text-xs leading-relaxed text-foreground">
+                      <p className="mt-2 rounded-xl bg-brand-soft px-3 py-2 text-xs leading-relaxed text-foreground">
                         改写：{suggestion.rewritten}
                       </p>
                       {suggestion.reason ? (
@@ -500,13 +747,13 @@ export function AiOptimizePage() {
             <div className="space-y-3 text-xs leading-relaxed">
               <div>
                 <p className="mb-1 text-[11px] font-medium text-muted-foreground">原文</p>
-                <p className="rounded-lg bg-muted px-3 py-2 whitespace-pre-wrap text-muted-foreground">
+                <p className="rounded-xl bg-secondary px-3 py-2 whitespace-pre-wrap text-muted-foreground">
                   {detailSuggestion.original || '（空）'}
                 </p>
               </div>
               <div>
                 <p className="mb-1 text-[11px] font-medium text-muted-foreground">改写后</p>
-                <p className="rounded-lg bg-muted px-3 py-2 whitespace-pre-wrap text-foreground">
+                <p className="rounded-xl bg-brand-soft px-3 py-2 whitespace-pre-wrap text-foreground">
                   {detailSuggestion.rewritten}
                 </p>
               </div>
@@ -533,6 +780,183 @@ export function AiOptimizePage() {
             >
               {detailSuggestion && applied.includes(detailSuggestion.id) ? '已应用' : '应用此建议'}
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle className="text-lg">AI 模型设置</DialogTitle>
+            <DialogDescription className="text-xs leading-relaxed">
+              支持 DeepSeek、通义千问、Kimi、智谱 GLM、MiniMax、豆包/火山方舟、OpenAI 以及任意 OpenAI
+              兼容接口。API Key 只保存在你的服务端，不会回传给浏览器明文。
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div>
+              <p className="mb-2 text-xs font-medium text-muted-foreground">选择模型厂商</p>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {PROVIDERS.map((preset) => {
+                  const active = providerId === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => chooseProvider(preset)}
+                      className={`rounded-xl border px-2.5 py-2 text-left transition-colors ${
+                        active
+                          ? 'border-primary bg-brand-soft text-primary'
+                          : 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-secondary/60'
+                      }`}
+                    >
+                      <span className="block truncate text-xs font-semibold">{preset.name}</span>
+                      <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">
+                        {preset.hint}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="ai-base-url" className={FIELD_LABEL_CLASS}>
+                Base URL
+              </Label>
+              <Input
+                id="ai-base-url"
+                value={draftBaseUrl}
+                onChange={(event) => {
+                  setDraftBaseUrl(event.target.value);
+                  setTestStatus(null);
+                }}
+                placeholder="https://api.deepseek.com/v1"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="ai-model" className={FIELD_LABEL_CLASS}>
+                  模型
+                </Label>
+                <button
+                  type="button"
+                  onClick={() => void handleFetchModels()}
+                  disabled={fetchingModels}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-primary transition-colors hover:text-brand-hover disabled:opacity-60"
+                >
+                  {fetchingModels ? (
+                    <Loader2 className="size-3 animate-spin" />
+                  ) : (
+                    <RefreshCw className="size-3" />
+                  )}
+                  {fetchingModels ? '获取中…' : '从接口获取模型列表'}
+                </button>
+              </div>
+              <Input
+                id="ai-model"
+                list="ai-model-options"
+                value={draftModel}
+                onChange={(event) => {
+                  setDraftModel(event.target.value);
+                  setTestStatus(null);
+                }}
+                placeholder="选择或输入模型名称，例如 deepseek-chat"
+              />
+              <datalist id="ai-model-options">
+                {modelOptions.map((name) => (
+                  <option key={name} value={name} />
+                ))}
+              </datalist>
+              {modelOptions.length > 1 ? (
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {modelOptions.slice(0, 8).map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      onClick={() => {
+                        setDraftModel(name);
+                        setTestStatus(null);
+                      }}
+                      className={`rounded-full border px-2 py-0.5 text-[10.5px] transition-colors ${
+                        draftModel === name
+                          ? 'border-primary bg-brand-light text-primary'
+                          : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                      }`}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="ai-key" className={FIELD_LABEL_CLASS}>
+                API Key
+              </Label>
+              <Input
+                id="ai-key"
+                type="password"
+                value={draftApiKey}
+                onChange={(event) => {
+                  setDraftApiKey(event.target.value);
+                  setTestStatus(null);
+                }}
+                placeholder={
+                  settings?.hasApiKey
+                    ? `已保存（${settings.apiKeyPreview}），留空则不修改`
+                    : 'sk-...'
+                }
+              />
+            </div>
+
+            {testStatus ? (
+              <div
+                className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-[11.5px] leading-relaxed ${
+                  testStatus.ok
+                    ? 'border-success/30 bg-mint-light text-success'
+                    : 'border-destructive/25 bg-destructive/5 text-destructive'
+                }`}
+              >
+                {testStatus.ok ? (
+                  <CheckCircle2 className="mt-0.5 size-3.5 shrink-0" />
+                ) : (
+                  <XCircle className="mt-0.5 size-3.5 shrink-0" />
+                )}
+                <span className="break-all">{testStatus.message}</span>
+              </div>
+            ) : null}
+          </div>
+
+          <DialogFooter className="gap-2 sm:justify-between">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void handleTestConnection()}
+              disabled={testing || savingSettings}
+            >
+              {testing ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <CheckCircle2 className="size-4" />
+              )}
+              {testing ? '测试中…' : '测试连接'}
+            </Button>
+            <div className="flex gap-2">
+              <Button type="button" variant="ghost" onClick={() => setSettingsOpen(false)}>
+                取消
+              </Button>
+              <Button
+                type="button"
+                disabled={savingSettings}
+                onClick={() => void handleSaveSettings()}
+              >
+                {savingSettings ? '保存中…' : '保存并使用'}
+              </Button>
+            </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>

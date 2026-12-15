@@ -106,34 +106,56 @@ function coerceAnalysis(raw: unknown): AiAnalysis {
   };
 }
 
-export async function analyzeWithAiProvider(
-  settings: AiSettingsRecord,
-  data: ResumeData,
-  jd: string,
-): Promise<AiAnalysis> {
-  const endpoint = `${settings.baseUrl.replace(/\/+$/, '')}/chat/completions`;
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${settings.apiKey}`,
-    },
-    body: JSON.stringify({
-      model: settings.model,
-      temperature: 0.4,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: SYSTEM_PROMPT },
-        {
-          role: 'user',
-          content: `【目标岗位 JD】\n${jd}\n\n【简历 JSON】\n${JSON.stringify(data, null, 2)}`,
-        },
-      ],
-    }),
-    signal: AbortSignal.timeout(60_000),
-  });
+function chatEndpoint(baseUrl: string): string {
+  const base = baseUrl.trim().replace(/\/+$/, '');
+  return base.endsWith('/chat/completions') ? base : `${base}/chat/completions`;
+}
 
-  if (!response.ok) {
+/**
+ * 通用的 OpenAI 兼容 chat/completions 调用：
+ * - 先带 response_format=json_object 与 temperature 请求；
+ * - 部分模型 / 厂商不支持这些参数（返回 4xx），自动去掉参数重试一次；
+ * - 统一处理非 2xx 错误与空返回，方便所有兼容接口（DeepSeek / 通义 / Kimi / GLM / MiniMax / 豆包 / OpenAI 等）使用。
+ */
+async function requestChatCompletion(
+  settings: Pick<AiSettingsRecord, 'baseUrl' | 'model' | 'apiKey'>,
+  messages: Array<{ role: 'system' | 'user'; content: string }>,
+  options: { json?: boolean; temperature?: number } = {},
+): Promise<string> {
+  const endpoint = chatEndpoint(settings.baseUrl);
+  const structured = options.json !== false;
+  const temperature = options.temperature ?? 0.4;
+
+  const makeBody = (withStructured: boolean) =>
+    JSON.stringify({
+      model: settings.model,
+      ...(withStructured ? { temperature, response_format: { type: 'json_object' } } : {}),
+      messages,
+    });
+
+  const doFetch = (body: string) =>
+    fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${settings.apiKey}`,
+      },
+      body,
+      signal: AbortSignal.timeout(60_000),
+    });
+
+  let response = await doFetch(makeBody(structured));
+  if (!response.ok && structured && response.status >= 400 && response.status < 500) {
+    const firstDetail = await response.text().catch(() => '');
+    response = await doFetch(makeBody(false));
+    if (!response.ok) {
+      const secondDetail = await response.text().catch(() => '');
+      const detail = secondDetail || firstDetail;
+      throw new AiError(
+        `AI 接口返回 ${response.status}${detail ? `：${detail.slice(0, 200)}` : ''}`,
+      );
+    }
+  } else if (!response.ok) {
     const detail = await response.text().catch(() => '');
     throw new AiError(`AI 接口返回 ${response.status}${detail ? `：${detail.slice(0, 200)}` : ''}`);
   }
@@ -143,12 +165,48 @@ export async function analyzeWithAiProvider(
   };
   const content = payload.choices?.[0]?.message?.content ?? '';
   if (!content) throw new AiError('AI 接口没有返回内容');
+  return content;
+}
 
+/** 解析模型返回的 JSON：兼容 markdown 代码块与前后夹杂说明文字 */
+function parseJsonObject(content: string): Record<string, unknown> {
+  const cleaned = stripCodeFence(content).trim();
   try {
-    return coerceAnalysis(JSON.parse(stripCodeFence(content)));
+    const parsed = JSON.parse(cleaned);
+    if (parsed && typeof parsed === 'object') return parsed as Record<string, unknown>;
   } catch {
-    throw new AiError('AI 返回的内容不是合法 JSON，请更换模型后重试');
+    /* 继续尝试截取第一个 { 到最后一个 } */
   }
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start !== -1 && end > start) {
+    try {
+      const parsed = JSON.parse(cleaned.slice(start, end + 1));
+      if (parsed && typeof parsed === 'object') return parsed as Record<string, unknown>;
+    } catch {
+      /* ignore */
+    }
+  }
+  throw new AiError('AI 返回的内容不是合法 JSON，请更换模型或检查提示词后重试');
+}
+
+export async function analyzeWithAiProvider(
+  settings: AiSettingsRecord,
+  data: ResumeData,
+  jd: string,
+): Promise<AiAnalysis> {
+  const content = await requestChatCompletion(
+    settings,
+    [
+      { role: 'system', content: SYSTEM_PROMPT },
+      {
+        role: 'user',
+        content: `【目标岗位 JD】\n${jd}\n\n【简历 JSON】\n${JSON.stringify(data, null, 2)}`,
+      },
+    ],
+    { json: true, temperature: 0.4 },
+  );
+  return coerceAnalysis(parseJsonObject(content));
 }
 
 /** 没有配置 API Key 时的本地兜底：按关键词命中率打分，给出模板化改写建议 */
@@ -354,48 +412,20 @@ export async function rewriteWithAiProvider(
   instruction: string,
   targetJob = '',
 ): Promise<AssistantResult> {
-  const endpoint = `${settings.baseUrl.replace(/\/+$/, '')}/chat/completions`;
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${settings.apiKey}`,
-    },
-    body: JSON.stringify({
-      model: settings.model,
-      temperature: 0.4,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: ASSISTANT_PROMPT },
-        {
-          role: 'user',
-          content:
-            `【目标岗位】\n${targetJob || '未填写'}\n\n【改写指令】\n${instruction}\n\n` +
-            `【简历 JSON】\n${JSON.stringify(data, null, 2)}`,
-        },
-      ],
-    }),
-    signal: AbortSignal.timeout(60_000),
-  });
-
-  if (!response.ok) {
-    const detail = await response.text().catch(() => '');
-    throw new AiError(`AI 接口返回 ${response.status}${detail ? `：${detail.slice(0, 200)}` : ''}`);
-  }
-
-  const payload = (await response.json()) as {
-    choices?: { message?: { content?: string } }[];
-  };
-  const content = payload.choices?.[0]?.message?.content ?? '';
-  if (!content) throw new AiError('AI 接口没有返回内容');
-
-  let parsed: Record<string, unknown>;
-  try {
-    parsed = JSON.parse(stripCodeFence(content)) as Record<string, unknown>;
-  } catch {
-    throw new AiError('AI 返回的内容不是合法 JSON，请更换模型后重试');
-  }
-
+  const content = await requestChatCompletion(
+    settings,
+    [
+      { role: 'system', content: ASSISTANT_PROMPT },
+      {
+        role: 'user',
+        content:
+          `【目标岗位】\n${targetJob || '未填写'}\n\n【改写指令】\n${instruction}\n\n` +
+          `【简历 JSON】\n${JSON.stringify(data, null, 2)}`,
+      },
+    ],
+    { json: true, temperature: 0.4 },
+  );
+  const parsed = parseJsonObject(content);
   const suggestions = Array.isArray(parsed.suggestions)
     ? parsed.suggestions
         .map((item, index) => coerceSuggestion(item, index))
@@ -580,46 +610,23 @@ export async function draftCoverLetterWithAiProvider(
   data: ResumeData,
   input: { company: string; role: string; jd: string },
 ): Promise<CoverLetterDraftResult> {
-  const endpoint = `${settings.baseUrl.replace(/\/+$/, '')}/chat/completions`;
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${settings.apiKey}`,
-    },
-    body: JSON.stringify({
-      model: settings.model,
-      temperature: 0.5,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: COVER_LETTER_PROMPT },
-        {
-          role: 'user',
-          content:
-            `【公司】${input.company || '未填写'}\n【岗位】${input.role || '未填写'}\n` +
-            `【岗位 JD】\n${input.jd || '未提供'}\n\n【简历 JSON】\n${JSON.stringify(data, null, 2)}`,
-        },
-      ],
-    }),
-    signal: AbortSignal.timeout(60_000),
-  });
-  if (!response.ok) {
-    const detail = await response.text().catch(() => '');
-    throw new AiError(`AI 接口返回 ${response.status}${detail ? `：${detail.slice(0, 200)}` : ''}`);
-  }
-  const payload = (await response.json()) as {
-    choices?: { message?: { content?: string } }[];
-  };
-  const raw = payload.choices?.[0]?.message?.content ?? '';
-  if (!raw) throw new AiError('AI 接口没有返回内容');
-  try {
-    const parsed = JSON.parse(stripCodeFence(raw)) as { content?: unknown };
-    const content = typeof parsed.content === 'string' ? parsed.content.trim() : '';
-    if (!content) throw new Error('empty');
-    return { content, provider: 'openai' };
-  } catch {
-    throw new AiError('AI 返回的内容不是合法 JSON，请更换模型后重试');
-  }
+  const raw = await requestChatCompletion(
+    settings,
+    [
+      { role: 'system', content: COVER_LETTER_PROMPT },
+      {
+        role: 'user',
+        content:
+          `【公司】${input.company || '未填写'}\n【岗位】${input.role || '未填写'}\n` +
+          `【岗位 JD】\n${input.jd || '未提供'}\n\n【简历 JSON】\n${JSON.stringify(data, null, 2)}`,
+      },
+    ],
+    { json: true, temperature: 0.5 },
+  );
+  const parsed = parseJsonObject(raw);
+  const content = typeof parsed.content === 'string' ? parsed.content.trim() : '';
+  if (!content) throw new AiError('AI 返回的内容缺少求职信正文，请重试');
+  return { content, provider: 'openai' };
 }
 
 /** 未配置 AI Key 时，用简历中的真实信息拼出一封克制的求职信 */

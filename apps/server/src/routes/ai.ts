@@ -30,7 +30,7 @@ router.post('/analyze', async (req, res, next) => {
     if (settings?.apiKey) {
       try {
         const analysis = await analyzeWithAiProvider(settings, data, jd);
-        const result: AnalyzeResult = { analysis, provider: 'openai' };
+        const result: AnalyzeResult = { analysis, provider: 'openai', model: settings.model };
         return res.json(result);
       } catch (error) {
         const result: AnalyzeResult = {

@@ -187,6 +187,8 @@ export interface AiAnalysis {
 export interface AnalyzeResult {
   analysis: AiAnalysis;
   provider: 'openai' | 'mock';
+  /** 本次调用使用的模型名，provider 为 openai 时返回 */
+  model?: string;
   notice?: string;
 }
 

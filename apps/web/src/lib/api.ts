@@ -202,6 +202,18 @@ export const api = {
       body: JSON.stringify(input),
     }),
 
+  fetchAiModels: (input: { baseUrl?: string; apiKey?: string }) =>
+    request<{ models: string[] }>('/settings/ai/models', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  testAiConnection: (input: { baseUrl?: string; model?: string; apiKey?: string }) =>
+    request<{ ok: boolean; reply: string }>('/settings/ai/test', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
   analyze: (input: { resume: ResumeData; jd: string }) =>
     request<AnalyzeResult>('/ai/analyze', { method: 'POST', body: JSON.stringify(input) }),
 };

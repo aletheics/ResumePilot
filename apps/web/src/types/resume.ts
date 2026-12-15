@@ -132,6 +132,7 @@ export interface AiAnalysis {
 export interface AnalyzeResult {
   analysis: AiAnalysis;
   provider: 'openai' | 'mock';
+  model?: string;
   notice?: string;
 }
 
