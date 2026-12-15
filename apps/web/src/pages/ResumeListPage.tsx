@@ -14,7 +14,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { api, ApiError } from '@/lib/api';
 import { formatDateTime } from '@/lib/resume';
-import type { ResumeSummary } from '@/types/resume';
+import { TEMPLATE_LABELS, type ResumeSummary } from '@/types/resume';
 
 export function ResumeListPage() {
   const navigate = useNavigate();
@@ -145,9 +145,14 @@ export function ResumeListPage() {
                   onClick={() => navigate(`/resumes/${item.id}/edit`)}
                   className="text-left"
                 >
-                  <h2 className="line-clamp-1 text-base font-semibold text-foreground">
-                    {item.title}
-                  </h2>
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="line-clamp-1 text-base font-semibold text-foreground">
+                      {item.title}
+                    </h2>
+                    <span className="shrink-0 rounded-full bg-brand-light px-2 py-0.5 text-[11px] font-medium text-primary">
+                      {TEMPLATE_LABELS[item.template ?? 'classic']}
+                    </span>
+                  </div>
                   <p className="mt-1 min-h-4 text-xs text-muted-foreground">
                     {item.targetJob ? `目标岗位：${item.targetJob}` : '未填写目标岗位'}
                   </p>

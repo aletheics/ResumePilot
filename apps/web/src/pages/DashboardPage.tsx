@@ -16,6 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { api, ApiError } from '../lib/api';
 import { resumeCompletion } from '../lib/completeness';
 import { OPPORTUNITIES } from '../lib/opportunities';
+import { formatDateTime } from '../lib/resume';
 import type { ResumeSummary } from '../types/resume';
 
 function ProgressRing({ value }: { value: number }) {
@@ -307,6 +308,71 @@ export function DashboardPage() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* Recent resumes */}
+        <section className="rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-foreground">最近使用的简历</h2>
+            <button
+              type="button"
+              onClick={() => navigate('/resumes')}
+              className="inline-flex items-center gap-0.5 text-xs text-muted-foreground hover:text-primary"
+            >
+              全部简历
+              <ChevronRight className="size-3.5" />
+            </button>
+          </div>
+
+          {loading ? (
+            <div className="mt-4 grid gap-3 md:grid-cols-3">
+              {[0, 1, 2].map((item) => (
+                <Skeleton key={item} className="h-28 rounded-xl" />
+              ))}
+            </div>
+          ) : resumes.length === 0 ? (
+            <div className="mt-4 rounded-xl border border-dashed border-border bg-background/60 px-6 py-8 text-center">
+              <p className="text-sm font-medium text-foreground">还没有简历</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                新建一份简历，开始 AI 优化与 ATS 检查
+              </p>
+            </div>
+          ) : (
+            <ul className="mt-4 grid gap-3 md:grid-cols-3">
+              {resumes.slice(0, 3).map((item) => (
+                <li
+                  key={item.id}
+                  className="card-hover rounded-xl border border-border bg-card p-4"
+                >
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/resumes/${item.id}/edit`)}
+                    className="w-full text-left"
+                  >
+                    <p className="truncate text-sm font-semibold text-foreground">{item.title}</p>
+                    <p className="mt-1 truncate text-xs text-muted-foreground">
+                      {item.targetJob ? `目标岗位：${item.targetJob}` : '未填写目标岗位'}
+                    </p>
+                    <p className="mt-3 text-[11px] text-muted-foreground/80">
+                      更新于 {formatDateTime(item.updatedAt)}
+                    </p>
+                  </button>
+                  <div className="mt-3 flex gap-2 border-t border-border pt-3">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => navigate(`/resumes/${item.id}/ai`)}
+                    >
+                      AI 优化
+                    </Button>
+                    <Button size="sm" onClick={() => navigate(`/resumes/${item.id}/edit`)}>
+                      编辑
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
     </AppShell>

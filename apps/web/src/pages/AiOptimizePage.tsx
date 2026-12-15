@@ -40,10 +40,10 @@ function PriorityBadge({ priority }: { priority?: AiSuggestion['priority'] }) {
   if (!priority) return null;
   const style =
     priority === 'high'
-      ? 'bg-foreground text-background'
+      ? 'bg-primary text-primary-foreground'
       : priority === 'medium'
-        ? 'bg-foreground/70 text-background'
-        : 'bg-muted text-muted-foreground';
+        ? 'bg-brand-light text-primary'
+        : 'bg-secondary text-muted-foreground';
   return (
     <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium ${style}`}>
       {PRIORITY_LABEL[priority]}
@@ -261,7 +261,7 @@ export function AiOptimizePage() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/40">
+    <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
           <div className="min-w-0">
@@ -425,8 +425,8 @@ export function AiOptimizePage() {
                   return (
                     <li
                       key={suggestion.id}
-                      className={`rounded-xl border bg-card p-4 shadow-xs ${
-                        isApplied ? 'border-foreground/25' : 'border-border'
+                      className={`rounded-2xl border bg-card p-4 ${
+                        isApplied ? 'border-primary/40 bg-brand-soft/40' : 'border-border'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">

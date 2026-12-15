@@ -92,6 +92,7 @@ export interface ResumeSummary {
   id: string;
   title: string;
   targetJob: string;
+  template: ResumeTemplate;
   updatedAt: string;
   createdAt: string;
 }

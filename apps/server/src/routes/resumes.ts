@@ -13,6 +13,7 @@ function toSummary(resume: Resume): ResumeSummary {
     id: resume.id,
     title: resume.title,
     targetJob: resume.targetJob,
+    template: normalizeTemplate(resume.template),
     createdAt: resume.createdAt,
     updatedAt: resume.updatedAt,
   };
