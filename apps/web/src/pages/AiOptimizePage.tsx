@@ -329,6 +329,15 @@ export function AiOptimizePage() {
       } else {
         setAvailableModels(res.models);
         if (!res.models.includes(draftModel)) setDraftModel(res.models[0] ?? '');
+        try {
+          // 缓存当前接口可用的模型列表，供编辑器里的 AI 对话模型选择器使用
+          localStorage.setItem(
+            'resumepilot.ai.models',
+            JSON.stringify({ baseUrl: draftBaseUrl.trim(), models: res.models }),
+          );
+        } catch {
+          /* 本地存储不可用时忽略 */
+        }
         toast.success(`已获取 ${res.models.length} 个可用模型`);
       }
     } catch (err) {

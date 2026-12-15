@@ -1,13 +1,24 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  ArrowUp,
   Bot,
   Check,
+  ChevronDown,
+  Cpu,
   FileText,
   ListChecks,
   Loader2,
   MessageCircle,
-  PencilLine,
   Send,
+  SlidersHorizontal,
   Sparkles,
   Undo2,
   Upload,
@@ -23,6 +34,7 @@ import { api, ApiError } from '../lib/api';
 import { applySuggestion } from '../lib/resume';
 import {
   SECTION_LABELS,
+  type AiSettingsView,
   type AiSuggestion,
   type AssistantMode,
   type AssistantResult,
@@ -30,39 +42,30 @@ import {
 } from '../types/resume';
 import { cn } from '@/lib/utils';
 
-const QUICK_PROMPTS = [
-  '帮我把实习和项目成果写得更量化',
-  '把自我评价改得更精炼、更有针对性',
-  '突出项目经历里的职责和结果',
-  '帮我检查并补充技能关键词',
-];
+const MODELS_CACHE_KEY = 'resumepilot.ai.models';
 
 const MODES: Array<{
   id: AssistantMode;
   label: string;
   hint: string;
-  submitLabel: string;
   icon: typeof Wand2;
 }> = [
   {
     id: 'auto',
     label: '直接改',
-    hint: 'AI 会根据你的要求直接修改简历并自动保存，适合明确知道自己要什么的时候',
-    submitLabel: '让 AI 直接修改简历',
+    hint: 'AI 会根据你的要求直接修改简历并自动保存',
     icon: Wand2,
   },
   {
     id: 'ask',
     label: '询问式',
     hint: 'AI 先反问 2-3 个问题确认细节，再根据你的回答修改简历并保存',
-    submitLabel: '让 AI 先问我几个问题',
     icon: MessageCircle,
   },
   {
     id: 'suggest',
     label: '只建议',
     hint: 'AI 只列出改写建议，不会改动简历，由你逐条决定是否应用',
-    submitLabel: '获取 AI 改写建议',
     icon: ListChecks,
   },
 ];
@@ -143,15 +146,33 @@ function applyManySuggestions(suggestions: AiSuggestion[], sourceData: ResumeDat
   return { next, ids };
 }
 
+function readCachedModels(baseUrl: string): string[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(MODELS_CACHE_KEY) ?? 'null') as {
+      baseUrl?: string;
+      models?: unknown;
+    } | null;
+    if (raw && raw.baseUrl === baseUrl && Array.isArray(raw.models)) {
+      return raw.models.filter((item): item is string => typeof item === 'string' && item.trim().length > 0);
+    }
+  } catch {
+    /* 忽略本地缓存异常 */
+  }
+  return [];
+}
+
 export function AssistantPanel({
   data,
   targetJob,
+  resumeId,
   onApply,
 }: {
   data: ResumeData;
   targetJob: string;
+  resumeId?: string;
   onApply: (next: ResumeData) => void;
 }) {
+  const navigate = useNavigate();
   const [mode, setMode] = useState<AssistantMode>('auto');
   const [instruction, setInstruction] = useState('');
   const [templateText, setTemplateText] = useState('');
@@ -172,8 +193,15 @@ export function AssistantPanel({
     expectedSalary: data.basics.expectedSalary,
     summary: data.basics.summary,
   });
+
+  const [settings, setSettings] = useState<AiSettingsView | null>(null);
+  const [modelChoices, setModelChoices] = useState<string[]>([]);
+  const [savingModel, setSavingModel] = useState(false);
+  const [openMenu, setOpenMenu] = useState<'mode' | 'model' | null>(null);
+
   const dataRef = useRef(data);
   const listRef = useRef<HTMLDivElement>(null);
+  const menuRootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     dataRef.current = data;
@@ -195,6 +223,41 @@ export function AssistantPanel({
     data.basics.summary,
   ]);
 
+  const refreshModelInfo = useCallback(async () => {
+    try {
+      const res = await api.getAiSettings();
+      setSettings(res.settings);
+      const cached = readCachedModels(res.settings.baseUrl);
+      setModelChoices(
+        Array.from(new Set([...(res.settings.model ? [res.settings.model] : []), ...cached])),
+      );
+    } catch {
+      /* 读取模型配置失败时保持未配置状态 */
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshModelInfo();
+  }, [refreshModelInfo]);
+
+  useEffect(() => {
+    if (!openMenu) return;
+    function handlePointerDown(event: PointerEvent) {
+      if (menuRootRef.current && !menuRootRef.current.contains(event.target as Node)) {
+        setOpenMenu(null);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpenMenu(null);
+    }
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openMenu]);
+
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -207,9 +270,24 @@ export function AssistantPanel({
     setTurns((prev) => prev.map((turn) => (turn.id === id ? { ...turn, ...patch } : turn)));
   }
 
-  function switchMode(next: AssistantMode) {
-    if (next === mode) return;
-    setMode(next);
+  async function changeModel(name: string) {
+    if (!settings || savingModel) return;
+    if (name === settings.model) {
+      setOpenMenu(null);
+      return;
+    }
+    setSavingModel(true);
+    try {
+      const saved = await api.saveAiSettings({ baseUrl: settings.baseUrl, model: name });
+      setSettings(saved.settings);
+      setModelChoices((prev) => Array.from(new Set([saved.settings.model, ...prev])));
+      setOpenMenu(null);
+      toast.success(`已切换模型：${name}`);
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : '切换模型失败，请重试');
+    } finally {
+      setSavingModel(false);
+    }
   }
 
   function finishTurn(turnId: string, response: AssistantResult, autoApply: boolean) {
@@ -229,8 +307,8 @@ export function AssistantPanel({
     if (response.notice) toast.info(response.notice);
   }
 
-  async function sendInstruction(override?: string) {
-    const text = (override ?? instruction).trim();
+  async function sendInstruction() {
+    const text = instruction.trim();
     if (text.length < 2) {
       toast.error('请告诉 AI 你想怎么改简历');
       return;
@@ -253,7 +331,7 @@ export function AssistantPanel({
         templateImage: capturedTemplateImage,
       },
     ]);
-    // 发送后立刻清空输入框，继续修改时直接输入新要求即可，不用手动删除上一句
+    // 发送后立即清空输入框，继续修改时直接输入新要求，无需手动删除上一句
     setInstruction('');
     setAnswers('');
     setLoading(true);
@@ -284,7 +362,7 @@ export function AssistantPanel({
   async function submitAnswers(turn: ChatTurn) {
     const answerText = answers.trim();
     if (!answerText) {
-      toast.error('请先回答 AI 的问题，或换一句新要求重新提问');
+      toast.error('请先回答 AI 的问题');
       return;
     }
     if (busy) return;
@@ -410,56 +488,28 @@ export function AssistantPanel({
   }
 
   return (
-    <div className="flex flex-col gap-3 lg:h-full lg:min-h-0">
-      <div className="flex-none">
-        <h2 className="flex items-center gap-1.5 text-lg font-semibold text-foreground">
+    <div className="flex flex-col gap-2 lg:h-full lg:min-h-0">
+      <div className="flex flex-none items-center justify-between gap-2 px-0.5">
+        <h2 className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
           <Sparkles className="size-4 text-primary" />
           AI 改简历助手
         </h2>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          像聊天一样一句话告诉 AI 你想怎么改，支持连续多轮修改；发送后输入框会自动清空。
-        </p>
-      </div>
-
-      {/* 模式切换 */}
-      <div className="grid flex-none grid-cols-3 gap-1 rounded-2xl border border-border/70 bg-secondary/60 p-1">
-        {MODES.map((item) => {
-          const Icon = item.icon;
-          const active = mode === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => switchMode(item.id)}
-              className={cn(
-                'flex items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-medium transition-colors',
-                active
-                  ? 'bg-card text-primary shadow-soft'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-            >
-              <Icon className="size-3.5" />
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
-      <div className="flex flex-none items-start justify-between gap-2 rounded-xl bg-brand-soft px-3 py-2">
-        <p className="text-[11px] leading-relaxed text-muted-foreground">{currentMode.hint}</p>
         <button
           type="button"
           onClick={() => setShowManual((prev) => !prev)}
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border/70 bg-card px-2 py-0.5 text-[10.5px] font-medium text-primary transition-colors hover:border-primary/40"
+          aria-label="手动微调基本信息"
+          title="手动微调基本信息"
+          className={cn(
+            'flex size-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-primary',
+            showManual && 'bg-brand-soft text-primary',
+          )}
         >
-          <PencilLine className="size-3" />
-          {showManual ? '收起手动编辑' : '手动修改'}
+          <SlidersHorizontal className="size-4" />
         </button>
       </div>
 
       {showManual ? (
         <div className="flex-none space-y-2.5 rounded-2xl border border-border/70 bg-card p-3">
-          <p className="text-xs font-semibold text-foreground">手动微调基本信息</p>
           <div className="grid grid-cols-2 gap-2">
             <label className="space-y-1 text-[11px] text-muted-foreground">
               求职意向
@@ -520,25 +570,11 @@ export function AssistantPanel({
         aria-live="polite"
       >
         {turns.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card px-4 py-6 text-center">
-            <Wand2 className="mx-auto size-6 text-primary" />
-            <p className="mt-2 text-sm font-medium text-foreground">AI 改简历，像聊天一样简单</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              点一句示例直接开始，或在下方输入框输入你的修改要求，改完还能继续追问。
-            </p>
-            <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-              {QUICK_PROMPTS.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void sendInstruction(prompt)}
-                  className="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/40 hover:bg-brand-soft hover:text-primary disabled:opacity-60"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
+          <div className="flex flex-1 flex-col items-center justify-center gap-2.5 py-10 text-center">
+            <span className="flex size-10 items-center justify-center rounded-2xl bg-gradient-brand text-white">
+              <Bot className="size-5" aria-hidden="true" />
+            </span>
+            <p className="text-[13px] text-muted-foreground">今天想怎么改简历？</p>
           </div>
         ) : (
           turns.map((turn, index) => {
@@ -552,7 +588,6 @@ export function AssistantPanel({
               (turn.mode === 'ask' && Boolean(turn.answer) && turn.appliedIds.length > 0);
             return (
               <div key={turn.id} className="space-y-2">
-                {/* 用户消息 */}
                 <div className="flex items-start justify-end gap-2">
                   <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-primary px-3 py-2 text-[12px] leading-relaxed break-words text-primary-foreground shadow-soft">
                     {turn.instruction}
@@ -564,12 +599,11 @@ export function AssistantPanel({
                 {turn.answer ? (
                   <div className="flex items-start justify-end gap-2">
                     <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-primary/90 px-3 py-2 text-[12px] leading-relaxed break-words text-primary-foreground">
-                      我的回答：{turn.answer}
+                      {turn.answer}
                     </div>
                   </div>
                 ) : null}
 
-                {/* AI 消息 */}
                 <div className="flex items-start gap-2">
                   <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-gradient-brand text-white">
                     <Bot className="size-3.5" aria-hidden="true" />
@@ -578,7 +612,7 @@ export function AssistantPanel({
                     {pendingMain || pendingAnswer ? (
                       <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-sm border border-border bg-brand-soft/70 px-3 py-2 text-[12px] text-muted-foreground">
                         <Loader2 className="size-3.5 animate-spin text-primary" aria-hidden="true" />
-                        {pendingAnswer ? 'AI 正在根据你的回答修改简历…' : 'AI 正在思考并处理…'}
+                        正在处理…
                       </div>
                     ) : turn.error ? (
                       <div className="rounded-2xl rounded-tl-sm border border-destructive/25 bg-destructive/5 px-3 py-2 text-[12px] leading-relaxed text-destructive">
@@ -599,19 +633,16 @@ export function AssistantPanel({
 
                         {waitingAnswer ? (
                           <div className="space-y-2.5 rounded-2xl border border-border bg-card p-3">
-                            <div>
-                              <p className="text-xs font-semibold text-foreground">AI 想先确认这些细节</p>
-                              <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[11.5px] leading-relaxed text-foreground/85">
-                                {turn.result.questions?.map((question) => (
-                                  <li key={question}>{question}</li>
-                                ))}
-                              </ol>
-                            </div>
+                            <ol className="list-decimal space-y-1 pl-4 text-[11.5px] leading-relaxed text-foreground/85">
+                              {turn.result.questions?.map((question) => (
+                                <li key={question}>{question}</li>
+                              ))}
+                            </ol>
                             <Textarea
                               value={answers}
                               onChange={(event) => setAnswers(event.target.value)}
                               rows={3}
-                              placeholder="逐条回答上面的问题，例如：1. 我主要负责… 2. 指标提升了… 3. 希望更正式"
+                              placeholder="回答上面的问题…"
                               className="resize-y bg-card text-[12px] leading-relaxed"
                               aria-label="回答 AI 的问题"
                             />
@@ -624,9 +655,9 @@ export function AssistantPanel({
                               {busy ? (
                                 <Loader2 className="size-3.5 animate-spin" />
                               ) : (
-                                <Wand2 className="size-3.5" />
+                                <Send className="size-3.5" />
                               )}
-                              提交回答并修改简历
+                              提交回答
                             </Button>
                           </div>
                         ) : null}
@@ -636,8 +667,8 @@ export function AssistantPanel({
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <p className="text-[11.5px] font-medium text-foreground">
                                 {autoApplied
-                                  ? `AI 已自动应用 ${turn.appliedIds.length} 处修改`
-                                  : `改写建议（${turn.appliedIds.length}/${turn.result.suggestions.length} 已应用）`}
+                                  ? `已自动应用 ${turn.appliedIds.length} 处修改`
+                                  : `改写建议（${turn.appliedIds.length}/${turn.result.suggestions.length}）`}
                               </p>
                               <div className="flex items-center gap-1">
                                 {turn.snapshot && turn.appliedIds.length > 0 ? (
@@ -648,7 +679,7 @@ export function AssistantPanel({
                                     onClick={() => handleUndo(turn)}
                                   >
                                     <Undo2 className="size-3" />
-                                    撤销本次
+                                    撤销
                                   </Button>
                                 ) : null}
                                 {turn.mode === 'suggest' ? (
@@ -729,7 +760,7 @@ export function AssistantPanel({
                                     </p>
                                     {suggestion.reason ? (
                                       <p className="mt-1.5 text-[10.5px] leading-relaxed text-muted-foreground">
-                                        为什么：{suggestion.reason}
+                                        {suggestion.reason}
                                       </p>
                                     ) : null}
                                   </li>
@@ -741,7 +772,7 @@ export function AssistantPanel({
 
                         {!hasQuestions && turn.result.suggestions.length === 0 ? (
                           <div className="rounded-2xl rounded-tl-sm border border-dashed border-border bg-card px-3 py-3 text-[11.5px] leading-relaxed text-muted-foreground">
-                            这条指令暂时没有生成可应用的修改，可以换一种说法或补充一些细节再试。
+                            没有生成可应用的修改，换个说法试试。
                           </div>
                         ) : null}
                       </>
@@ -754,27 +785,11 @@ export function AssistantPanel({
         )}
       </div>
 
-      {/* 对话输入框 */}
+      {/* 对话输入框：模式 / 模型选择在左下，发送按钮在右侧 */}
       <form
         onSubmit={handleAsk}
-        className="flex-none space-y-2 rounded-2xl border border-border/70 bg-card p-2.5 shadow-soft"
+        className="flex-none rounded-2xl border border-border/80 bg-card shadow-card transition-colors focus-within:border-primary/50"
       >
-        {turns.length > 0 ? (
-          <div className="scrollbar-none flex gap-1.5 overflow-x-auto pb-0.5">
-            {QUICK_PROMPTS.map((prompt) => (
-              <button
-                key={prompt}
-                type="button"
-                disabled={busy}
-                onClick={() => void sendInstruction(prompt)}
-                className="shrink-0 rounded-full border border-border bg-secondary/40 px-2 py-0.5 text-[10.5px] whitespace-nowrap text-muted-foreground transition-colors hover:border-primary/40 hover:bg-brand-soft hover:text-primary disabled:opacity-60"
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-        ) : null}
-
         <Textarea
           value={instruction}
           onChange={(event) => setInstruction(event.target.value)}
@@ -784,21 +799,140 @@ export function AssistantPanel({
               void sendInstruction();
             }
           }}
-          placeholder="输入修改要求，按 Enter 发送，Shift + Enter 换行，例如：把实习经历改得更量化…"
+          placeholder="给 AI 发送消息，修改你的简历…"
           rows={2}
-          className="resize-none bg-secondary/30 text-[12.5px] leading-relaxed"
+          className="min-h-[66px] resize-none border-0 bg-transparent px-3 pt-2.5 pb-1 text-[12.5px] leading-relaxed shadow-none focus-visible:ring-0"
           aria-label="告诉 AI 你想怎么改简历"
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center justify-between gap-2 px-2 pb-2">
+          <div ref={menuRootRef} className="flex min-w-0 items-center gap-0.5">
+            {/* 模式选择 */}
+            <div className="relative">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={openMenu === 'mode'}
+                title={currentMode.hint}
+                onClick={() => setOpenMenu((prev) => (prev === 'mode' ? null : 'mode'))}
+                className="inline-flex h-7 max-w-[104px] items-center gap-1 rounded-lg px-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                <currentMode.icon className="size-3.5 shrink-0" />
+                <span className="truncate">{currentMode.label}</span>
+                <ChevronDown className="size-3 shrink-0 opacity-60" />
+              </button>
+              {openMenu === 'mode' ? (
+                <div
+                  role="menu"
+                  className="absolute bottom-full left-0 z-40 mb-1.5 w-40 rounded-xl border border-border bg-card p-1 shadow-panel"
+                >
+                  {MODES.map((item) => {
+                    const Icon = item.icon;
+                    const active = mode === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={active}
+                        title={item.hint}
+                        onClick={() => {
+                          setMode(item.id);
+                          setOpenMenu(null);
+                        }}
+                        className={cn(
+                          'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] transition-colors',
+                          active
+                            ? 'bg-brand-soft text-primary'
+                            : 'text-foreground hover:bg-secondary',
+                        )}
+                      >
+                        <Icon className="size-3.5 shrink-0" />
+                        <span className="flex-1">{item.label}</span>
+                        {active ? <Check className="size-3.5 shrink-0" /> : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+
+            {/* 模型选择 */}
+            <div className="relative min-w-0">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={openMenu === 'model'}
+                onClick={() => {
+                  if (openMenu !== 'model') void refreshModelInfo();
+                  setOpenMenu((prev) => (prev === 'model' ? null : 'model'));
+                }}
+                className="inline-flex h-7 max-w-[150px] items-center gap-1 rounded-lg px-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                <Cpu className="size-3.5 shrink-0" />
+                <span className="truncate">{settings?.model || '未配置模型'}</span>
+                <ChevronDown className="size-3 shrink-0 opacity-60" />
+              </button>
+              {openMenu === 'model' ? (
+                <div
+                  role="menu"
+                  className="absolute bottom-full left-0 z-40 mb-1.5 w-52 rounded-xl border border-border bg-card p-1 shadow-panel"
+                >
+                  {modelChoices.length > 0 ? (
+                    modelChoices.map((name) => {
+                      const active = settings?.model === name;
+                      return (
+                        <button
+                          key={name}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={active}
+                          disabled={savingModel}
+                          onClick={() => void changeModel(name)}
+                          className={cn(
+                            'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] transition-colors disabled:opacity-60',
+                            active
+                              ? 'bg-brand-soft text-primary'
+                              : 'text-foreground hover:bg-secondary',
+                          )}
+                        >
+                          <span className="min-w-0 flex-1 truncate">{name}</span>
+                          {active ? <Check className="size-3.5 shrink-0" /> : null}
+                        </button>
+                      );
+                    })
+                  ) : (
+                    <p className="px-2 py-1.5 text-[11px] text-muted-foreground">暂无可用模型</p>
+                  )}
+                  <div className="my-1 h-px bg-border" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setOpenMenu(null);
+                      navigate(resumeId ? `/resumes/${resumeId}/ai` : '/ai');
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] text-foreground transition-colors hover:bg-secondary"
+                  >
+                    <SlidersHorizontal className="size-3.5 shrink-0" />
+                    模型设置…
+                  </button>
+                </div>
+              ) : null}
+            </div>
+
+            {/* 参考模板 */}
             <button
               type="button"
               onClick={() => setShowTemplate((prev) => !prev)}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-primary"
+              aria-label="参考模板"
+              title="参考模板 / 格式要求"
+              className={cn(
+                'flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-primary',
+                showTemplate && 'bg-brand-soft text-primary',
+              )}
             >
               <FileText className="size-3.5" />
-              {showTemplate ? '收起参考模板' : '参考模板'}
             </button>
             <input
               ref={templateFileRef}
@@ -811,32 +945,35 @@ export function AssistantPanel({
               type="button"
               disabled={templateParsing}
               onClick={() => templateFileRef.current?.click()}
-              className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 text-[10.5px] font-medium text-primary transition-colors hover:border-primary/40 hover:bg-brand-soft disabled:opacity-60"
+              aria-label="上传模板文件"
+              title="上传模板文件"
+              className="flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-primary disabled:opacity-60"
             >
               {templateParsing ? (
-                <Loader2 className="size-3 animate-spin" />
+                <Loader2 className="size-3.5 animate-spin" />
               ) : (
-                <Upload className="size-3" />
+                <Upload className="size-3.5" />
               )}
-              {templateParsing ? '解析中…' : '上传模板'}
             </button>
           </div>
-          <Button
+
+          <button
             type="submit"
-            disabled={busy}
-            className="h-8 rounded-full bg-gradient-cta px-3.5 text-xs font-medium text-white shadow-cta hover:brightness-[1.04]"
+            disabled={busy || !instruction.trim()}
+            aria-label={loading || answersLoading ? 'AI 正在处理' : '发送'}
+            title="发送（Enter）"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-cta text-white shadow-cta transition-[filter] hover:brightness-[1.04] disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none"
           >
-            {busy ? (
-              <Loader2 className="size-3.5 animate-spin" />
+            {loading || answersLoading ? (
+              <Loader2 className="size-4 animate-spin" />
             ) : (
-              <Send className="size-3.5" />
+              <ArrowUp className="size-4" />
             )}
-            {loading || answersLoading ? '处理中…' : '发送'}
-          </Button>
+          </button>
         </div>
 
         {templateFileName ? (
-          <div className="flex items-center gap-2 rounded-xl border border-border bg-secondary/60 px-2.5 py-2 text-[11px] text-muted-foreground">
+          <div className="mx-2 mb-2 flex items-center gap-2 rounded-xl border border-border bg-secondary/60 px-2.5 py-2 text-[11px] text-muted-foreground">
             {templateImage ? (
               <img
                 src={templateImage}
@@ -846,10 +983,7 @@ export function AssistantPanel({
             ) : (
               <FileText className="size-4 shrink-0 text-primary" />
             )}
-            <span className="min-w-0 flex-1 truncate">
-              已上传：{templateFileName}
-              {templateImage ? '（图片模板，需视觉模型）' : '（已提取文字，可继续编辑）'}
-            </span>
+            <span className="min-w-0 flex-1 truncate">{templateFileName}</span>
             <button
               type="button"
               onClick={clearTemplateFile}
@@ -862,14 +996,16 @@ export function AssistantPanel({
         ) : null}
 
         {showTemplate ? (
-          <Textarea
-            value={templateText}
-            onChange={(event) => setTemplateText(event.target.value)}
-            rows={3}
-            placeholder="也可直接粘贴模板结构 / 要求；支持上传图片（PNG/JPG/WebP）、PDF、Word(.docx)、TXT/MD/JSON/CSV，AI 会参考模板改写你的真实经历，不会编造内容"
-            className="resize-y bg-card text-[11.5px] leading-relaxed"
-            aria-label="参考模板或格式要求"
-          />
+          <div className="px-2 pb-2">
+            <Textarea
+              value={templateText}
+              onChange={(event) => setTemplateText(event.target.value)}
+              rows={3}
+              placeholder="粘贴模板结构或格式要求…"
+              className="resize-y bg-card text-[11.5px] leading-relaxed"
+              aria-label="参考模板或格式要求"
+            />
+          </div>
         ) : null}
       </form>
     </div>

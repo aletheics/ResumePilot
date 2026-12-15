@@ -964,7 +964,12 @@ export function EditorPage() {
           ) : null}
 
           {mode === 'ai' ? (
-            <AssistantPanel data={data} targetJob={targetJob} onApply={handleAssistantApply} />
+            <AssistantPanel
+              data={data}
+              targetJob={targetJob}
+              resumeId={resumeId}
+              onApply={handleAssistantApply}
+            />
           ) : null}
 
           {mode === 'share' ? (
