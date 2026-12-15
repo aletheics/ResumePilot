@@ -35,7 +35,7 @@ type FormAlert =
       items: Array<{ id: string; label: string; message: string }>;
     }
   | { kind: 'server'; message: string; showLoginAction?: boolean };
-type InfoDialogKind = 'forgot' | 'social' | 'terms' | 'privacy';
+type InfoDialogKind = 'forgot' | 'terms' | 'privacy';
 
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -151,40 +151,6 @@ function PasswordStrength({ password }: { password: string }) {
   );
 }
 
-function GithubMark() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-[22px]" aria-hidden="true" focusable="false">
-      <path
-        fill="#181717"
-        d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.25 5.69.41.35.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"
-      />
-    </svg>
-  );
-}
-
-function GoogleMark() {
-  return (
-    <svg viewBox="0 0 48 48" className="size-[22px]" aria-hidden="true" focusable="false">
-      <path
-        fill="#FFC107"
-        d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5Z"
-      />
-      <path
-        fill="#FF3D00"
-        d="m6.3 14.7 6.6 4.8C14.7 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7Z"
-      />
-      <path
-        fill="#4CAF50"
-        d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44Z"
-      />
-      <path
-        fill="#1976D2"
-        d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.5l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5Z"
-      />
-    </svg>
-  );
-}
-
 function SocialButton({
   label,
   onClick,
@@ -271,16 +237,12 @@ function AuthAlert({
 
 function AuthInfoDialog({
   dialog,
-  mode,
   onClose,
   onGoRegister,
-  onUseEmail,
 }: {
   dialog: InfoDialogKind | null;
-  mode: Mode;
   onClose: () => void;
   onGoRegister: () => void;
-  onUseEmail: () => void;
 }) {
   let content: ReactNode = null;
 
@@ -303,24 +265,6 @@ function AuthInfoDialog({
             继续登录
           </Button>
           <Button onClick={onGoRegister}>去注册新账号</Button>
-        </DialogFooter>
-      </>
-    );
-  } else if (dialog === 'social') {
-    content = (
-      <>
-        <DialogHeader>
-          <DialogTitle className="text-lg font-semibold text-ink">第三方登录暂未接入</DialogTitle>
-          <DialogDescription className="text-[13px] leading-relaxed">
-            GitHub 与 Google 登录需要配置 OAuth 应用后才能启用。
-          </DialogDescription>
-        </DialogHeader>
-        <p className="text-[13px] leading-relaxed text-foreground/80">
-          当前版本请使用邮箱和密码{mode === 'register' ? '注册并登录' : '登录'}
-          。你的账号与简历数据只保存在部署者管理的本地服务端中。
-        </p>
-        <DialogFooter>
-          <Button onClick={onUseEmail}>继续使用邮箱</Button>
         </DialogFooter>
       </>
     );
@@ -689,11 +633,6 @@ export function LoginPage() {
     focusLater(FIELD_META.name.id);
   }
 
-  function useEmailFromDialog() {
-    setInfoDialog(null);
-    focusLater(FIELD_META.email.id);
-  }
-
   const passwordHelper = isRegister ? (
     password ? (
       <PasswordStrength password={password} />
@@ -1002,46 +941,33 @@ export function LoginPage() {
 
               <div className="mt-5 flex items-center gap-4 text-xs text-muted-foreground">
                 <span className="h-px flex-1 bg-foreground/10" aria-hidden="true" />
-                <span className="whitespace-nowrap">
-                  {isRegister ? '或使用其他方式注册' : '或使用其他方式登录'}
-                </span>
+                <span className="whitespace-nowrap">或免注册直接体验</span>
                 <span className="h-px flex-1 bg-foreground/10" aria-hidden="true" />
               </div>
 
-              <div className="mt-4 flex items-center justify-center gap-4">
+              <div className="mt-4 flex flex-col items-center gap-2">
                 <SocialButton
-                  label={isRegister ? '使用 GitHub 注册' : '使用 GitHub 登录'}
-                  onClick={() => setInfoDialog('social')}
-                  disabled={submitting}
+                  label={guestBusy ? '正在进入游客模式…' : '游客体验（免注册，直接上手）'}
+                  onClick={() => {
+                    if (!submitting && !guestBusy) void handleGuestLogin();
+                  }}
+                  disabled={submitting || guestBusy}
                 >
-                  <GithubMark />
+                  {guestBusy ? (
+                    <Loader2 className="size-[22px] animate-spin text-primary" aria-hidden="true" />
+                  ) : (
+                    <Sparkles className="size-[22px] text-primary" strokeWidth={1.8} aria-hidden="true" />
+                  )}
                 </SocialButton>
-                <SocialButton
-                  label={isRegister ? '使用 Google 注册' : '使用 Google 登录'}
-                  onClick={() => setInfoDialog('social')}
-                  disabled={submitting}
-                >
-                  <GoogleMark />
-                </SocialButton>
+                <div className="text-center">
+                  <p className="text-[13px] font-medium text-foreground">
+                    {guestBusy ? '正在进入游客模式…' : '游客体验'}
+                  </p>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                    免注册，自动生成一份示例简历，直接体验 AI 优化、ATS 检查、模板与导出等功能
+                  </p>
+                </div>
               </div>
-
-              <Button
-                type="button"
-                variant="outline"
-                disabled={submitting || guestBusy}
-                onClick={() => void handleGuestLogin()}
-                className="mt-3 h-[46px] w-full rounded-[14px] border-primary/30 bg-card text-[14px] font-medium text-primary hover:bg-brand-light hover:text-primary disabled:opacity-70"
-              >
-                {guestBusy ? (
-                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                ) : (
-                  <Sparkles className="size-4" aria-hidden="true" />
-                )}
-                {guestBusy ? '正在进入游客模式…' : '游客体验（免注册，直接上手）'}
-              </Button>
-              <p className="mt-1.5 text-center text-[11px] leading-relaxed text-muted-foreground">
-                自动生成一份示例简历并进入编辑器，可体验 AI 优化、ATS 检查、模板与导出等功能
-              </p>
 
               <p className="mt-5 text-center text-[13px] text-muted-foreground">
                 {isRegister ? '已有账号？' : '还没有账号？'}
@@ -1063,10 +989,8 @@ export function LoginPage() {
 
       <AuthInfoDialog
         dialog={infoDialog}
-        mode={mode}
         onClose={() => setInfoDialog(null)}
         onGoRegister={goRegisterFromDialog}
-        onUseEmail={useEmailFromDialog}
       />
     </div>
   );
