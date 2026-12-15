@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
-import type { ResumeData } from '../../types/resume';
+import { cn } from '../../lib/utils';
+import type { Basics, PhotoShape, ResumeData } from '../../types/resume';
 
 export const DEFAULT_RESUME_ACCENT = '#0E9F8E';
 /** 兼容旧引用 */
@@ -69,4 +70,43 @@ export function hasContent(data: ResumeData): {
     !awards &&
     !skills;
   return { education, experience, projects, campus, awards, skills, empty };
+}
+
+/** 解析照片实际展示形状：用户手动选的优先，其次用上传时自动识别的结果，默认方形 */
+export function resolvePhotoShape(
+  basics: Pick<Basics, 'photoShape' | 'photoAutoShape'>,
+): PhotoShape {
+  if (basics.photoShape === 'circle' || basics.photoShape === 'square') {
+    return basics.photoShape;
+  }
+  return basics.photoAutoShape === 'circle' ? 'circle' : 'square';
+}
+
+/** 简历模板通用照片组件：按形状渲染圆形 / 方形，圆形时自动裁成正方形避免变椭圆 */
+export function ResumePhoto({
+  basics,
+  height,
+  width,
+  className,
+}: {
+  basics: Basics;
+  height: number;
+  width: number;
+  className?: string;
+}) {
+  if (!basics.photo) return null;
+  const shape = resolvePhotoShape(basics);
+  const circle = shape === 'circle';
+  return (
+    <img
+      src={basics.photo}
+      alt="个人照片"
+      style={{ height, width: circle ? height : width }}
+      className={cn(
+        'shrink-0 border object-cover',
+        circle ? 'rounded-full' : 'rounded-md',
+        className,
+      )}
+    />
+  );
 }

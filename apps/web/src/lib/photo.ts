@@ -78,3 +78,53 @@ export async function compressAvatarFile(file: File): Promise<string> {
   ctx.drawImage(image, sx, sy, side, side, 0, 0, size, size);
   return canvas.toDataURL('image/jpeg', 0.86);
 }
+
+/**
+ * 自动识别上传的原始照片是「圆形头像」还是「方形 / 证件照」：
+ * - 宽高近似 1:1 且四角透明、中心不透明（透明圆形头像 PNG）→ circle
+ * - 其余（含常规一寸/两寸免冠照、普通方形照片）→ square
+ */
+export async function detectUploadedPhotoShape(file: File): Promise<'circle' | 'square'> {
+  try {
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result ?? ''));
+      reader.onerror = () => reject(new Error('读取图片失败'));
+      reader.readAsDataURL(file);
+    });
+    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('无法解析图片'));
+      img.src = dataUrl;
+    });
+    if (!image.width || !image.height) return 'square';
+
+    const ratio = Math.min(image.width, image.height) / Math.max(image.width, image.height);
+    if (ratio < 0.92) return 'square';
+
+    const size = 64;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return 'square';
+    ctx.drawImage(image, 0, 0, size, size);
+    const { data } = ctx.getImageData(0, 0, size, size);
+    const alphaAt = (x: number, y: number) => data[(y * size + x) * 4 + 3] ?? 0;
+    const corners = [
+      alphaAt(1, 1),
+      alphaAt(size - 2, 1),
+      alphaAt(1, size - 2),
+      alphaAt(size - 2, size - 2),
+    ];
+    const center = alphaAt(size >> 1, size >> 1);
+    const edgeOpaque = alphaAt(size >> 1, 1) > 180 && alphaAt(size >> 1, size - 2) > 180;
+    if (center > 180 && edgeOpaque && corners.every((alpha) => alpha < 32)) {
+      return 'circle';
+    }
+    return 'square';
+  } catch {
+    return 'square';
+  }
+}

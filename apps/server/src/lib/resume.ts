@@ -1,5 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import type { CampusItem, ExperienceItem, ProjectItem, ResumeData, ResumeTemplate } from '../types.js';
+import type {
+  CampusItem,
+  ExperienceItem,
+  PhotoShape,
+  PhotoShapeMode,
+  ProjectItem,
+  ResumeData,
+  ResumeTemplate,
+} from '../types.js';
 
 export function createId(prefix: string): string {
   return `${prefix}_${randomUUID()}`;
@@ -10,6 +18,8 @@ export function createDefaultResumeData(): ResumeData {
     basics: {
       name: '',
       photo: '',
+      photoShape: 'auto',
+      photoAutoShape: 'square',
       gender: '',
       jobTitle: '',
       phone: '',
@@ -76,6 +86,14 @@ function asArray(value: unknown): unknown[] {
 }
 
 /** 把前端传来的任意 JSON 收敛成稳定的简历结构，避免脏数据写进 db.json */
+export function normalizePhotoShape(value: unknown): PhotoShape {
+  return value === 'circle' ? 'circle' : 'square';
+}
+
+export function normalizePhotoShapeMode(value: unknown): PhotoShapeMode {
+  return value === 'circle' || value === 'square' ? value : 'auto';
+}
+
 export function normalizeResumeData(input: unknown): ResumeData {
   const raw = (input ?? {}) as Record<string, unknown>;
   const rawBasics = (raw.basics ?? {}) as Record<string, unknown>;
@@ -133,6 +151,8 @@ export function normalizeResumeData(input: unknown): ResumeData {
     basics: {
       name: asString(rawBasics.name),
       photo: asString(rawBasics.photo).slice(0, 4_000_000),
+      photoShape: normalizePhotoShapeMode(rawBasics.photoShape),
+      photoAutoShape: normalizePhotoShape(rawBasics.photoAutoShape),
       gender: asString(rawBasics.gender),
       jobTitle: asString(rawBasics.jobTitle),
       phone: asString(rawBasics.phone),

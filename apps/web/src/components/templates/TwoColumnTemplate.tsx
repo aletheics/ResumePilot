@@ -1,5 +1,5 @@
 import type { ResumeData } from '../../types/resume';
-import { contactList, formatRange, hasContent, intentList, useResumeAccent, withAlpha } from './shared';
+import { ResumePhoto, contactList, formatRange, hasContent, intentList, useResumeAccent, withAlpha } from './shared';
 
 function BulletList({ items }: { items: string[] }) {
   const list = items.filter((item) => item.trim());
@@ -60,13 +60,7 @@ export function TwoColumnTemplate({ data }: { data: ResumeData }) {
         style={{ backgroundColor: withAlpha(accent, '0F') }}
       >
         <div>
-          {basics.photo ? (
-            <img
-              src={basics.photo}
-              alt="个人照片"
-              className="mb-3 h-[116px] w-[87px] rounded-lg border border-neutral-200 object-cover"
-            />
-          ) : null}
+          <ResumePhoto basics={basics} height={116} width={87} className="mb-3 border-neutral-200" />
           <h1 className="text-[21px] leading-tight font-bold text-neutral-900">
             {basics.name || '你的姓名'}
           </h1>

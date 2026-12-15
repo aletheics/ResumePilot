@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ResumeData } from '../../types/resume';
-import { contactList, formatRange, hasContent, intentList, useResumeAccent, withAlpha } from './shared';
+import { ResumePhoto, contactList, formatRange, hasContent, intentList, useResumeAccent, withAlpha } from './shared';
 
 function BulletList({ items }: { items: string[] }) {
   const list = items.filter((item) => item.trim());
@@ -77,13 +77,7 @@ export function MonoTemplate({ data }: { data: ResumeData }) {
               <p key={item}>{item}</p>
             ))}
           </div>
-          {basics.photo ? (
-            <img
-              src={basics.photo}
-              alt="个人照片"
-              className="h-[100px] w-[75px] shrink-0 border border-neutral-900 object-cover grayscale"
-            />
-          ) : null}
+          <ResumePhoto basics={basics} height={100} width={75} className="border-neutral-900 grayscale" />
         </div>
       </header>
 

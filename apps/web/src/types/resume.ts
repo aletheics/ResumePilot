@@ -6,9 +6,16 @@ export interface PublicUser {
   createdAt?: string;
 }
 
+export type PhotoShape = 'circle' | 'square';
+export type PhotoShapeMode = 'auto' | PhotoShape;
+
 export interface Basics {
   name: string;
   photo: string;
+  /** 照片展示形状：auto 按上传原图自动识别，circle 圆形，square 方形 */
+  photoShape?: PhotoShapeMode;
+  /** 上传时自动识别出的原图形状（透明圆角方图 / 圆形图 → circle） */
+  photoAutoShape?: PhotoShape;
   gender: string;
   jobTitle: string;
   phone: string;

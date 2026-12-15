@@ -1,5 +1,5 @@
 import type { ResumeData } from '../../types/resume';
-import { contactList, formatRange, hasContent, intentList, useResumeAccent } from './shared';
+import { ResumePhoto, contactList, formatRange, hasContent, intentList, useResumeAccent } from './shared';
 
 function BulletList({ items }: { items: string[] }) {
   const list = items.filter((item) => item.trim());
@@ -59,13 +59,7 @@ export function ShenlanTemplate({ data }: { data: ResumeData }) {
         style={{ backgroundColor: accent }}
       >
         <div>
-          {basics.photo ? (
-            <img
-              src={basics.photo}
-              alt="个人照片"
-              className="mb-3 h-[116px] w-[87px] rounded-lg border-2 border-white/50 object-cover"
-            />
-          ) : null}
+          <ResumePhoto basics={basics} height={116} width={87} className="mb-3 border-2 border-white/50" />
           <h1 className="text-[26px] leading-tight font-bold tracking-wide">
             {basics.name || '你的姓名'}
           </h1>

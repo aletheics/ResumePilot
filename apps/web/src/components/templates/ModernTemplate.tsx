@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ResumeData } from '../../types/resume';
-import { contactList, formatRange, hasContent, intentList, useResumeAccent, withAlpha } from './shared';
+import { ResumePhoto, contactList, formatRange, hasContent, intentList, useResumeAccent, withAlpha } from './shared';
 
 function BulletList({ items }: { items: string[] }) {
   const list = items.filter((item) => item.trim());
@@ -70,13 +70,7 @@ export function ModernTemplate({ data }: { data: ResumeData }) {
             </p>
           ) : null}
         </div>
-        {basics.photo ? (
-          <img
-            src={basics.photo}
-            alt="个人照片"
-            className="h-[112px] w-[84px] shrink-0 rounded-md border border-neutral-200 object-cover"
-          />
-        ) : null}
+        <ResumePhoto basics={basics} height={112} width={84} className="border-neutral-200" />
       </header>
 
       {has.education ? (

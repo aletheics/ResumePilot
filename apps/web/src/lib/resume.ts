@@ -16,6 +16,8 @@ export function createEmptyResumeData(): ResumeData {
     basics: {
       name: '',
       photo: '',
+      photoShape: 'auto',
+      photoAutoShape: 'square',
       gender: '',
       jobTitle: '',
       phone: '',
@@ -224,7 +226,7 @@ export function applySuggestion(data: ResumeData, suggestion: AiSuggestion): Res
         const original = suggestion.original.trim();
         const matched = Object.entries(next.basics).find(
           ([key, value]) =>
-            key !== 'photo' &&
+            !key.startsWith('photo') &&
             typeof value === 'string' &&
             value.trim().length > 0 &&
             value.trim() === original,

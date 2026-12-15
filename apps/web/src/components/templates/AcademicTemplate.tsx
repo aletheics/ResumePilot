@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ResumeData } from '../../types/resume';
-import { contactList, formatRange, hasContent, intentList, useResumeAccent } from './shared';
+import { ResumePhoto, contactList, formatRange, hasContent, intentList, useResumeAccent } from './shared';
 
 function BulletList({ items }: { items: string[] }) {
   const list = items.filter((item) => item.trim());
@@ -47,13 +47,7 @@ export function AcademicTemplate({ data }: { data: ResumeData }) {
       ) : null}
 
       <header className="relative text-center">
-        {basics.photo ? (
-          <img
-            src={basics.photo}
-            alt="个人照片"
-            className="absolute top-0 right-0 h-[96px] w-[72px] rounded-sm border border-neutral-200 object-cover"
-          />
-        ) : null}
+        <ResumePhoto basics={basics} height={96} width={72} className="absolute top-0 right-0 border-neutral-200" />
         <h1 className="text-[26px] leading-tight font-bold tracking-[0.06em] text-neutral-900">
           {basics.name || '你的姓名'}
           {basics.gender ? (

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ResumeData } from '../../types/resume';
-import { contactList, formatRange, hasContent, intentList, useResumeAccent } from './shared';
+import { ResumePhoto, contactList, formatRange, hasContent, intentList, useResumeAccent } from './shared';
 
 function BulletList({ items, accent }: { items: string[]; accent: string }) {
   const list = items.filter((item) => item.trim());
@@ -74,13 +74,7 @@ export function JiangziTemplate({ data }: { data: ResumeData }) {
 
       <main className="flex min-w-0 flex-1 flex-col px-8 py-10">
         <header className="flex items-start gap-4">
-          {basics.photo ? (
-            <img
-              src={basics.photo}
-              alt="个人照片"
-              className="h-[112px] w-[84px] shrink-0 rounded-lg border border-neutral-200 object-cover"
-            />
-          ) : null}
+          <ResumePhoto basics={basics} height={112} width={84} className="border-neutral-200" />
           <div className="min-w-0 flex-1">
             <h1 className="font-serif text-[27px] leading-tight font-bold tracking-[0.01em] text-neutral-900">
               {basics.name || '你的姓名'}

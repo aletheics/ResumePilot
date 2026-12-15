@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ResumeData } from '../../types/resume';
-import { contactList, formatRange, hasContent, intentList, useResumeAccent, withAlpha } from './shared';
+import { ResumePhoto, contactList, formatRange, hasContent, intentList, useResumeAccent, withAlpha } from './shared';
 
 function BulletList({ items }: { items: string[] }) {
   const accent = useResumeAccent();
@@ -79,13 +79,7 @@ export function CampusTemplate({ data }: { data: ResumeData }) {
                 ))}
               </div>
             ) : null}
-            {basics.photo ? (
-              <img
-                src={basics.photo}
-                alt="个人照片"
-                className="h-[92px] w-[69px] shrink-0 rounded-md border border-white/70 object-cover"
-              />
-            ) : null}
+            <ResumePhoto basics={basics} height={92} width={69} className="border-white/70" />
           </div>
         </div>
       </header>

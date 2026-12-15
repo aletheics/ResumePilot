@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ResumeData } from '../../types/resume';
-import { contactList, formatRange, hasContent, intentList, useResumeAccent } from './shared';
+import { ResumePhoto, contactList, formatRange, hasContent, intentList, useResumeAccent } from './shared';
 
 const GOLD = '#C19F67';
 
@@ -95,13 +95,7 @@ export function JingpinTemplate({ data }: { data: ResumeData }) {
                 ))}
               </div>
             ) : null}
-            {basics.photo ? (
-              <img
-                src={basics.photo}
-                alt="个人照片"
-                className="h-[100px] w-[75px] shrink-0 rounded-sm border border-neutral-200 object-cover"
-              />
-            ) : null}
+            <ResumePhoto basics={basics} height={100} width={75} className="border-neutral-200" />
           </div>
         </div>
         <div className="mt-2 flex items-center gap-2">

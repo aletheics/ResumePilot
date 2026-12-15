@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ResumeData } from '../../types/resume';
-import { contactList, formatRange, hasContent, intentList, useResumeAccent } from './shared';
+import { ResumePhoto, contactList, formatRange, hasContent, intentList, useResumeAccent } from './shared';
 
 function BulletList({ items }: { items: string[] }) {
   const accent = useResumeAccent();
@@ -77,13 +77,7 @@ export function ClassicTemplate({ data }: { data: ResumeData }) {
                 ))}
               </div>
             ) : null}
-            {basics.photo ? (
-              <img
-                src={basics.photo}
-                alt="个人照片"
-                className="h-[100px] w-[75px] shrink-0 rounded-md border border-neutral-200 object-cover"
-              />
-            ) : null}
+            <ResumePhoto basics={basics} height={100} width={75} className="border-neutral-200" />
           </div>
         </div>
       </header>

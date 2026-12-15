@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ResumeData } from '../../types/resume';
-import { contactList, formatRange, hasContent, intentList, useResumeAccent } from './shared';
+import { ResumePhoto, contactList, formatRange, hasContent, intentList, useResumeAccent } from './shared';
 
 function BulletList({ items, accent }: { items: string[]; accent: string }) {
   const list = items.filter((item) => item.trim());
@@ -70,13 +70,7 @@ export function QinglanTemplate({ data }: { data: ResumeData }) {
             {basics.gender ? (
               <span className="text-[11px] text-neutral-500">{basics.gender}</span>
             ) : null}
-            {basics.photo ? (
-              <img
-                src={basics.photo}
-                alt="个人照片"
-                className="h-[92px] w-[69px] shrink-0 rounded-md border border-white/70 object-cover"
-              />
-            ) : null}
+            <ResumePhoto basics={basics} height={92} width={69} className="border-white/70" />
           </div>
         </div>
         {contacts.length > 0 ? (

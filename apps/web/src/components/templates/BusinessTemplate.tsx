@@ -1,5 +1,5 @@
 import type { ResumeData } from '../../types/resume';
-import { contactList, formatRange, hasContent, intentList, useResumeAccent } from './shared';
+import { ResumePhoto, contactList, formatRange, hasContent, intentList, useResumeAccent } from './shared';
 
 const SIDEBAR_BG = '#1D2E2C';
 
@@ -151,13 +151,7 @@ export function BusinessTemplate({ data }: { data: ResumeData }) {
         className="flex w-[30%] shrink-0 flex-col gap-5 px-6 py-9 text-white"
         style={{ backgroundColor: SIDEBAR_BG }}
       >
-        {basics.photo ? (
-          <img
-            src={basics.photo}
-            alt="个人照片"
-            className="h-[116px] w-[87px] rounded-lg border-2 border-white/50 object-cover"
-          />
-        ) : null}
+        <ResumePhoto basics={basics} height={116} width={87} className="border-2 border-white/50" />
         {contacts.length > 0 ? (
           <div>
             <SideHeading>联系方式</SideHeading>
