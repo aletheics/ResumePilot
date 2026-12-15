@@ -57,14 +57,69 @@ const SECTION_VALUES: SuggestionSection[] = [
   'skills',
 ];
 
+const BASIC_FIELD_ALIASES: Record<string, string> = {
+  availability: 'availability',
+  到岗时间: 'availability',
+  到岗: 'availability',
+  实习时长: 'availability',
+  实习时间: 'availability',
+  arrivaltime: 'availability',
+  'arrival time': 'availability',
+  expectedcity: 'expectedCity',
+  期望城市: 'expectedCity',
+  意向城市: 'expectedCity',
+  expectedsalary: 'expectedSalary',
+  期望薪资: 'expectedSalary',
+  期望薪酬: 'expectedSalary',
+  jobtitle: 'jobTitle',
+  求职意向: 'jobTitle',
+  目标岗位: 'jobTitle',
+  phone: 'phone',
+  手机: 'phone',
+  手机号: 'phone',
+  电话: 'phone',
+  email: 'email',
+  邮箱: 'email',
+  wechat: 'wechat',
+  微信: 'wechat',
+  city: 'city',
+  现居城市: 'city',
+  所在城市: 'city',
+  name: 'name',
+  姓名: 'name',
+  gender: 'gender',
+  性别: 'gender',
+  github: 'github',
+  website: 'website',
+  个人网站: 'website',
+  作品集: 'website',
+  summary: 'summary',
+  自我评价: 'summary',
+  个人简介: 'summary',
+  简介: 'summary',
+  总结: 'summary',
+};
+
+function normalizeBasicsField(field: string): string | null {
+  const key = field.trim();
+  if (BASIC_FIELD_ALIASES[key]) return BASIC_FIELD_ALIASES[key]!;
+  const lower = key.toLowerCase();
+  if (BASIC_FIELD_ALIASES[lower]) return BASIC_FIELD_ALIASES[lower]!;
+  return null;
+}
+
 function coerceSuggestion(raw: unknown, index: number): AiSuggestion | null {
   if (!raw || typeof raw !== 'object') return null;
   const item = raw as Record<string, unknown>;
   const section = item.section as SuggestionSection;
   if (!SECTION_VALUES.includes(section)) return null;
 
+  const rawField = typeof item.field === 'string' ? item.field.trim() : 'summary';
+  const field = section === 'basics' ? normalizeBasicsField(rawField) ?? rawField : rawField;
   const rewritten = typeof item.rewritten === 'string' ? item.rewritten.trim() : '';
-  if (!rewritten) return null;
+  // 允许清空自我评价（rewritten 为空字符串）
+  const isClearSummary = section === 'basics' && field === 'summary' && rewritten === '';
+  if (!rewritten && !isClearSummary) return null;
 
   const numericIndex = Number(item.index);
 
@@ -72,7 +127,7 @@ function coerceSuggestion(raw: unknown, index: number): AiSuggestion | null {
     id: `sug_${index}_${Date.now().toString(36)}`,
     section,
     targetId: typeof item.targetId === 'string' ? item.targetId : undefined,
-    field: typeof item.field === 'string' ? item.field : 'summary',
+    field,
     index: Number.isInteger(numericIndex) && numericIndex >= 0 ? numericIndex : undefined,
     original: typeof item.original === 'string' ? item.original : '',
     rewritten,
@@ -427,6 +482,27 @@ function resolveSuggestionTargets(data: ResumeData, suggestions: AiSuggestion[])
     let targetId = suggestion.targetId;
     let index = suggestion.index;
 
+    if (suggestion.section === 'basics') {
+      const normalized = normalizeBasicsField(suggestion.field);
+      if (normalized) return { ...suggestion, field: normalized };
+      // 字段名无法识别时，按原文匹配到当前基本信息字段
+      const matched = Object.entries(data.basics).find(
+        ([key, value]) =>
+          key !== 'photo' &&
+          typeof value === 'string' &&
+          value.trim().length > 0 &&
+          value.trim() === original,
+      );
+      if (matched) return { ...suggestion, field: matched[0] };
+      if (original && norm(data.basics.summary) === original) {
+        return { ...suggestion, field: 'summary' };
+      }
+      if (/summary|自我|简介|总结/i.test(suggestion.field)) {
+        return { ...suggestion, field: 'summary' };
+      }
+      return suggestion;
+    }
+
     if (suggestion.section === 'education') {
       if (!targetId || !data.education.some((item) => item.id === targetId)) {
         const hit = data.education.find(
@@ -566,6 +642,89 @@ function strengthenVerb(text: string): string {
   return trimmed.replace(/^(负责|参与|协助|帮助|配合|完成)/, '主导');
 }
 
+const BASIC_FIELD_RULES: Array<{
+  field: keyof ResumeData['basics'];
+  label: string;
+  pattern: RegExp;
+}> = [
+  { field: 'availability', label: '到岗时间', pattern: /到岗时间|到岗|实习时长|实习时间|可实习|入职时间/ },
+  { field: 'expectedCity', label: '期望城市', pattern: /期望城市|意向城市|工作城市|期望地点/ },
+  { field: 'expectedSalary', label: '期望薪资', pattern: /期望薪资|期望薪酬|薪资要求|期望工资/ },
+  { field: 'jobTitle', label: '求职意向', pattern: /求职意向|目标岗位|应聘岗位|意向岗位/ },
+  { field: 'phone', label: '手机号', pattern: /手机号|手机号码|手机|联系电话/ },
+  { field: 'email', label: '邮箱', pattern: /邮箱|电子邮件/ },
+  { field: 'wechat', label: '微信', pattern: /微信号|微信/ },
+  { field: 'city', label: '现居城市', pattern: /现居城市|所在城市|现居地|现居/ },
+  { field: 'name', label: '姓名', pattern: /姓名|名字/ },
+  { field: 'gender', label: '性别', pattern: /性别/ },
+  { field: 'github', label: 'GitHub', pattern: /github/i },
+  { field: 'website', label: '个人网站', pattern: /个人网站|作品集/ },
+];
+
+const ASSIGN_VERB_PATTERN =
+  /^(?:改为|改成|改到|修改为|修改成|更新为|更新成|换成|换为|设为|设置为|调整为|调整成|更改为|更改成|变成|变为|写成|写为|填为|填成|变更为|是|为)\s*/;
+
+function cleanAssignedValue(raw: string): string {
+  return raw
+    .replace(/^[“"'「『]+/, '')
+    .replace(/[”"'」』\s]+$/g, '')
+    .trim();
+}
+
+/**
+ * 从用户指令中确定性识别「把到岗时间改成 1 年」「清空自我评价」这类结构化修改。
+ * 不论是否配置了大模型都会执行，保证直接改模式下用户的明确要求能落到正确字段。
+ */
+export function detectStructuredChanges(data: ResumeData, instruction: string): AiSuggestion[] {
+  const text = instruction.trim();
+  if (!text) return [];
+  const results: AiSuggestion[] = [];
+  const now = Date.now().toString(36);
+
+  // 清空自我评价（支持「清空自我评价」「把自我评价里的重复内容删掉」等说法）
+  const clearSummary =
+    /(清空|清除|删掉|删除|去掉|移除|不要).{0,8}(自我评价|个人简介|个人总结|简介|总结)/.test(text) ||
+    /(自我评价|个人简介|个人总结|简介|总结).{0,8}(清空|清除|删掉|删除|去掉|移除)/.test(text);
+  if (clearSummary && data.basics.summary.trim()) {
+    results.push({
+      id: `sug_det_summary_${now}`,
+      section: 'basics',
+      field: 'summary',
+      original: data.basics.summary,
+      rewritten: '',
+      reason: '按你的要求清空自我评价',
+      priority: 'high',
+    });
+  }
+
+  for (const rule of BASIC_FIELD_RULES) {
+    const matched = rule.pattern.exec(text);
+    if (!matched) continue;
+    const after = text.slice(matched.index + matched[0].length);
+    let rest = after.replace(/^[\s：:，,、]+/, '');
+    rest = rest.replace(ASSIGN_VERB_PATTERN, '');
+    rest = rest.replace(/^[\s：:]+/, '');
+    const value = cleanAssignedValue((rest.split(/[，。；;,!.?\n]/)[0] ?? ''));
+    if (!value || value.length > 60) continue;
+    // 过滤疑问 / 评价性语句，避免把「我的到岗时间合适吗」当成修改值
+    if (/[?？]|吗|呢|是否|怎么|如何|合适|可以|不行|好不好/.test(value)) continue;
+
+    const current = String(data.basics[rule.field] ?? '');
+    if (current.trim() === value) continue;
+    results.push({
+      id: `sug_det_${rule.field}_${now}_${results.length}`,
+      section: 'basics',
+      field: rule.field,
+      original: current,
+      rewritten: value,
+      reason: `按你的要求修改基本信息中的「${rule.label}」`,
+      priority: 'high',
+    });
+  }
+
+  return results;
+}
+
 /** 未配置 AI Key 时的本地规则版 AI 助手 */
 export function buildMockRewrite(
   data: ResumeData,
@@ -599,63 +758,17 @@ export function buildMockRewrite(
     };
   }
 
-  // 先识别「把到岗时间改成 1 年」这类对基本信息字段的直接修改，避免误改到自我评价
-  const BASIC_FIELD_RULES: Array<{
-    field: keyof ResumeData['basics'];
-    label: string;
-    pattern: RegExp;
-  }> = [
-    { field: 'availability', label: '到岗时间', pattern: /到岗时间|到岗|实习时长|实习时间|可实习|入职时间/ },
-    { field: 'expectedCity', label: '期望城市', pattern: /期望城市|意向城市|工作城市|期望地点/ },
-    { field: 'expectedSalary', label: '期望薪资', pattern: /期望薪资|期望薪酬|薪资要求|期望工资/ },
-    { field: 'jobTitle', label: '求职意向', pattern: /求职意向|目标岗位|应聘岗位|意向岗位/ },
-    { field: 'phone', label: '手机号', pattern: /手机号|手机号码|手机|联系电话/ },
-    { field: 'email', label: '邮箱', pattern: /邮箱|电子邮件/ },
-    { field: 'wechat', label: '微信', pattern: /微信号|微信/ },
-    { field: 'city', label: '现居城市', pattern: /现居城市|所在城市|现居地|现居/ },
-    { field: 'name', label: '姓名', pattern: /姓名|名字/ },
-    { field: 'gender', label: '性别', pattern: /性别/ },
-    { field: 'github', label: 'GitHub', pattern: /github/i },
-    { field: 'website', label: '个人网站', pattern: /个人网站|作品集/ },
-  ];
-
-  const extractAssignedValue = (instructionText: string): string | null => {
-    const explicit = instructionText.match(
-      /(?:改为|改成|修改为|更新为|换成|设为|设置为|写为|填为|变更为)\s*[“"'「『]?([^，。；;,!.?\n]+)/,
-    );
-    if (explicit?.[1]) {
-      return explicit[1].replace(/[”"'」』]+$/g, '').trim();
-    }
-    return null;
-  };
-
-  const structuredSuggestions: AiSuggestion[] = [];
-  for (const rule of BASIC_FIELD_RULES) {
-    if (!rule.pattern.test(text)) continue;
-    const value = extractAssignedValue(text);
-    if (!value) continue;
-    const current = String(data.basics[rule.field] ?? '');
-    // 补充：如果用户只说数字（如 1年），直接使用；其他内容保留原样
-    structuredSuggestions.push({
-      id: `sug_mock_field_${rule.field}_${Date.now().toString(36)}`,
-      section: 'basics',
-      field: rule.field,
-      original: current,
-      rewritten: value,
-      reason: `按你的要求修改基本信息中的「${rule.label}」`,
-      priority: 'high',
-    });
-  }
-
+  const structuredSuggestions = detectStructuredChanges(data, text);
   if (structuredSuggestions.length > 0) {
     const changes = structuredSuggestions
       .map((item) => {
+        if (item.field === 'summary' && !item.rewritten) return '清空自我评价';
         const rule = BASIC_FIELD_RULES.find((r) => r.field === item.field);
         return `${rule?.label ?? item.field} → ${item.rewritten}`;
       })
       .join('，');
     return {
-      reply: `已按你的要求修改基本信息：${changes}`,
+      reply: `已按你的要求修改：${changes}`,
       suggestions: structuredSuggestions,
       provider: 'mock',
       notice: '当前为本地规则改写；到「AI 优化」页的 AI 设置中填写 API Key 即可启用大模型改写。',

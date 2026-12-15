@@ -174,12 +174,73 @@ export function applySuggestion(data: ResumeData, suggestion: AiSuggestion): Res
         'website',
         'summary',
       ] as const;
-      const field = (suggestion.field || 'summary') as (typeof basicsFields)[number];
-      if ((basicsFields as readonly string[]).includes(field) && field !== 'photo') {
-        (next.basics as unknown as Record<string, string>)[field] = suggestion.rewritten;
-      } else {
-        next.basics.summary = suggestion.rewritten;
+      const fieldAliases: Record<string, string> = {
+        availability: 'availability',
+        到岗时间: 'availability',
+        到岗: 'availability',
+        实习时长: 'availability',
+        实习时间: 'availability',
+        arrivaltime: 'availability',
+        'arrival time': 'availability',
+        expectedcity: 'expectedCity',
+        期望城市: 'expectedCity',
+        意向城市: 'expectedCity',
+        expectedsalary: 'expectedSalary',
+        期望薪资: 'expectedSalary',
+        期望薪酬: 'expectedSalary',
+        jobtitle: 'jobTitle',
+        求职意向: 'jobTitle',
+        目标岗位: 'jobTitle',
+        phone: 'phone',
+        手机: 'phone',
+        手机号: 'phone',
+        电话: 'phone',
+        email: 'email',
+        邮箱: 'email',
+        wechat: 'wechat',
+        微信: 'wechat',
+        city: 'city',
+        现居城市: 'city',
+        所在城市: 'city',
+        name: 'name',
+        姓名: 'name',
+        gender: 'gender',
+        性别: 'gender',
+        github: 'github',
+        website: 'website',
+        个人网站: 'website',
+        作品集: 'website',
+        summary: 'summary',
+        自我评价: 'summary',
+        个人简介: 'summary',
+        简介: 'summary',
+        总结: 'summary',
+      };
+      const rawField = (suggestion.field || 'summary').trim();
+      let field: string = fieldAliases[rawField] ?? fieldAliases[rawField.toLowerCase()] ?? rawField;
+
+      if (!(basicsFields as readonly string[]).includes(field) || field === 'photo') {
+        // 字段名无法识别时，先按原文匹配当前已有的基本信息字段，避免误写进自我评价
+        const original = suggestion.original.trim();
+        const matched = Object.entries(next.basics).find(
+          ([key, value]) =>
+            key !== 'photo' &&
+            typeof value === 'string' &&
+            value.trim().length > 0 &&
+            value.trim() === original,
+        );
+        if (matched) {
+          field = matched[0];
+        } else if (original && next.basics.summary.trim() === original) {
+          field = 'summary';
+        } else if (/summary|自我|简介|总结/i.test(rawField)) {
+          field = 'summary';
+        } else {
+          return null;
+        }
       }
+
+      (next.basics as unknown as Record<string, string>)[field] = suggestion.rewritten;
       return next;
     }
     case 'education': {

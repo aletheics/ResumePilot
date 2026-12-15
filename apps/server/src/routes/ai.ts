@@ -6,6 +6,7 @@ import {
   buildMockAnalysis,
   buildMockCoverLetter,
   buildMockRewrite,
+  detectStructuredChanges,
   draftCoverLetterWithAiProvider,
   rewriteWithAiProvider,
 } from '../lib/ai.js';
@@ -74,10 +75,25 @@ router.post('/assistant', async (req, res, next) => {
     const db = await readDb();
     const settings = db.aiSettings.find((item) => item.userId === req.userId);
     const options = { askQuestions, templateText, templateImage, answers };
+    const deterministic = askQuestions ? [] : detectStructuredChanges(data, instruction);
 
     if (settings?.apiKey) {
       try {
         const result = await rewriteWithAiProvider(settings, data, instruction, targetJob, options);
+        if (deterministic.length > 0) {
+          const touchedFields = new Set(deterministic.map((item) => item.field));
+          const restSuggestions = result.suggestions.filter(
+            (item) => !(item.section === 'basics' && touchedFields.has(item.field)),
+          );
+          const changedLabels = deterministic
+            .map((item) => (item.field === 'summary' && !item.rewritten ? '清空自我评价' : item.rewritten))
+            .join('、');
+          return res.json({
+            ...result,
+            reply: `${result.reply}（已同步修改：${changedLabels}）`,
+            suggestions: [...deterministic, ...restSuggestions],
+          });
+        }
         return res.json(result);
       } catch (error) {
         const result: AssistantResult = {
