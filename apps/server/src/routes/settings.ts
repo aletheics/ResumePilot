@@ -8,7 +8,7 @@ const router = Router();
 router.use(requireAuth);
 
 const DEFAULT_BASE_URL = 'https://api.openai.com/v1';
-const DEFAULT_MODEL = 'gpt-4o-mini';
+const DEFAULT_MODEL = '';
 
 function maskKey(apiKey: string): string {
   if (!apiKey) return '';
@@ -41,6 +41,9 @@ router.put('/ai', async (req, res, next) => {
 
     if (!/^https?:\/\//.test(baseUrl)) {
       return res.status(400).json({ error: 'Base URL 需要以 http:// 或 https:// 开头' });
+    }
+    if (!model) {
+      return res.status(400).json({ error: '请选择或填写模型名称' });
     }
 
     const saved = await mutateDb((db) => {

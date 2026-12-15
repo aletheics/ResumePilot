@@ -96,7 +96,8 @@ const PROVIDERS: ProviderPreset[] = [
     id: 'openai',
     name: 'OpenAI',
     baseUrl: 'https://api.openai.com/v1',
-    models: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini', 'gpt-4.1'],
+    // 不写死模型名：填写 API Key 后通过「从接口获取模型列表」自动拉取，或手动输入
+    models: [],
     hint: 'OpenAI 官方接口',
   },
   {
@@ -295,14 +296,15 @@ export function AiOptimizePage() {
 
   function openSettings() {
     const savedBase = settings?.baseUrl || PROVIDERS[0].baseUrl;
-    const savedModel = settings?.model || PROVIDERS[0].models[0];
+    const savedModel = settings?.model ?? '';
     const pid = detectProviderId(savedBase);
     const preset = PROVIDERS.find((item) => item.id === pid);
+    const presetModels = preset && preset.id !== 'custom' ? preset.models : [];
     setProviderId(preset && preset.id !== 'custom' ? preset.id : 'custom');
     setDraftBaseUrl(savedBase);
-    setDraftModel(savedModel);
+    setDraftModel(savedModel || presetModels[0] || '');
     setDraftApiKey('');
-    setAvailableModels(preset && preset.id !== 'custom' ? preset.models : []);
+    setAvailableModels(presetModels);
     setTestStatus(null);
     setSettingsOpen(true);
   }
@@ -893,7 +895,7 @@ export function AiOptimizePage() {
                   setDraftModel(event.target.value);
                   setTestStatus(null);
                 }}
-                placeholder="选择或输入模型名称，例如 deepseek-chat"
+                placeholder="输入 API Key 后从接口获取，或手动填写模型名称"
               />
               <datalist id="ai-model-options">
                 {modelOptions.map((name) => (
