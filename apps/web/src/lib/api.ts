@@ -5,6 +5,7 @@ import type {
   ApplicationStage,
   AssistantMode,
   AssistantResult,
+  ParsedTemplateFile,
   CoverLetterDraftResult,
   CoverLetterItem,
   PublicUser,
@@ -176,8 +177,15 @@ export const api = {
     targetJob?: string;
     mode?: AssistantMode;
     templateText?: string;
+    templateImage?: string;
     answers?: string;
   }) => request<AssistantResult>('/ai/assistant', { method: 'POST', body: JSON.stringify(input) }),
+
+  parseTemplateFile: (input: { fileName: string; mimeType: string; dataBase64: string }) =>
+    request<ParsedTemplateFile>('/ai/template-parse', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
 
   listLetters: () => request<{ items: CoverLetterItem[] }>('/letters'),
 

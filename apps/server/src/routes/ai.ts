@@ -10,6 +10,7 @@ import {
   rewriteWithAiProvider,
 } from '../lib/ai.js';
 import { normalizeResumeData } from '../lib/resume.js';
+import { parseTemplateFile, TemplateParseError } from '../lib/template-file.js';
 import type { AnalyzeResult, AssistantResult, CoverLetterDraftResult } from '../types.js';
 
 const router = Router();
@@ -62,13 +63,17 @@ router.post('/assistant', async (req, res, next) => {
     const targetJob = String(req.body?.targetJob ?? '').trim();
     const modeRaw = String(req.body?.mode ?? 'suggest');
     const mode = modeRaw === 'auto' || modeRaw === 'ask' ? modeRaw : 'suggest';
-    const templateText = String(req.body?.templateText ?? '').trim().slice(0, 4000);
+    const templateText = String(req.body?.templateText ?? '').trim().slice(0, 6000);
+    const templateImageRaw = String(req.body?.templateImage ?? '').trim();
+    const templateImage = templateImageRaw.startsWith('data:image/')
+      ? templateImageRaw.slice(0, 12 * 1024 * 1024)
+      : '';
     const answers = String(req.body?.answers ?? '').trim().slice(0, 2000);
     const askQuestions = mode === 'ask' && !answers;
     const data = normalizeResumeData(req.body?.resume);
     const db = await readDb();
     const settings = db.aiSettings.find((item) => item.userId === req.userId);
-    const options = { askQuestions, templateText, answers };
+    const options = { askQuestions, templateText, templateImage, answers };
 
     if (settings?.apiKey) {
       try {
@@ -115,6 +120,24 @@ router.post('/cover-letter', async (req, res, next) => {
     }
     return res.json(buildMockCoverLetter(data, input));
   } catch (error) {
+    return next(error);
+  }
+});
+
+router.post('/template-parse', async (req, res, next) => {
+  try {
+    const fileName = String(req.body?.fileName ?? '');
+    const mimeType = String(req.body?.mimeType ?? '');
+    const dataBase64 = String(req.body?.dataBase64 ?? '');
+    if (!dataBase64) {
+      return res.status(400).json({ error: '请选择要上传的模板文件' });
+    }
+    const parsed = await parseTemplateFile({ fileName, mimeType, dataBase64 });
+    return res.json(parsed);
+  } catch (error) {
+    if (error instanceof TemplateParseError) {
+      return res.status(400).json({ error: error.message });
+    }
     return next(error);
   }
 });

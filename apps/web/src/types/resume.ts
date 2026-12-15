@@ -148,6 +148,15 @@ export interface AssistantResult {
   notice?: string;
 }
 
+export interface ParsedTemplateFile {
+  kind: 'text' | 'image';
+  fileName: string;
+  mimeType: string;
+  text?: string;
+  dataUrl?: string;
+  note?: string;
+}
+
 export interface CoverLetterItem {
   id: string;
   userId: string;

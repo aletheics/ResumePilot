@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   Bot,
   Check,
@@ -7,7 +7,9 @@ import {
   Loader2,
   MessageCircle,
   Sparkles,
+  Upload,
   Wand2,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -98,7 +100,11 @@ export function AssistantPanel({
   const [mode, setMode] = useState<AssistantMode>('auto');
   const [instruction, setInstruction] = useState('');
   const [templateText, setTemplateText] = useState('');
+  const [templateImage, setTemplateImage] = useState('');
+  const [templateFileName, setTemplateFileName] = useState('');
+  const [templateParsing, setTemplateParsing] = useState(false);
   const [showTemplate, setShowTemplate] = useState(false);
+  const templateFileRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AssistantResult | null>(null);
   const [appliedIds, setAppliedIds] = useState<string[]>([]);
@@ -150,6 +156,7 @@ export function AssistantPanel({
         targetJob,
         mode,
         templateText: templateText.trim() || undefined,
+        templateImage: templateImage.trim() || undefined,
         answers: options.answers?.trim() || undefined,
       });
 
@@ -175,6 +182,54 @@ export function AssistantPanel({
     } finally {
       setBusy(false);
     }
+  }
+
+  function readFileAsDataUrl(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result ?? ''));
+      reader.onerror = () => reject(new Error('read error'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleTemplateFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('模板文件不能超过 10MB');
+      return;
+    }
+    setTemplateParsing(true);
+    try {
+      const dataBase64 = await readFileAsDataUrl(file);
+      const parsed = await api.parseTemplateFile({
+        fileName: file.name,
+        mimeType: file.type,
+        dataBase64,
+      });
+      setTemplateFileName(parsed.fileName);
+      if (parsed.kind === 'text') {
+        setTemplateText(parsed.text ?? '');
+        setTemplateImage('');
+        toast.success(`已读取「${parsed.fileName}」的模板内容`);
+      } else {
+        setTemplateImage(parsed.dataUrl ?? '');
+        toast.success('已上传模板图片，将交给支持视觉的大模型读取');
+      }
+      if (parsed.note) toast.info(parsed.note);
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : '模板文件解析失败');
+    } finally {
+      setTemplateParsing(false);
+    }
+  }
+
+  function clearTemplateFile() {
+    setTemplateFileName('');
+    setTemplateText('');
+    setTemplateImage('');
   }
 
   function handleAsk(event: FormEvent) {
@@ -275,20 +330,69 @@ export function AssistantPanel({
         />
 
         <div>
-          <button
-            type="button"
-            onClick={() => setShowTemplate((prev) => !prev)}
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-primary"
-          >
-            <FileText className="size-3.5" />
-            {showTemplate ? '收起参考模板 / 格式要求' : '参考模板 / 格式要求（可选）'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowTemplate((prev) => !prev)}
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-primary"
+            >
+              <FileText className="size-3.5" />
+              {showTemplate ? '收起参考模板 / 格式要求' : '参考模板 / 格式要求（可选）'}
+            </button>
+            <input
+              ref={templateFileRef}
+              type="file"
+              accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,.pdf,.docx,.doc,.txt,.md,.markdown,.json,.csv,.html,.htm"
+              className="hidden"
+              onChange={(event) => void handleTemplateFile(event)}
+            />
+            <button
+              type="button"
+              disabled={templateParsing}
+              onClick={() => templateFileRef.current?.click()}
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-primary transition-colors hover:border-primary/40 hover:bg-brand-soft disabled:opacity-60"
+            >
+              {templateParsing ? (
+                <Loader2 className="size-3 animate-spin" />
+              ) : (
+                <Upload className="size-3" />
+              )}
+              {templateParsing ? '解析中…' : '上传模板文件'}
+            </button>
+          </div>
+
+          {templateFileName ? (
+            <div className="mt-2 flex items-center gap-2 rounded-xl border border-border bg-secondary/60 px-2.5 py-2 text-[11px] text-muted-foreground">
+              {templateImage ? (
+                <img
+                  src={templateImage}
+                  alt="模板图片预览"
+                  className="h-12 w-16 shrink-0 rounded-md object-cover"
+                />
+              ) : (
+                <FileText className="size-4 shrink-0 text-primary" />
+              )}
+              <span className="min-w-0 flex-1 truncate">
+                已上传：{templateFileName}
+                {templateImage ? '（图片模板，需视觉模型）' : '（已提取文字，可继续编辑）'}
+              </span>
+              <button
+                type="button"
+                onClick={clearTemplateFile}
+                aria-label="移除模板文件"
+                className="flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-destructive"
+              >
+                <X className="size-3.5" />
+              </button>
+            </div>
+          ) : null}
+
           {showTemplate ? (
             <Textarea
               value={templateText}
               onChange={(event) => setTemplateText(event.target.value)}
               rows={4}
-              placeholder="粘贴你想要的模板结构、示例简历或格式要求，AI 会参考它改写你的真实经历，不会编造内容"
+              placeholder="也可直接粘贴模板结构 / 要求；支持上传图片（PNG/JPG/WebP）、PDF、Word(.docx)、TXT/MD/JSON/CSV，AI 会参考模板改写你的真实经历，不会编造内容"
               className="mt-2 resize-y bg-card text-xs leading-relaxed"
               aria-label="参考模板或格式要求"
             />
@@ -297,7 +401,7 @@ export function AssistantPanel({
 
         <Button
           type="submit"
-          disabled={loading || answersLoading}
+          disabled={loading || answersLoading || templateParsing}
           className="h-9 w-full rounded-full bg-gradient-cta text-[13px] font-medium text-white shadow-cta hover:brightness-[1.04]"
         >
           {loading ? <Loader2 className="size-4 animate-spin" /> : <currentMode.icon className="size-4" />}

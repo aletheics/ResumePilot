@@ -119,7 +119,10 @@ function chatEndpoint(baseUrl: string): string {
  */
 async function requestChatCompletion(
   settings: Pick<AiSettingsRecord, 'baseUrl' | 'model' | 'apiKey'>,
-  messages: Array<{ role: 'system' | 'user'; content: string }>,
+  messages: Array<{
+    role: 'system' | 'user';
+    content: string | Array<Record<string, unknown>>;
+  }>,
   options: { json?: boolean; temperature?: number } = {},
 ): Promise<string> {
   const endpoint = chatEndpoint(settings.baseUrl);
@@ -404,7 +407,8 @@ const ASSISTANT_PROMPT = `你是 ResumePilot 的 AI 改简历助手，面向中�
 2. 每条 suggestion 必须能直接替换原文（original 与简历对应字段保持一致）；
 3. 给出 1-4 条与指令最相关的建议，按 priority 排序；
 4. 中文简历风格：强动词开头（主导 / 搭建 / 优化 / 设计），避免「负责」「参与」开头，突出结果与数据；
-5. reply 用一句中文说明改了什么，自然友好。`;
+5. reply 用一句中文说明改了什么，自然友好；
+6. 如果用户提供了参考模板（文字或图片），请先理解它的结构、措辞与格式，参考其风格改写简历中的真实内容，但不得照搬模板中不属于用户的事实，也不得编造。`;
 
 const ASSISTANT_ASK_PROMPT = `你是 ResumePilot 的 AI 改简历助手，面向中国大学生校招与实习求职。
 用户想修改简历，但需求还不够具体。在动手改写前，请先向用户提出 2-3 个简短、具体的中文澄清问题，
@@ -480,6 +484,7 @@ export async function rewriteWithAiProvider(
   options: {
     askQuestions?: boolean;
     templateText?: string;
+    templateImage?: string;
     answers?: string;
   } = {},
 ): Promise<AssistantResult> {
@@ -494,16 +499,30 @@ export async function rewriteWithAiProvider(
         '请参考它的结构、措辞或格式来改写，但只能使用简历中已有的真实经历与信息，不得编造事实。',
     );
   }
+  if (options.templateImage?.trim()) {
+    extraParts.push(
+      '【用户上传了参考模板图片】请先识别图片中的简历结构、措辞与格式，参考其风格改写【简历 JSON】中的真实内容，不得编造用户没有的经历。',
+    );
+  }
   if (options.answers?.trim()) {
     extraParts.push(`【用户对澄清问题的回答】\n${options.answers.trim()}`);
   }
   extraParts.push(`【简历 JSON】\n${JSON.stringify(data, null, 2)}`);
 
+  const userText = extraParts.join('\n\n');
+  const userContent =
+    options.templateImage?.trim() && !options.askQuestions
+      ? [
+          { type: 'text', text: userText },
+          { type: 'image_url', image_url: { url: options.templateImage.trim() } },
+        ]
+      : userText;
+
   const content = await requestChatCompletion(
     settings,
     [
       { role: 'system', content: systemPrompt },
-      { role: 'user', content: extraParts.join('\n\n') },
+      { role: 'user', content: userContent },
     ],
     { json: true, temperature: 0.4 },
   );
@@ -551,7 +570,12 @@ export function buildMockRewrite(
   data: ResumeData,
   instruction: string,
   targetJob = '',
-  options: { askQuestions?: boolean; templateText?: string; answers?: string } = {},
+  options: {
+    askQuestions?: boolean;
+    templateText?: string;
+    templateImage?: string;
+    answers?: string;
+  } = {},
 ): AssistantResult {
   const text = instruction.trim();
 
@@ -699,15 +723,20 @@ export function buildMockRewrite(
     );
   }
 
-  const templateHint = options.templateText?.trim()
-    ? '（已参考你提供的模板 / 要求）'
-    : '';
+  const templateHint =
+    options.templateText?.trim() || options.templateImage?.trim()
+      ? '（已收到你提供的参考模板）'
+      : '';
   const answerHint = options.answers?.trim() ? '（已结合你的回答）' : '';
   return {
     reply: `已按你的要求「${text.slice(0, 36)}${text.length > 36 ? '…' : ''}」${templateHint}${answerHint}整理了 ${suggestions.length} 条改写建议（本地规则模式；配置 AI Key 后可获得更自然的对话式改写）。`,
     suggestions,
     provider: 'mock',
-    notice: '当前为本地规则改写；到「AI 优化」页的 AI 设置中填写 API Key 即可启用大模型改写。',
+    notice:
+      '当前为本地规则改写；到「AI 优化」页的 AI 设置中填写 API Key 即可启用大模型改写。' +
+      (options.templateImage?.trim() && !options.templateText?.trim()
+        ? ' 已收到模板图片，但本地规则模式无法识别图片内容，请配置支持视觉的模型（如 GPT-4o、qwen-vl、GLM-4V）或把模板文字粘贴到参考模板中。'
+        : ''),
   };
 }
 
