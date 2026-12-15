@@ -1,0 +1,57 @@
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { api, getToken, setToken } from '../lib/api';
+import type { PublicUser } from '../types/resume';
+import { AuthContext, type AuthState } from './context';
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<PublicUser | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function restoreSession() {
+      if (!getToken()) {
+        setLoading(false);
+        return;
+      }
+      try {
+        const result = await api.me();
+        if (!cancelled) setUser(result.user);
+      } catch {
+        setToken(null);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    void restoreSession();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const login = useCallback(async (email: string, password: string) => {
+    const result = await api.login({ email, password });
+    setToken(result.token);
+    setUser(result.user);
+  }, []);
+
+  const register = useCallback(async (name: string, email: string, password: string) => {
+    const result = await api.register({ name, email, password });
+    setToken(result.token);
+    setUser(result.user);
+  }, []);
+
+  const logout = useCallback(() => {
+    setToken(null);
+    setUser(null);
+  }, []);
+
+  const value = useMemo<AuthState>(
+    () => ({ user, loading, login, register, logout }),
+    [user, loading, login, register, logout],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}

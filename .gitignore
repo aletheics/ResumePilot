@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.env.*
+!.env.example
+
+# 本地 JSON 数据库（运行时生成，不入库）
+apps/server/data/db.json
+apps/server/data/*.tmp
+
+*.log
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

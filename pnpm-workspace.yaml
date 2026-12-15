@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+
+# 允许 esbuild 执行安装脚本（Vite 依赖它的原生二进制）
+allowBuilds:
+  esbuild: true

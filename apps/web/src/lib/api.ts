@@ -1,0 +1,102 @@
+import type {
+  AiSettingsView,
+  AnalyzeResult,
+  PublicUser,
+  Resume,
+  ResumeData,
+  ResumeSummary,
+  TemplateId,
+} from '../types/resume';
+
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
+const TOKEN_KEY = 'resumepilot.token';
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+export function getToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token: string | null): void {
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  if (init.body) headers.set('Content-Type', 'application/json');
+  const token = getToken();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}/api${path}`, { ...init, headers });
+  } catch {
+    throw new ApiError('无法连接后端服务，请确认 server 已启动（端口 4000）', 0);
+  }
+
+  if (response.status === 204) return undefined as T;
+
+  const payload = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!response.ok) {
+    const message = typeof payload.error === 'string' ? payload.error : '请求失败，请稍后重试';
+    throw new ApiError(message, response.status);
+  }
+  return payload as T;
+}
+
+export const api = {
+  register: (input: { name: string; email: string; password: string }) =>
+    request<{ token: string; user: PublicUser }>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  login: (input: { email: string; password: string }) =>
+    request<{ token: string; user: PublicUser }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  me: () => request<{ user: PublicUser }>('/auth/me'),
+
+  listResumes: () => request<{ items: ResumeSummary[] }>('/resumes'),
+
+  createResume: (input: { title?: string; targetJob?: string; template?: TemplateId; data?: ResumeData }) =>
+    request<{ resume: Resume }>('/resumes', { method: 'POST', body: JSON.stringify(input) }),
+
+  getResume: (id: string) => request<{ resume: Resume }>(`/resumes/${id}`),
+
+  updateResume: (
+    id: string,
+    input: { title?: string; targetJob?: string; template?: TemplateId; data?: ResumeData },
+  ) =>
+    request<{ resume: Resume }>(`/resumes/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+
+  duplicateResume: (id: string) =>
+    request<{ resume: Resume }>(`/resumes/${id}/duplicate`, { method: 'POST' }),
+
+  deleteResume: (id: string) => request<void>(`/resumes/${id}`, { method: 'DELETE' }),
+
+  getAiSettings: () => request<{ settings: AiSettingsView }>('/settings/ai'),
+
+  saveAiSettings: (input: { baseUrl: string; model: string; apiKey?: string }) =>
+    request<{ settings: AiSettingsView }>('/settings/ai', {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+
+  analyze: (input: { resume: ResumeData; jd: string }) =>
+    request<AnalyzeResult>('/ai/analyze', { method: 'POST', body: JSON.stringify(input) }),
+};
