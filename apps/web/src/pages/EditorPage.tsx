@@ -30,6 +30,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { api, ApiError } from '../lib/api';
 import { checkResume } from '../lib/ats';
 import { downloadTextFile, resumeToMarkdown } from '../lib/completeness';
+import { printResumePdf } from '../lib/print';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/lib/theme';
 import { TEMPLATE_LABELS, type ResumeData, type TemplateId } from '../types/resume';
@@ -289,6 +290,10 @@ export function EditorPage() {
         : element.querySelector<HTMLElement>('input, textarea, [tabindex]');
       (focusTarget ?? element).focus({ preventScroll: true });
     }, 80);
+  }
+
+  function handleExportPdf() {
+    printResumePdf(document.getElementById('resume-paper'), title || '简历');
   }
 
   function handleAssistantApply(next: ResumeData) {
@@ -554,7 +559,7 @@ export function EditorPage() {
               <div className="space-y-2.5">
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={handleExportPdf}
                   className="card-hover flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left"
                 >
                   <span className="flex size-10 items-center justify-center rounded-xl bg-brand-light text-primary">
@@ -651,8 +656,8 @@ export function EditorPage() {
                   </span>
                 </div>
                 <div
-                  className="origin-top transition-transform duration-200"
-                  style={{ transform: `scale(${zoom / 100})` }}
+                  className="resume-zoom-layer origin-top transition-transform duration-200"
+                  style={zoom === 100 ? undefined : { transform: `scale(${zoom / 100})` }}
                 >
                   <ResumePreview data={data} template={template} />
                 </div>
