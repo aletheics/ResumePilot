@@ -425,15 +425,15 @@ export function DashboardPage() {
             className="pointer-events-none relative hidden items-center justify-end lg:flex"
             aria-hidden="true"
           >
-            <div className="relative w-[236px] xl:w-[282px] 2xl:w-[304px]">
+            <div className="relative w-[176px] xl:w-[204px] 2xl:w-[220px]">
               <img
                 src="/auth/ribbon-mark.png"
                 alt=""
                 width={512}
                 height={512}
-                className="h-auto w-full -rotate-3 select-none drop-shadow-[0_18px_36px_rgba(98,84,245,0.16)]"
+                className="h-auto w-full select-none drop-shadow-[0_16px_30px_rgba(98,84,245,0.14)]"
               />
-              <SparkleMark className="absolute -top-1 -right-2 size-8 rotate-12 opacity-95 xl:size-9" />
+              <SparkleMark className="absolute -top-1 -right-1 size-6 rotate-12 opacity-95 xl:size-7" />
             </div>
           </div>
         </section>
