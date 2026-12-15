@@ -93,7 +93,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                     isActive ? 'text-primary' : 'text-foreground/55 group-hover:text-ink',
                   )}
                   strokeWidth={1.8}
-                  fill={isActive && item.to === '/' ? 'currentColor' : 'none'}
+                  fill="none"
                 />
                 <span>{item.label}</span>
               </>
@@ -169,6 +169,7 @@ function ShellSearch({
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const lockScroll = location.pathname === '/';
   const scrollRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -266,7 +267,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
             </header>
 
-            <div ref={scrollRef} className="scrollbar-none min-h-0 flex-1 overflow-x-hidden lg:overflow-y-auto">
+            <div
+              ref={scrollRef}
+              className={cn(
+                'scrollbar-none min-h-0 flex-1 overflow-x-hidden',
+                lockScroll ? 'lg:overflow-hidden' : 'lg:overflow-y-auto',
+              )}
+            >
               <main
                 id="main-content"
                 tabIndex={-1}
