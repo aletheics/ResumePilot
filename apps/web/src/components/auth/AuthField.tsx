@@ -48,7 +48,7 @@ export function AuthField({
 
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium text-foreground/80">
+      <label htmlFor={id} className="mb-1 block text-[13px] font-medium text-foreground/80">
         {label}
       </label>
       <div className="group relative">
@@ -79,7 +79,7 @@ export function AuthField({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            'h-[52px] w-full rounded-[14px] border bg-card/90 pr-12 pl-11 text-[15px] text-ink shadow-field transition-[border-color,box-shadow,background-color] duration-200 outline-none placeholder:text-placeholder focus:bg-card focus:ring-4 disabled:cursor-not-allowed disabled:opacity-60',
+            'h-[48px] w-full rounded-[14px] border bg-card/90 pr-12 pl-11 text-[15px] text-ink shadow-field transition-[border-color,box-shadow,background-color] duration-200 outline-none placeholder:text-placeholder focus:bg-card focus:ring-4 disabled:cursor-not-allowed disabled:opacity-60',
             error
               ? 'border-destructive/70 focus:border-destructive focus:ring-destructive/12'
               : 'border-field hover:border-primary/45 focus:border-primary focus:ring-primary/12',
@@ -91,13 +91,13 @@ export function AuthField({
         <p
           id={`${id}-error`}
           role="alert"
-          className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-destructive"
+          className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-destructive"
         >
           <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </p>
       ) : helper ? (
-        <div id={`${id}-helper`} className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+        <div id={`${id}-helper`} className="mt-1 text-xs leading-relaxed text-muted-foreground">
           {helper}
         </div>
       ) : null}
@@ -165,7 +165,7 @@ export function AuthCheckbox({
         {afterLabel}
       </div>
       {error ? (
-        <p id={`${id}-error`} role="alert" className="mt-1.5 text-xs text-destructive">
+        <p id={`${id}-error`} role="alert" className="mt-1 text-xs text-destructive">
           {error}
         </p>
       ) : null}

@@ -412,7 +412,7 @@ function AuthInfoDialog({
 function AuthLoading() {
   return (
     <div
-      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-auth-canvas"
+      className="relative flex h-dvh w-full items-center justify-center overflow-hidden bg-auth-canvas"
       aria-busy="true"
     >
       <AuthBackdrop />
@@ -707,10 +707,10 @@ export function LoginPage() {
   );
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-auth-canvas text-ink">
+    <div className="relative flex h-dvh max-h-dvh w-full flex-col overflow-hidden bg-auth-canvas text-ink">
       <AuthBackdrop />
 
-      <header className="absolute inset-x-0 top-0 z-20 mx-auto flex w-full max-w-[1536px] items-center justify-between px-5 pt-6 sm:px-8 lg:px-[clamp(32px,5vw,78px)] lg:pt-12">
+      <header className="relative z-20 flex w-full shrink-0 items-center justify-between px-5 pt-6 pb-2 sm:px-8 lg:px-[clamp(32px,5vw,78px)] lg:pt-8 lg:pb-4">
         <BrandLogo size="lg" mark="ribbon" />
         <p className="hidden items-center gap-3 text-[13px] tracking-[0.02em] text-auth-ink md:flex">
           去更大的世界发光吧
@@ -718,24 +718,24 @@ export function LoginPage() {
         </p>
       </header>
 
-      <main className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1536px] flex-col items-center justify-center gap-8 px-5 pt-24 pb-10 sm:px-8 lg:flex-row lg:items-center lg:gap-4 lg:pt-24 lg:pb-24 lg:pl-[clamp(32px,5vw,78px)] lg:pr-[clamp(32px,8.2vw,128px)] xl:pt-20 xl:pb-20">
+      <main className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1536px] flex-1 flex-col items-center justify-center gap-6 px-5 pb-6 sm:px-8 lg:flex-row lg:items-center lg:gap-6 lg:px-[clamp(32px,5vw,78px)] lg:py-6 lg:pr-[clamp(40px,8.2vw,128px)]">
         <section
-          className="relative hidden min-w-0 flex-1 items-center justify-center lg:flex lg:-translate-y-4 xl:justify-start xl:pl-8 xl:-translate-y-8"
+          className="relative hidden min-h-0 min-w-0 flex-1 items-center justify-center lg:flex xl:justify-start xl:pl-8"
           aria-label="ResumePilot 品牌主视觉"
         >
           <AuthHeroVisual />
         </section>
 
         <section
-          className="relative w-full max-w-[480px] shrink-0 xl:max-w-[540px]"
+          className="relative flex min-h-0 w-full max-w-[480px] shrink-0 flex-col xl:max-w-[540px]"
           aria-labelledby="auth-heading"
         >
-          <div className="auth-card rounded-[26px] p-6 sm:p-8 xl:p-9">
+          <div className="auth-card max-h-full overflow-y-auto scrollbar-none rounded-[26px] p-5 sm:p-6 xl:p-7">
             {/* 登录 / 注册切换 */}
             <div
               role="tablist"
               aria-label="登录或注册"
-              className="relative grid h-[54px] grid-cols-2 rounded-[18px] bg-brand-light/70 p-1.5"
+              className="relative grid h-[50px] grid-cols-2 rounded-[18px] bg-brand-light/70 p-1.5"
             >
               <span
                 aria-hidden="true"
@@ -770,19 +770,19 @@ export function LoginPage() {
               ))}
             </div>
 
-            <div id="auth-panel" role="tabpanel" aria-labelledby={`auth-tab-${mode}`} className="mt-8">
+            <div id="auth-panel" role="tabpanel" aria-labelledby={`auth-tab-${mode}`} className="mt-5">
               <h2
                 id="auth-heading"
                 className="text-[28px] leading-tight font-bold tracking-[-0.02em] text-ink"
               >
                 {meta.heading}
               </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                 {meta.description}
               </p>
 
               <form
-                className="mt-6 space-y-4"
+                className="mt-5 space-y-3"
                 onSubmit={(event) => void handleSubmit(event)}
                 noValidate
                 aria-busy={submitting}
@@ -796,7 +796,7 @@ export function LoginPage() {
                 ) : null}
 
                 {!isRegister ? (
-                  <div key="login-fields" className="space-y-4">
+                  <div key="login-fields" className="space-y-3">
                     <AuthField
                       id="auth-email"
                       name="email"
@@ -863,79 +863,83 @@ export function LoginPage() {
                     </Button>
                   </div>
                 ) : (
-                  <div key="register-fields" className="space-y-4">
-                    <AuthField
-                      id="auth-name"
-                      name="name"
-                      label="昵称"
-                      value={name}
-                      onChange={(value) => updateField('name', value)}
-                      onBlur={() => handleBlur('name')}
-                      placeholder="怎么称呼你，例如：张同学"
-                      icon={User}
-                      error={errors.name}
-                      autoComplete="nickname"
-                      maxLength={20}
-                      disabled={submitting}
-                    />
-                    <AuthField
-                      id="auth-email"
-                      name="email"
-                      label="邮箱地址"
-                      type="email"
-                      value={email}
-                      onChange={(value) => updateField('email', value)}
-                      onBlur={() => handleBlur('email')}
-                      placeholder="请输入邮箱地址"
-                      icon={Mail}
-                      error={errors.email}
-                      autoComplete="email"
-                      inputMode="email"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      disabled={submitting}
-                    />
-                    <AuthField
-                      id="auth-password"
-                      name="password"
-                      label="密码"
-                      type={showPassword ? 'text' : 'password'}
-                      value={password}
-                      onChange={(value) => updateField('password', value)}
-                      onBlur={() => handleBlur('password')}
-                      placeholder="请设置至少 6 位密码"
-                      icon={Lock}
-                      error={errors.password}
-                      helper={passwordHelper}
-                      autoComplete="new-password"
-                      disabled={submitting}
-                      trailing={passwordToggle(
-                        showPassword,
-                        () => setShowPassword((prev) => !prev),
-                        '显示密码',
-                        '隐藏密码',
-                      )}
-                    />
-                    <AuthField
-                      id="auth-confirm"
-                      name="confirm"
-                      label="确认密码"
-                      type={showConfirm ? 'text' : 'password'}
-                      value={confirm}
-                      onChange={(value) => updateField('confirm', value)}
-                      onBlur={() => handleBlur('confirm')}
-                      placeholder="请再次输入密码"
-                      icon={Lock}
-                      error={errors.confirm}
-                      autoComplete="new-password"
-                      disabled={submitting}
-                      trailing={passwordToggle(
-                        showConfirm,
-                        () => setShowConfirm((prev) => !prev),
-                        '显示确认密码',
-                        '隐藏确认密码',
-                      )}
-                    />
+                  <div key="register-fields" className="space-y-3">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <AuthField
+                        id="auth-name"
+                        name="name"
+                        label="昵称"
+                        value={name}
+                        onChange={(value) => updateField('name', value)}
+                        onBlur={() => handleBlur('name')}
+                        placeholder="例如：张同学"
+                        icon={User}
+                        error={errors.name}
+                        autoComplete="nickname"
+                        maxLength={20}
+                        disabled={submitting}
+                      />
+                      <AuthField
+                        id="auth-email"
+                        name="email"
+                        label="邮箱地址"
+                        type="email"
+                        value={email}
+                        onChange={(value) => updateField('email', value)}
+                        onBlur={() => handleBlur('email')}
+                        placeholder="请输入邮箱地址"
+                        icon={Mail}
+                        error={errors.email}
+                        autoComplete="email"
+                        inputMode="email"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        disabled={submitting}
+                      />
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <AuthField
+                        id="auth-password"
+                        name="password"
+                        label="密码"
+                        type={showPassword ? 'text' : 'password'}
+                        value={password}
+                        onChange={(value) => updateField('password', value)}
+                        onBlur={() => handleBlur('password')}
+                        placeholder="至少 6 位密码"
+                        icon={Lock}
+                        error={errors.password}
+                        helper={passwordHelper}
+                        autoComplete="new-password"
+                        disabled={submitting}
+                        trailing={passwordToggle(
+                          showPassword,
+                          () => setShowPassword((prev) => !prev),
+                          '显示密码',
+                          '隐藏密码',
+                        )}
+                      />
+                      <AuthField
+                        id="auth-confirm"
+                        name="confirm"
+                        label="确认密码"
+                        type={showConfirm ? 'text' : 'password'}
+                        value={confirm}
+                        onChange={(value) => updateField('confirm', value)}
+                        onBlur={() => handleBlur('confirm')}
+                        placeholder="请再次输入密码"
+                        icon={Lock}
+                        error={errors.confirm}
+                        autoComplete="new-password"
+                        disabled={submitting}
+                        trailing={passwordToggle(
+                          showConfirm,
+                          () => setShowConfirm((prev) => !prev),
+                          '显示确认密码',
+                          '隐藏确认密码',
+                        )}
+                      />
+                    </div>
                     <AuthCheckbox
                       id="auth-agreement"
                       checked={agreed}
@@ -978,7 +982,7 @@ export function LoginPage() {
                 )}
               </form>
 
-              <div className="mt-7 flex items-center gap-4 text-xs text-muted-foreground">
+              <div className="mt-5 flex items-center gap-4 text-xs text-muted-foreground">
                 <span className="h-px flex-1 bg-foreground/10" aria-hidden="true" />
                 <span className="whitespace-nowrap">
                   {isRegister ? '或使用其他方式注册' : '或使用其他方式登录'}
@@ -986,7 +990,7 @@ export function LoginPage() {
                 <span className="h-px flex-1 bg-foreground/10" aria-hidden="true" />
               </div>
 
-              <div className="mt-5 flex items-center justify-center gap-4">
+              <div className="mt-4 flex items-center justify-center gap-4">
                 <SocialButton
                   label={isRegister ? '使用 GitHub 注册' : '使用 GitHub 登录'}
                   onClick={() => setInfoDialog('social')}
@@ -1003,7 +1007,7 @@ export function LoginPage() {
                 </SocialButton>
               </div>
 
-              <p className="mt-7 text-center text-[13px] text-muted-foreground">
+              <p className="mt-5 text-center text-[13px] text-muted-foreground">
                 {isRegister ? '已有账号？' : '还没有账号？'}
                 <button
                   type="button"
