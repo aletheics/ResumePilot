@@ -4,6 +4,7 @@ import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { isAllowedOrigin, PORT, PUBLIC_DIR } from './config.js';
 import { DB_FILE } from './config.js';
+import { sharedAiStatus } from './lib/shared-ai.js';
 import aiRouter from './routes/ai.js';
 import applicationsRouter from './routes/applications.js';
 import lettersRouter from './routes/letters.js';
@@ -28,7 +29,13 @@ app.use(
 app.use(express.json({ limit: '15mb' }));
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'resumepilot-server', dataFile: DB_FILE });
+  res.json({
+    ok: true,
+    service: 'resumepilot-server',
+    dataFile: DB_FILE,
+    // 部署后用来确认平台共享模型是否生效，只暴露开关和模型名，不含 Key
+    sharedAi: sharedAiStatus(),
+  });
 });
 
 app.use('/api/auth', authRouter);

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAuth } from '../lib/auth.js';
 import { mutateDb, readDb } from '../lib/db.js';
+import { sharedAiStatus, sharedQuota } from '../lib/shared-ai.js';
 import type { AiSettingsRecord } from '../types.js';
 
 const router = Router();
@@ -16,6 +17,19 @@ function maskKey(apiKey: string): string {
   return `${apiKey.slice(0, 4)}****${apiKey.slice(-4)}`;
 }
 
+/** 前端要展示的共享模型信息：只给模型名和剩余次数，永远不含 Key */
+function sharedView(userId: string) {
+  const status = sharedAiStatus();
+  if (!status.enabled) return { enabled: false as const };
+  const quota = sharedQuota(userId);
+  return {
+    enabled: true as const,
+    model: status.model,
+    remaining: quota.remaining,
+    limit: quota.limit,
+  };
+}
+
 router.get('/ai', async (req, res, next) => {
   try {
     const db = await readDb();
@@ -26,6 +40,7 @@ router.get('/ai', async (req, res, next) => {
         model: settings?.model ?? DEFAULT_MODEL,
         hasApiKey: Boolean(settings?.apiKey),
         apiKeyPreview: maskKey(settings?.apiKey ?? ''),
+        shared: sharedView(req.userId as string),
       },
     });
   } catch (error) {
@@ -72,6 +87,7 @@ router.put('/ai', async (req, res, next) => {
         model: saved.model,
         hasApiKey: Boolean(saved.apiKey),
         apiKeyPreview: maskKey(saved.apiKey),
+        shared: sharedView(req.userId as string),
       },
     });
   } catch (error) {

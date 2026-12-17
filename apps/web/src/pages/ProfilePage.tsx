@@ -288,7 +288,11 @@ export function ProfilePage() {
                 AI 接口
               </dt>
               <dd className="mt-1 text-sm font-medium text-foreground">
-                {settings?.hasApiKey ? '已配置' : '未配置'}
+                {settings?.hasApiKey
+                  ? '已配置'
+                  : settings?.shared.enabled
+                    ? '平台共享模型'
+                    : '未配置'}
               </dd>
             </div>
           </dl>
@@ -391,6 +395,21 @@ export function ProfilePage() {
               ResumePilot 支持任意 OpenAI 兼容接口（如 DeepSeek、通义千问、智谱 GLM 等）。API Key
               只保存在你自己的服务端，不会上传到其他位置；未配置时会使用本地规则给出分析结果。
             </p>
+
+            {settings?.shared.enabled ? (
+              <div className="mt-4 rounded-xl border border-primary/20 bg-brand-light px-4 py-3">
+                <p className="text-xs font-semibold text-foreground">
+                  {settings.hasApiKey
+                    ? '你已配置自己的 API Key，AI 功能优先使用你的 Key'
+                    : '平台共享模型已开启，无需填写 Key 即可使用 AI 功能'}
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                  {settings.hasApiKey
+                    ? `共享模型 ${settings.shared.model} 仍在，额度耗尽时会自动回落到它。`
+                    : `当前共享模型：${settings.shared.model}，今日还剩 ${settings.shared.remaining} / ${settings.shared.limit} 次（每天 0 点恢复）。`}
+                </p>
+              </div>
+            ) : null}
 
             <div className="mt-4 space-y-2 rounded-xl bg-brand-soft p-4 text-xs text-foreground">
               <div className="flex items-center justify-between gap-3">

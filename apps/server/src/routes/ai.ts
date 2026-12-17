@@ -10,12 +10,30 @@ import {
   rewriteWithAiProvider,
 } from '../lib/ai.js';
 import { normalizeResumeData } from '../lib/resume.js';
+import { consumeSharedQuota, resolveAi, type ResolvedAi } from '../lib/shared-ai.js';
 import { parseTemplateFile, TemplateParseError } from '../lib/template-file.js';
 import type { AnalyzeResult, AssistantResult, CoverLetterDraftResult } from '../types.js';
 
 const router = Router();
 
 router.use(requireAuth);
+
+const QUOTA_EXHAUSTED_NOTICE = '今日平台免费 AI 额度已用完，明天会自动恢复；也可以到「个人中心 → AI 接口配置」填自己的 API Key 继续使用。';
+
+/**
+ * 决定这一次能不能调大模型：
+ * - source 为 none：没有共享模型也没填 Key，直接回落本地规则；
+ * - source 为 shared：调用前扣一次额度，用完就回落。
+ * 返回值里 settings 非空才表示可以真正调用。
+ */
+function takeShared(
+  resolved: ResolvedAi,
+  userId: string,
+): { ok: true } | { ok: false; notice: string } {
+  if (resolved.source !== 'shared') return { ok: true };
+  if (!consumeSharedQuota(userId)) return { ok: false, notice: QUOTA_EXHAUSTED_NOTICE };
+  return { ok: true };
+}
 
 router.post('/analyze', async (req, res, next) => {
   try {
@@ -26,12 +44,32 @@ router.post('/analyze', async (req, res, next) => {
 
     const data = normalizeResumeData(req.body?.resume);
     const db = await readDb();
+    const userId = req.userId as string;
     const settings = db.aiSettings.find((item) => item.userId === req.userId);
+    const resolved = resolveAi(userId, settings);
 
-    if (settings?.apiKey) {
+    if (resolved.settings) {
+      const gate = takeShared(resolved, userId);
+      if (!gate.ok) {
+        const result: AnalyzeResult = {
+          analysis: buildMockAnalysis(data, jd),
+          provider: 'mock',
+          notice: gate.notice,
+        };
+        return res.json(result);
+      }
       try {
-        const analysis = await analyzeWithAiProvider(settings, data, jd);
-        const result: AnalyzeResult = { analysis, provider: 'openai', model: settings.model };
+        const analysis = await analyzeWithAiProvider(resolved.settings, data, jd);
+        const result: AnalyzeResult = {
+          analysis,
+          provider: 'openai',
+          model: resolved.settings.model,
+          aiSource: resolved.source === 'shared' ? 'shared' : 'user',
+          notice:
+            resolved.source === 'shared'
+              ? '本次使用平台共享模型，无需自己的 API Key；额度按天计算。'
+              : undefined,
+        };
         return res.json(result);
       } catch (error) {
         const result: AnalyzeResult = {
@@ -72,14 +110,34 @@ router.post('/assistant', async (req, res, next) => {
     const askQuestions = mode === 'ask' && !answers;
     const data = normalizeResumeData(req.body?.resume);
     const db = await readDb();
+    const userId = req.userId as string;
     const settings = db.aiSettings.find((item) => item.userId === req.userId);
+    const resolved = resolveAi(userId, settings);
     const options = { askQuestions, templateText, templateImage, answers };
 
-    if (settings?.apiKey) {
+    if (resolved.settings) {
+      const gate = takeShared(resolved, userId);
+      if (!gate.ok) {
+        const result: AssistantResult = {
+          ...buildMockRewrite(data, instruction, targetJob, options),
+          aiSource: 'shared',
+          notice: gate.notice,
+        };
+        return res.json(result);
+      }
       try {
         // 配置了大模型时完全交给 AI 理解意图并决定如何修改，服务端不做关键词干预
-        const result = await rewriteWithAiProvider(settings, data, instruction, targetJob, options);
-        return res.json(result);
+        const result = await rewriteWithAiProvider(
+          resolved.settings,
+          data,
+          instruction,
+          targetJob,
+          options,
+        );
+        return res.json({
+          ...result,
+          aiSource: resolved.source === 'shared' ? 'shared' : 'user',
+        });
       } catch (error) {
         const result: AssistantResult = {
           ...buildMockRewrite(data, instruction, targetJob, options),
@@ -105,12 +163,25 @@ router.post('/cover-letter', async (req, res, next) => {
       jd: String(req.body?.jd ?? '').trim(),
     };
     const db = await readDb();
+    const userId = req.userId as string;
     const settings = db.aiSettings.find((item) => item.userId === req.userId);
+    const resolved = resolveAi(userId, settings);
 
-    if (settings?.apiKey) {
-      try {
-        const result = await draftCoverLetterWithAiProvider(settings, data, input);
+    if (resolved.settings) {
+      const gate = takeShared(resolved, userId);
+      if (!gate.ok) {
+        const result: CoverLetterDraftResult = {
+          ...buildMockCoverLetter(data, input),
+          notice: gate.notice,
+        };
         return res.json(result);
+      }
+      try {
+        const result = await draftCoverLetterWithAiProvider(resolved.settings, data, input);
+        return res.json({
+          ...result,
+          aiSource: resolved.source === 'shared' ? 'shared' : 'user',
+        });
       } catch (error) {
         const result: CoverLetterDraftResult = {
           ...buildMockCoverLetter(data, input),

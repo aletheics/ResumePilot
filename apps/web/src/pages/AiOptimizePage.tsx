@@ -412,6 +412,13 @@ export function AiOptimizePage() {
       setResult(analysis);
       setApplied([]);
       if (analysis.notice) toast.info(analysis.notice);
+      // 用了平台共享额度就顺手刷新剩余次数，让用户看到今天还能用几次
+      if (analysis.aiSource === 'shared') {
+        void api
+          .getAiSettings()
+          .then((next) => setSettings(next.settings))
+          .catch(() => undefined);
+      }
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'AI 分析失败');
     } finally {
@@ -486,7 +493,9 @@ export function AiOptimizePage() {
 
   const activeModelLabel = settings?.hasApiKey
     ? `${providerName(settings.baseUrl)} · ${settings.model}`
-    : '未配置模型';
+    : settings?.shared.enabled
+      ? `平台共享模型 · ${settings.shared.model}`
+      : '未配置模型';
 
   return (
     <div className="min-h-screen bg-background">
@@ -565,12 +574,18 @@ export function AiOptimizePage() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-foreground">
-                  {settings?.hasApiKey ? activeModelLabel : '尚未配置大模型'}
+                  {settings?.hasApiKey
+                    ? activeModelLabel
+                    : settings?.shared.enabled
+                      ? activeModelLabel
+                      : '尚未配置大模型'}
                 </p>
                 <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
                   {settings?.hasApiKey
                     ? `API Key：${settings.apiKeyPreview}，点击可切换模型`
-                    : '当前使用本地规则分析；配置任意 OpenAI 兼容模型后更精准'}
+                    : settings?.shared.enabled
+                      ? `平台共享模型，今日剩余 ${settings.shared.remaining} / ${settings.shared.limit} 次；填写自己的 Key 可无限使用`
+                      : '当前使用本地规则分析；配置任意 OpenAI 兼容模型后更精准'}
                 </p>
               </div>
               <Button
@@ -626,7 +641,9 @@ export function AiOptimizePage() {
                     <p className="text-xs text-muted-foreground">
                       分析来源：
                       {result.provider === 'openai'
-                        ? `${providerName(settings?.baseUrl ?? '')}${result.model ? ` · ${result.model}` : ''}`
+                        ? result.aiSource === 'shared'
+                          ? `平台共享模型${result.model ? ` · ${result.model}` : ''}`
+                          : `${providerName(settings?.baseUrl ?? '')}${result.model ? ` · ${result.model}` : ''}`
                         : '本地规则引擎'}
                     </p>
                     <p className="mt-1 text-sm leading-relaxed text-foreground">
@@ -798,6 +815,14 @@ export function AiOptimizePage() {
               兼容接口。API Key 只保存在你的服务端，不会回传给浏览器明文。
             </DialogDescription>
           </DialogHeader>
+
+          {settings?.shared.enabled ? (
+            <div className="rounded-xl border border-primary/20 bg-brand-light px-3.5 py-3 text-[11px] leading-relaxed text-muted-foreground">
+              {settings.hasApiKey
+                ? `你已配置自己的 Key，AI 功能优先走你的 Key；额度用完时会自动回落到平台共享模型 ${settings.shared.model}。`
+                : `不填 Key 也能直接用：本次演示已开启平台共享模型 ${settings.shared.model}，今天还剩 ${settings.shared.remaining} / ${settings.shared.limit} 次。填写自己的 Key 后不受次数限制。`}
+            </div>
+          ) : null}
 
           <div className="space-y-4">
             <div>

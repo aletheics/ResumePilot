@@ -155,6 +155,8 @@ export interface AnalyzeResult {
   analysis: AiAnalysis;
   provider: 'openai' | 'mock';
   model?: string;
+  /** 大模型来源：user = 用户自己的 Key，shared = 平台共享 Key */
+  aiSource?: 'user' | 'shared';
   notice?: string;
 }
 
@@ -165,6 +167,7 @@ export interface AssistantResult {
   suggestions: AiSuggestion[];
   questions?: string[];
   provider: 'openai' | 'mock';
+  aiSource?: 'user' | 'shared';
   notice?: string;
 }
 
@@ -191,6 +194,7 @@ export interface CoverLetterItem {
 export interface CoverLetterDraftResult {
   content: string;
   provider: 'openai' | 'mock';
+  aiSource?: 'user' | 'shared';
   notice?: string;
 }
 
@@ -238,7 +242,13 @@ export interface AiSettingsView {
   model: string;
   hasApiKey: boolean;
   apiKeyPreview: string;
+  /** 平台共享模型（部署方配置），用户没填 Key 时自动使用 */
+  shared: SharedAiView;
 }
+
+export type SharedAiView =
+  | { enabled: false }
+  | { enabled: true; model: string; remaining: number; limit: number };
 
 export const SECTION_LABELS: Record<SuggestionSection, string> = {
   basics: '基本信息',

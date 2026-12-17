@@ -1,10 +1,33 @@
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { hashPassword, requireAuth, signToken, verifyPassword } from '../lib/auth.js';
 import { mutateDb, readDb } from '../lib/db.js';
 import { createGuestSampleResumeData, createId } from '../lib/resume.js';
+import { checkRateLimit } from '../lib/shared-ai.js';
 import type { PublicUser, Resume, UserRecord } from '../types.js';
 
 const router = Router();
+
+/** 登录 / 注册限流：同一来源每 10 分钟最多 30 次，防止公开部署后被批量撞库或刷注册 */
+const AUTH_RATE_LIMIT = 30;
+const AUTH_RATE_WINDOW_MS = 10 * 60 * 1000;
+
+/** 反向代理后面取真实来源；直连时退回 socket 地址 */
+function clientKey(req: Request): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  const raw = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+  const first = raw?.split(',')[0]?.trim();
+  return first || req.ip || req.socket.remoteAddress || 'unknown';
+}
+
+function rateLimited(req: Request, res: Response, scope: string): boolean {
+  const result = checkRateLimit(`${scope}:${clientKey(req)}`, AUTH_RATE_LIMIT, AUTH_RATE_WINDOW_MS);
+  if (result.ok) return false;
+  res.setHeader('Retry-After', String(result.retryAfterSeconds));
+  res.status(429).json({
+    error: `请求过于频繁，请 ${Math.ceil(result.retryAfterSeconds / 60)} 分钟后再试`,
+  });
+  return true;
+}
 
 function toPublicUser(user: UserRecord): PublicUser {
   return {
@@ -25,6 +48,7 @@ const MAX_AVATAR_LENGTH = 600 * 1024; // 压缩后的头像 data URL 上限约 6
 
 router.post('/register', async (req, res, next) => {
   try {
+    if (rateLimited(req, res, 'register')) return;
     const name = String(req.body?.name ?? '').trim();
     const email = String(req.body?.email ?? '')
       .trim()
@@ -60,6 +84,7 @@ router.post('/register', async (req, res, next) => {
 
 router.post('/login', async (req, res, next) => {
   try {
+    if (rateLimited(req, res, 'login')) return;
     const email = String(req.body?.email ?? '')
       .trim()
       .toLowerCase();

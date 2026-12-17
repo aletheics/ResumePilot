@@ -29,6 +29,26 @@ export const CORS_ORIGIN = (process.env.CORS_ORIGIN ?? `http://localhost:${FRONT
   .map((item) => item.trim())
   .filter(Boolean);
 
+/**
+ * 平台共享 AI：部署方（比赛演示环境）在服务端配置一个模型，
+ * 用户没有填自己的 Key 时回落到这里，保证评审打开就能看到真实的大模型效果。
+ * Key 只在服务端使用，任何接口都不会把它返回给前端。
+ * 三个变量都齐全才启用；缺一个就保持原来的「本地规则兜底」。
+ */
+export const SHARED_AI = {
+  baseUrl: (process.env.SHARED_AI_BASE_URL ?? '').trim(),
+  apiKey: (process.env.SHARED_AI_API_KEY ?? '').trim(),
+  model: (process.env.SHARED_AI_MODEL ?? '').trim(),
+};
+
+export const SHARED_AI_ENABLED = Boolean(SHARED_AI.baseUrl && SHARED_AI.apiKey && SHARED_AI.model);
+
+/** 每个账号每天可以用多少次共享 AI（按北京时间自然日重置），默认 20 次 */
+export const SHARED_AI_DAILY_LIMIT = Math.max(
+  1,
+  Number(process.env.SHARED_AI_DAILY_LIMIT ?? 20) || 20,
+);
+
 export function isAllowedOrigin(origin: string): boolean {
   return CORS_ORIGIN.includes('*') || CORS_ORIGIN.includes(origin);
 }

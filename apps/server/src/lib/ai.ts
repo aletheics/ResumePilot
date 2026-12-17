@@ -249,7 +249,7 @@ function parseJsonObject(content: string): Record<string, unknown> {
 }
 
 export async function analyzeWithAiProvider(
-  settings: AiSettingsRecord,
+  settings: Pick<AiSettingsRecord, 'baseUrl' | 'model' | 'apiKey'>,
   data: ResumeData,
   jd: string,
 ): Promise<AiAnalysis> {
@@ -555,7 +555,7 @@ function resolveSuggestionTargets(data: ResumeData, suggestions: AiSuggestion[])
 }
 
 export async function rewriteWithAiProvider(
-  settings: AiSettingsRecord,
+  settings: Pick<AiSettingsRecord, 'baseUrl' | 'model' | 'apiKey'>,
   data: ResumeData,
   instruction: string,
   targetJob = '',
@@ -933,7 +933,7 @@ const COVER_LETTER_PROMPT = `你是中文求职信写作助手，帮助中国大
 请严格输出 JSON：{"content": "求职信正文"}，不要输出 markdown 代码块。`;
 
 export async function draftCoverLetterWithAiProvider(
-  settings: AiSettingsRecord,
+  settings: Pick<AiSettingsRecord, 'baseUrl' | 'model' | 'apiKey'>,
   data: ResumeData,
   input: { company: string; role: string; jd: string },
 ): Promise<CoverLetterDraftResult> {

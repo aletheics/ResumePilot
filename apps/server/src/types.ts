@@ -212,6 +212,8 @@ export interface AnalyzeResult {
   provider: 'openai' | 'mock';
   /** 本次调用使用的模型名，provider 为 openai 时返回 */
   model?: string;
+  /** 大模型来源：user = 用户自己的 Key，shared = 平台共享 Key */
+  aiSource?: 'user' | 'shared';
   notice?: string;
 }
 
@@ -223,11 +225,13 @@ export interface AssistantResult {
   /** ask 模式下 AI 反问的问题（用户回答后会再生成改写） */
   questions?: string[];
   provider: 'openai' | 'mock';
+  aiSource?: 'user' | 'shared';
   notice?: string;
 }
 
 export interface CoverLetterDraftResult {
   content: string;
   provider: 'openai' | 'mock';
+  aiSource?: 'user' | 'shared';
   notice?: string;
 }
