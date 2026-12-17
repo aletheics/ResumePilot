@@ -22,6 +22,11 @@ const LoginPage = lazy(() =>
   import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })),
 );
 
+// 公开分享页同样按需加载：评委从外部链接打开时只下载这一页
+const SharedResumePage = lazy(() =>
+  import('./pages/SharedResumePage').then((module) => ({ default: module.SharedResumePage })),
+);
+
 function RouteFallback() {
   return (
     <div className="flex min-h-screen items-center justify-center gap-2 bg-background text-sm text-muted-foreground">
@@ -40,6 +45,8 @@ export default function App() {
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<LoginPage />} />
+            {/* 公开简历分享页：不需要登录，任何拿到链接的人都能只读查看 */}
+            <Route path="/r/:token" element={<SharedResumePage />} />
             <Route element={<RequireAuth />}>
               <Route path="/" element={<DashboardPage />} />
               <Route path="/resumes" element={<ResumeListPage />} />

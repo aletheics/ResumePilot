@@ -8,6 +8,7 @@ import {
   normalizeResumeData,
   normalizeTemplate,
 } from '../lib/resume.js';
+import { createShareToken } from './share.js';
 import type { Resume, ResumeSummary } from '../types.js';
 
 const router = Router();
@@ -95,8 +96,45 @@ router.get('/:id', async (req, res, next) => {
         template: normalizeTemplate(resume.template),
         accent: normalizeAccent(resume.accent),
         data: normalizeResumeData(resume.data),
+        shareToken: resume.shareToken ?? null,
       },
     });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+/** 开启公开分享：首次生成随机 token，重复调用返回同一个链接 */
+router.post('/:id/share', async (req, res, next) => {
+  try {
+    const token = await mutateDb((db) => {
+      const resume = db.resumes.find(
+        (item) => item.id === req.params.id && item.userId === req.userId && !item.deletedAt,
+      );
+      if (!resume) return null;
+      resume.shareToken ??= createShareToken();
+      return resume.shareToken;
+    });
+    if (!token) return res.status(404).json({ error: '简历不存在或无权访问' });
+    return res.json({ shareToken: token });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+/** 关闭公开分享：清空 token，之前发出的链接立即失效 */
+router.delete('/:id/share', async (req, res, next) => {
+  try {
+    const removed = await mutateDb((db) => {
+      const resume = db.resumes.find(
+        (item) => item.id === req.params.id && item.userId === req.userId && !item.deletedAt,
+      );
+      if (!resume) return false;
+      resume.shareToken = null;
+      return true;
+    });
+    if (!removed) return res.status(404).json({ error: '简历不存在或无权访问' });
+    return res.status(204).send();
   } catch (error) {
     return next(error);
   }

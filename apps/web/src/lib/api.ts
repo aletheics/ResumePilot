@@ -12,6 +12,7 @@ import type {
   Resume,
   ResumeData,
   ResumeSummary,
+  SharedResume,
   TemplateId,
 } from '../types/resume';
 import type { OpportunityListResult } from './opportunities';
@@ -131,6 +132,9 @@ export const api = {
 
   getResume: (id: string) => request<{ resume: Resume }>(`/resumes/${id}`),
 
+  getSharedResume: (token: string) =>
+    request<{ resume: SharedResume }>(`/share/${token}`),
+
   updateResume: (
     id: string,
     input: { title?: string; targetJob?: string; template?: TemplateId; accent?: string; data?: ResumeData },
@@ -151,6 +155,11 @@ export const api = {
     request<{ resume: Resume }>(`/resumes/${id}/restore`, { method: 'POST' }),
 
   purgeResume: (id: string) => request<void>(`/resumes/${id}/purge`, { method: 'DELETE' }),
+
+  enableShare: (id: string) =>
+    request<{ shareToken: string }>(`/resumes/${id}/share`, { method: 'POST' }),
+
+  disableShare: (id: string) => request<void>(`/resumes/${id}/share`, { method: 'DELETE' }),
 
   listApplications: () => request<{ items: ApplicationItem[] }>('/applications'),
 

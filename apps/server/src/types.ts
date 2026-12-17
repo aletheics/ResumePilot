@@ -113,6 +113,8 @@ export interface Resume {
   /** 简历主题强调色（#RRGGBB），用户可在编辑器「设计」里自定义 */
   accent: string;
   data: ResumeData;
+  /** 公开分享令牌：有值时 /r/<token> 可被任何人只读访问；关闭分享时置空 */
+  shareToken?: string | null;
   /** 软删除时间；为空表示正常简历 */
   deletedAt?: string | null;
   createdAt: string;

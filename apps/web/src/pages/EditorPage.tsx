@@ -345,6 +345,8 @@ export function EditorPage() {
   const [pdfDialogOpen, setPdfDialogOpen] = useState(false);
   const [pdfFileName, setPdfFileName] = useState('');
   const exportMenuRef = useRef<HTMLDivElement>(null);
+  const [shareToken, setShareToken] = useState<string | null>(null);
+  const [shareBusy, setShareBusy] = useState(false);
 
   const atsReport = useMemo(() => (data ? checkResume(data) : null), [data]);
   const filteredTemplates = useMemo(
@@ -379,6 +381,7 @@ export function EditorPage() {
         setTemplate(result.resume.template ?? 'classic');
         setAccent(normalizeAccentColor(result.resume.accent));
         setData(result.resume.data);
+        setShareToken(result.resume.shareToken ?? null);
         setAutoSaveReady(true);
       })
       .catch((error: unknown) => {
@@ -589,6 +592,51 @@ export function EditorPage() {
     setPdfDialogOpen(true);
   }
 
+  const shareUrl = shareToken ? `${window.location.origin}/r/${shareToken}` : '';
+
+  async function enableShare() {
+    if (shareBusy) return;
+    setShareBusy(true);
+    try {
+      // 先保存，保证通过链接看到的是最新内容
+      const saved = await save({ silent: true });
+      if (!saved) {
+        toast.error('简历还没保存成功，请稍后再试');
+        return;
+      }
+      const result = await api.enableShare(resumeId);
+      setShareToken(result.shareToken);
+      toast.success('分享链接已开启，任何拿到链接的人都能查看这份简历');
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : '开启分享失败');
+    } finally {
+      setShareBusy(false);
+    }
+  }
+
+  async function disableShare() {
+    if (shareBusy) return;
+    setShareBusy(true);
+    try {
+      await api.disableShare(resumeId);
+      setShareToken(null);
+      toast.success('已关闭分享，之前的链接立即失效');
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : '关闭分享失败');
+    } finally {
+      setShareBusy(false);
+    }
+  }
+
+  async function copyShareLink() {
+    if (!shareUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success('分享链接已复制');
+    } catch {
+      toast.error(`复制失败，请手动复制：${shareUrl}`);
+    }
+  }
   function confirmExportPdf(event?: FormEvent) {
     event?.preventDefault();
     const name = pdfFileName.trim().replace(/\.pdf$/i, '').trim() || title.trim() || '简历';
@@ -1141,8 +1189,52 @@ export function EditorPage() {
                 </button>
               </div>
 
+              <div className="rounded-xl border border-border bg-card px-3.5 py-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-foreground">公开分享链接</p>
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                      {shareToken
+                        ? '拿到链接的人无需登录即可只读查看，可随时关闭。'
+                        : '开启后任何人都能通过链接查看这份简历（只读，不能编辑）。'}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant={shareToken ? 'outline' : 'default'}
+                    className="shrink-0 rounded-full"
+                    disabled={shareBusy}
+                    onClick={() => void (shareToken ? disableShare() : enableShare())}
+                  >
+                    {shareBusy ? (
+                      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    ) : shareToken ? (
+                      '关闭分享'
+                    ) : (
+                      '开启分享'
+                    )}
+                  </Button>
+                </div>
+                {shareUrl ? (
+                  <div className="mt-2.5 flex items-center gap-2">
+                    <input
+                      readOnly
+                      value={shareUrl}
+                      onFocus={(event) => event.currentTarget.select()}
+                      aria-label="分享链接"
+                      className="min-w-0 flex-1 rounded-lg border border-border bg-secondary px-2.5 py-1.5 font-mono text-[11px] text-foreground"
+                    />
+                    <Button size="sm" variant="outline" className="shrink-0" onClick={() => void copyShareLink()}>
+                      <Copy className="size-3.5" />
+                      复制
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+
               <div className="rounded-xl bg-brand-soft px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
-                当前版本部署在本地，暂未开启公网分享链接。部署后可以把简历分享给同学或 HR 直接查看。
+                分享链接只包含这一份简历的内容，不包含账号信息；关闭分享后旧链接会立即失效。也可以把链接直接发给同学或 HR，
+                或者贴到作品介绍里作为在线体验入口。
               </div>
             </div>
           ) : null}

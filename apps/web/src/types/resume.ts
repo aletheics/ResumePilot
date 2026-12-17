@@ -114,7 +114,19 @@ export interface Resume {
   template: TemplateId;
   accent: string;
   data: ResumeData;
+  /** 公开分享令牌，为空表示未开启分享 */
+  shareToken?: string | null;
   createdAt: string;
+  updatedAt: string;
+}
+
+/** /r/<token> 公开分享页读取的只读简历 */
+export interface SharedResume {
+  title: string;
+  targetJob: string;
+  template: TemplateId;
+  accent: string;
+  data: ResumeData;
   updatedAt: string;
 }
 
