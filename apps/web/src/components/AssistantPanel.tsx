@@ -1015,11 +1015,8 @@ export function AssistantPanel({
                 }}
                 className="inline-flex h-7 max-w-[168px] items-center gap-1.5 rounded-lg px-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
-                <span
-                  className="flex size-4 shrink-0 items-center justify-center rounded-[5px] text-white"
-                  style={{ backgroundColor: activeProvider.color }}
-                >
-                  <ProviderIcon provider={activeProvider.id} size={11} />
+                <span className="flex size-4 shrink-0 items-center justify-center rounded-[5px] bg-secondary">
+                  <ProviderIcon provider={activeProvider.id} size={12} />
                 </span>
                 <span className="truncate">{modelLabel}</span>
                 <ChevronDown className="size-3 shrink-0 opacity-60" />
@@ -1060,11 +1057,8 @@ export function AssistantPanel({
                               : 'text-foreground hover:bg-secondary',
                           )}
                         >
-                          <span
-                            className="flex size-5 shrink-0 items-center justify-center rounded-md text-white"
-                            style={{ backgroundColor: provider.color }}
-                          >
-                            <ProviderIcon provider={provider.id} size={12} />
+                          <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-secondary">
+                            <ProviderIcon provider={provider.id} size={14} color={provider.color} />
                           </span>
                           <span className="min-w-0 flex-1 truncate">{name}</span>
                           {isShared ? (

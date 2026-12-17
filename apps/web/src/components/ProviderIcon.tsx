@@ -1,42 +1,77 @@
 import type { SVGProps } from 'react';
 import { Sparkles } from 'lucide-react';
 import type { ProviderId } from '@/lib/providers';
+import bytedanceColor from '@/assets/providers/bytedance-color.svg?url';
+import deepseekColor from '@/assets/providers/deepseek-color.svg?url';
+import kimiColorRaw from '@/assets/providers/kimi-color.svg?raw';
+import minimaxColor from '@/assets/providers/minimax-color.svg?url';
+import openaiSvg from '@/assets/providers/openai.svg?raw';
+import qwenColor from '@/assets/providers/qwen-color.svg?url';
+import zaiSvg from '@/assets/providers/zai.svg?raw';
 
 /**
- * 各厂商品牌图标。
- * 路径来自 simple-icons（CC0）的内联 SVG，不依赖外部图片链接：
- * 离线、内网、部署后都不会因为图标 404 而变成空白方块。
+ * 各厂商品牌图标素材放在 `src/assets/providers/`，按厂商命名：
+ * - 自带品牌色（含渐变 / 多色）的 `*-color.svg` 用 <img> 展示，保留原始配色；
+ * - 路径里用了 currentColor 的单色 logo（kimi / openai / zai）内联成 SVG，
+ *   Kimi 固定为品牌蓝，OpenAI 与 Z.ai 跟随文字颜色，深色模式下也看得清。
  */
-const BRAND_PATHS: Partial<Record<ProviderId, string>> = {
-  deepseek:
-    'M23.748 4.651c-.254-.124-.364.113-.512.233-.051.04-.094.09-.137.137-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.155-.708-.311-.955-.65-.172-.24-.219-.509-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.094.172.187.129.323-.082.28-.18.553-.266.833-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836.27-.098.094-.433-.778-.428-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136 9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653 1.857 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.132-.284 4.994-1.86.47.234.962.328 1.78.398.629.058 1.235-.031 1.705-.129.735-.155.684-.836.418-.961-2.155-1.004-1.682-.595-2.112-.926 1.095-1.295 2.768-3.598 3.284-6.733.05-.346.115-.834.108-1.114-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16-.39.024-.32.472-.234.763.09.288.207.487.371.74.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.168-1.361-.801-2.5-1.86-3.301-3.306-.775-1.393-1.225-2.888-1.299-4.482-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774.868.86 1.525 1.887 2.202 2.89.72 1.066 1.494 2.082 2.48 2.915.348.291.626.513.892.677-.802.09-2.14.109-3.055-.615zm1.001-6.44a.306.306 0 0 1 .415-.287.3.3 0 0 1 .113.074.3.3 0 0 1 .086.214c0 .17-.136.307-.308.307a.303.303 0 0 1-.306-.307m3.11 1.596c-.2.081-.4.151-.591.16a1.25 1.25 0 0 1-.798-.254c-.274-.23-.47-.358-.551-.758a1.7 1.7 0 0 1 .015-.588c.07-.327-.007-.537-.238-.727-.188-.156-.426-.199-.689-.199a.6.6 0 0 1-.254-.078.253.253 0 0 1-.114-.358 1 1 0 0 1 .192-.21c.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.392.451.462.576.685.915.176.264.336.536.446.848.066.194-.02.353-.25.45',
-  qwen:
-    'M23.919 14.545 20.817 9.17l1.47-2.544a.56.56 0 0 0 0-.566l-1.633-2.83a.57.57 0 0 0-.49-.283h-6.207L12.487.402a.57.57 0 0 0-.49-.284H8.732a.56.56 0 0 0-.49.284L5.139 5.775h-2.94a.56.56 0 0 0-.49.284L.077 8.887a.56.56 0 0 0 0 .567L3.18 14.83l-1.47 2.545a.56.56 0 0 0 0 .566l1.634 2.83a.57.57 0 0 0 .49.283h6.205l1.47 2.545a.57.57 0 0 0 .49.284h3.266a.57.57 0 0 0 .49-.284l3.104-5.375h2.94a.57.57 0 0 0 .49-.283l1.634-2.828a.55.55 0 0 0-.004-.568M8.733.686l1.634 2.828-1.634 2.828H21.8L20.164 9.17H7.425L5.63 6.06Zm1.306 19.801-6.205-.002 1.634-2.83h3.265L2.201 6.344h3.267q3.182 5.517 6.367 11.032zm10.124-5.66L18.53 12l-6.532 11.315-1.634-2.83c2.129-3.673 4.25-7.351 6.373-11.028h3.592l3.102 5.374z',
-  moonshot:
-    'M21.765.351C22.998.351 24 1.353 24 2.586S22.998 4.82 21.765 4.82h-1.974c-.15 0-.26-.12-.26-.26V2.586A2.237 2.237 0 0 1 21.765.35M9.41 13.388l8.447-8.377c.16-.16.07-.471-.14-.471h-4.55s-.1.02-.14.06l-9.099 9.029c-.14.14-.35.02-.35-.21V4.81c0-.15-.1-.27-.221-.27H.22c-.12 0-.22.12-.22.27v18.57c0 .15.1.27.22.27h3.137c.12 0 .22-.12.22-.27v-3.79c0-.08.03-.16.08-.21l2.826-2.796c.07-.07.16-.08.241-.03l7.546 5.551a8.9 8.9 0 0 0 4.018 1.493c.12.01.23-.11.23-.27V19.76c0-.14-.08-.25-.19-.26a5.8 5.8 0 0 1-2.355-.942l-6.533-4.73c-.14-.09-.15-.32-.03-.441',
-  minimax:
-    'M11.43 3.92a.86.86 0 1 0-1.718 0v14.236a1.999 1.999 0 0 1-3.997 0V9.022a.86.86 0 1 0-1.718 0v3.87a1.999 1.999 0 0 1-3.997 0V11.49a.57.57 0 0 1 1.139 0v1.404a.86.86 0 0 0 1.719 0V9.022a1.999 1.999 0 0 1 3.997 0v9.134a.86.86 0 0 0 1.719 0V3.92a1.998 1.998 0 1 1 3.996 0v11.788a.57.57 0 1 1-1.139 0zm10.572 3.105a2 2 0 0 0-1.999 1.997v7.63a.86.86 0 0 1-1.718 0V3.923a1.999 1.999 0 0 0-3.997 0v16.16a.86.86 0 0 1-1.719 0V18.08a.57.57 0 1 0-1.138 0v2a1.998 1.998 0 0 0 3.996 0V3.92a.86.86 0 0 1 1.719 0v12.73a1.999 1.999 0 0 0 3.996 0V9.023a.86.86 0 1 1 1.72 0v6.686a.57.57 0 0 0 1.138 0V9.022a2 2 0 0 0-1.998-1.997',
-  // 豆包走火山方舟，用字节跳动品牌标
-  doubao:
-    'M19.8772 1.4685L24 2.5326v18.9426l-4.1228 1.0563V1.4685zm-13.3481 9.428l4.115 1.0641v8.9786l-4.115 1.0642v-11.107zM0 2.572l4.115 1.0642v16.7354L0 21.428V2.572zm17.4553 5.6205v11.107l-4.1228-1.0642V9.2568l4.1228-1.0642z',
+const COLOR_ICONS: Partial<Record<ProviderId, string>> = {
+  deepseek: deepseekColor,
+  qwen: qwenColor,
+  minimax: minimaxColor,
+  doubao: bytedanceColor,
 };
 
-/** 没有官方收录图标的厂商，用文字缩写代替，保证视觉一致且不误用他人商标 */
+/** 取出 SVG 里的内容（去掉外层 <svg> 标签），再包成受 currentColor 控制的内联图标 */
+function svgInner(raw: string): string {
+  const match = /<svg[^>]*>([\s\S]*?)<\/svg>/i.exec(raw);
+  return match?.[1]?.trim() ?? '';
+}
+
+const MONO_ICONS: Partial<Record<ProviderId, string>> = {
+  openai: svgInner(openaiSvg),
+  zhipu: svgInner(zaiSvg),
+  moonshot: svgInner(kimiColorRaw),
+};
+
+/** 少数固定品牌色的单色 logo：不跟随文字颜色 */
+const FIXED_COLOR: Partial<Record<ProviderId, string>> = {
+  moonshot: '#1783FF',
+};
+
+/** 没有图标的兜底：用文字缩写，和图标一样占一个方块 */
 const FALLBACK_LABELS: Partial<Record<ProviderId, string>> = {
-  zhipu: 'GLM',
-  openai: 'AI',
   custom: '···',
 };
 
 export function ProviderIcon({
   provider,
   size = 16,
+  color,
   className,
   ...rest
-}: { provider: ProviderId; size?: number } & SVGProps<SVGSVGElement>) {
-  const path = BRAND_PATHS[provider];
+}: { provider: ProviderId; size?: number; /** 兜底文字标记的底色 */ color?: string } & Omit<
+  SVGProps<SVGSVGElement>,
+  'width' | 'height'
+>) {
+  const colorSrc = COLOR_ICONS[provider];
+  if (colorSrc) {
+    return (
+      <img
+        src={colorSrc}
+        width={size}
+        height={size}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className={className}
+        style={{ width: size, height: size, flex: 'none', display: 'block' }}
+      />
+    );
+  }
 
-  if (path) {
+  const mono = MONO_ICONS[provider];
+  if (mono) {
     return (
       <svg
         viewBox="0 0 24 24"
@@ -46,10 +81,10 @@ export function ProviderIcon({
         aria-hidden="true"
         focusable="false"
         className={className}
+        style={{ flex: 'none', display: 'block', color: FIXED_COLOR[provider] ?? 'currentColor' }}
+        dangerouslySetInnerHTML={{ __html: mono }}
         {...rest}
-      >
-        <path d={path} />
-      </svg>
+      />
     );
   }
 
@@ -66,9 +101,13 @@ export function ProviderIcon({
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
+          borderRadius: Math.round(size * 0.22),
+          background: color ?? '#6B7280',
+          color: '#fff',
           fontWeight: 700,
           letterSpacing: '-0.02em',
           lineHeight: 1,
+          flex: 'none',
         }}
       >
         {label}

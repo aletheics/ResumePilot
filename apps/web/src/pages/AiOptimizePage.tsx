@@ -762,11 +762,8 @@ export function AiOptimizePage() {
                       }`}
                     >
                       <span className="flex items-center gap-1.5">
-                        <span
-                          className="flex size-5 shrink-0 items-center justify-center rounded-md text-white"
-                          style={{ backgroundColor: preset.color }}
-                        >
-                          <ProviderIcon provider={preset.id} size={12} />
+                        <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-secondary">
+                          <ProviderIcon provider={preset.id} size={14} color={preset.color} />
                         </span>
                         <span className="min-w-0 truncate text-xs font-semibold">{preset.name}</span>
                       </span>
