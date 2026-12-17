@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -6,6 +6,43 @@ const currentDir = path.dirname(fileURLToPath(import.meta.url));
 
 /** src/ 或 dist/ 的上级目录 = apps/server */
 const serverRoot = path.resolve(currentDir, '..');
+
+/**
+ * 读取 apps/server/.env（本地开发用）。只填充还没有值的变量，
+ * 部署平台注入的环境变量优先，不会被文件覆盖。
+ * 值支持 NAME=value、引号和行尾注释；写错的行直接忽略，不影响启动。
+ */
+function loadEnvFile(file: string) {
+  if (!existsSync(file)) return;
+  let content: string;
+  try {
+    content = readFileSync(file, 'utf8');
+  } catch {
+    return;
+  }
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eq = line.indexOf('=');
+    if (eq <= 0) continue;
+    const name = line.slice(0, eq).trim();
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) continue;
+    if (process.env[name] !== undefined) continue;
+    let value = line.slice(eq + 1).trim();
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    } else {
+      value = value.replace(/\s+#.*$/, '');
+    }
+    process.env[name] = value;
+  }
+}
+
+// 必须在下面这些常量求值之前执行
+loadEnvFile(path.join(serverRoot, '.env'));
 
 export const PORT = Number(process.env.PORT ?? 4000);
 export const DB_FILE = process.env.DB_FILE
