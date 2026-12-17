@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { isAllowedOrigin, PORT, PUBLIC_DIR } from './config.js';
 import { DB_FILE, DB_FILE_IS_EPHEMERAL } from './config.js';
@@ -17,17 +16,54 @@ import shareRouter, { sharePreviewMeta } from './routes/share.js';
 
 const app = express();
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin || isAllowedOrigin(origin)) {
-        callback(null, true);
-        return;
-      }
-      callback(new Error(`不允许的来源：${origin}`));
-    },
-  }),
-);
+/**
+ * 只给 /api 加 CORS。判断顺序：
+ * 1. 没有 Origin（同源 GET、curl、服务端调用）→ 放行；
+ * 2. Origin 的主机与本次请求的 Host 相同（前端与后端同源托管）→ 放行；
+ * 3. 在 CORS_ORIGIN 白名单里 → 放行；
+ * 4. 其它跨域来源 → 不加 CORS 头，交给浏览器拦截。
+ * 这样部署域名没写进 CORS_ORIGIN 时，最多是跨域调用被拦，而不会让同源页面白屏。
+ */
+app.use('/api', (req, res, next) => {
+  const origin = req.headers.origin;
+  if (!origin) {
+    next();
+    return;
+  }
+
+  const requestHost = (req.headers['x-forwarded-host'] ?? req.headers.host ?? '')
+    .toString()
+    .split(',')[0]
+    ?.trim();
+  let sameOrigin = false;
+  try {
+    sameOrigin = Boolean(requestHost) && new URL(origin).host === requestHost;
+  } catch {
+    sameOrigin = false;
+  }
+
+  if (sameOrigin || isAllowedOrigin(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    if (req.method === 'OPTIONS') {
+      const requested = req.headers['access-control-request-headers'];
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+      res.setHeader(
+        'Access-Control-Allow-Headers',
+        typeof requested === 'string' && requested ? requested : 'Content-Type, Authorization',
+      );
+      res.setHeader('Access-Control-Max-Age', '600');
+      res.status(204).end();
+      return;
+    }
+  } else if (req.method === 'OPTIONS') {
+    res.status(204).end();
+    return;
+  }
+
+  next();
+});
 app.use(express.json({ limit: '15mb' }));
 
 app.get('/api/health', (_req, res) => {

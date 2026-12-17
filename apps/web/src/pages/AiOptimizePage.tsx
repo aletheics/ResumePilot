@@ -35,92 +35,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { api, ApiError } from '../lib/api';
 import { useTheme } from '../lib/theme';
 import { applySuggestion } from '../lib/resume';
+import { PROVIDERS, detectProviderId, providerName, type ProviderPreset } from '../lib/providers';
+import { ProviderIcon } from '../components/ProviderIcon';
 import type { AiSettingsView, AiSuggestion, AnalyzeResult, ResumeData } from '../types/resume';
 import { SECTION_LABELS } from '../types/resume';
 
 const FIELD_LABEL_CLASS = 'text-xs font-medium text-muted-foreground';
-
-type ProviderPreset = {
-  id: string;
-  name: string;
-  baseUrl: string;
-  hint: string;
-};
-
-/** 常见大模型厂商的 OpenAI 兼容接口预设（不预设模型名，填写 API Key 后从接口获取或手动输入） */
-const PROVIDERS: ProviderPreset[] = [
-  {
-    id: 'deepseek',
-    name: 'DeepSeek',
-    baseUrl: 'https://api.deepseek.com/v1',
-    hint: '性价比高，中文稳定',
-  },
-  {
-    id: 'qwen',
-    name: '通义千问',
-    baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-    hint: '阿里云百炼，中文理解强',
-  },
-  {
-    id: 'zhipu',
-    name: '智谱 GLM',
-    baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
-    hint: '智谱 AI，价格友好',
-  },
-  {
-    id: 'moonshot',
-    name: 'Kimi 月之暗面',
-    baseUrl: 'https://api.moonshot.cn/v1',
-    hint: '长文本理解，适合长 JD',
-  },
-  {
-    id: 'minimax',
-    name: 'MiniMax',
-    baseUrl: 'https://api.minimaxi.com/v1',
-    hint: 'MiniMax 开放平台',
-  },
-  {
-    id: 'doubao',
-    name: '豆包 / 火山方舟',
-    baseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
-    hint: '火山方舟，可填接入点 ID',
-  },
-  {
-    id: 'openai',
-    name: 'OpenAI',
-    baseUrl: 'https://api.openai.com/v1',
-    hint: 'OpenAI 官方接口',
-  },
-  {
-    id: 'custom',
-    name: '自定义接口',
-    baseUrl: '',
-    hint: '任意 OpenAI 兼容接口',
-  },
-];
-
-function detectProviderId(baseUrl: string): string {
-  const value = baseUrl.toLowerCase();
-  if (!value) return 'custom';
-  const hits: Array<[string, string]> = [
-    ['deepseek', 'deepseek'],
-    ['dashscope', 'qwen'],
-    ['bigmodel', 'zhipu'],
-    ['moonshot', 'moonshot'],
-    ['minimax', 'minimax'],
-    ['volces', 'doubao'],
-    ['openai.com', 'openai'],
-  ];
-  for (const [keyword, id] of hits) {
-    if (value.includes(keyword)) return id;
-  }
-  return 'custom';
-}
-
-function providerName(baseUrl: string): string {
-  const id = detectProviderId(baseUrl);
-  return PROVIDERS.find((item) => item.id === id)?.name ?? '自定义模型';
-}
 
 const PRIORITY_LABEL: Record<NonNullable<AiSuggestion['priority']>, string> = {
   high: '高优先级',
@@ -841,8 +761,16 @@ export function AiOptimizePage() {
                           : 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-secondary/60'
                       }`}
                     >
-                      <span className="block truncate text-xs font-semibold">{preset.name}</span>
-                      <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">
+                      <span className="flex items-center gap-1.5">
+                        <span
+                          className="flex size-5 shrink-0 items-center justify-center rounded-md text-white"
+                          style={{ backgroundColor: preset.color }}
+                        >
+                          <ProviderIcon provider={preset.id} size={12} />
+                        </span>
+                        <span className="min-w-0 truncate text-xs font-semibold">{preset.name}</span>
+                      </span>
+                      <span className="mt-1 block truncate text-[10px] text-muted-foreground">
                         {preset.hint}
                       </span>
                     </button>

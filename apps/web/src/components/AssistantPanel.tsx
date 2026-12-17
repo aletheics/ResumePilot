@@ -12,16 +12,16 @@ import {
   Bot,
   Check,
   ChevronDown,
-  Cpu,
   FileText,
   ListChecks,
   Loader2,
   MessageCircle,
+  Paperclip,
+  Plus,
   Send,
   SlidersHorizontal,
   Sparkles,
   Undo2,
-  Upload,
   UserRound,
   Wand2,
   X,
@@ -30,7 +30,9 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { ProviderIcon } from '@/components/ProviderIcon';
 import { api, ApiError } from '../lib/api';
+import { providerFromModel } from '../lib/providers';
 import { applySuggestion, deleteResumeContentByInstruction } from '../lib/resume';
 import {
   SECTION_LABELS,
@@ -198,7 +200,7 @@ export function AssistantPanel({
   const [settings, setSettings] = useState<AiSettingsView | null>(null);
   const [modelChoices, setModelChoices] = useState<string[]>([]);
   const [savingModel, setSavingModel] = useState(false);
-  const [openMenu, setOpenMenu] = useState<'mode' | 'model' | null>(null);
+  const [openMenu, setOpenMenu] = useState<'mode' | 'model' | 'attach' | null>(null);
 
   const dataRef = useRef(data);
   const listRef = useRef<HTMLDivElement>(null);
@@ -285,6 +287,12 @@ export function AssistantPanel({
     : settings?.shared.enabled
       ? `${settings.shared.model}（平台）`
       : '未配置模型';
+
+  /** 当前生效模型的厂商：先看模型名，再退回 Base URL，用于显示品牌图标 */
+  const activeProvider = providerFromModel(
+    settings?.model || (settings?.shared.enabled ? settings.shared.model : '') || '',
+    settings?.baseUrl || '',
+  );
 
   function updateTurn(id: string, patch: Partial<ChatTurn>) {
     setTurns((prev) => prev.map((turn) => (turn.id === id ? { ...turn, ...patch } : turn)));
@@ -860,6 +868,66 @@ export function AssistantPanel({
 
         <div className="flex items-center justify-between gap-2 px-2 pb-2">
           <div ref={menuRootRef} className="flex min-w-0 items-center gap-0.5">
+            {/* 附件菜单（参考 Claude / TRAE 的输入框：左侧 + 号弹出上传入口） */}
+            <div className="relative">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={openMenu === 'attach'}
+                aria-label="添加附件"
+                title="添加附件"
+                onClick={() => setOpenMenu((prev) => (prev === 'attach' ? null : 'attach'))}
+                className={cn(
+                  'flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground',
+                  openMenu === 'attach' && 'bg-secondary text-foreground',
+                )}
+              >
+                <Plus className="size-4" />
+              </button>
+              {openMenu === 'attach' ? (
+                <div
+                  role="menu"
+                  className="absolute bottom-full left-0 z-40 mb-1.5 w-56 rounded-xl border border-border bg-card p-1 shadow-panel"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={templateParsing}
+                    onClick={() => {
+                      setOpenMenu(null);
+                      templateFileRef.current?.click();
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[12px] text-foreground transition-colors hover:bg-secondary disabled:opacity-60"
+                  >
+                    {templateParsing ? (
+                      <Loader2 className="size-3.5 shrink-0 animate-spin" />
+                    ) : (
+                      <Paperclip className="size-3.5 shrink-0" />
+                    )}
+                    <span className="flex-1">上传附件</span>
+                    <span className="shrink-0 text-[10px] text-muted-foreground">图片 / PDF / Word</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setOpenMenu(null);
+                      setShowTemplate((prev) => !prev);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[12px] text-foreground transition-colors hover:bg-secondary"
+                  >
+                    <FileText className="size-3.5 shrink-0" />
+                    <span className="flex-1">粘贴参考格式</span>
+                    {showTemplate ? <Check className="size-3.5 shrink-0 text-primary" /> : null}
+                  </button>
+                  <div className="my-1 h-px bg-border" />
+                  <p className="px-2 py-1 text-[10px] leading-relaxed text-muted-foreground">
+                    附件会作为这次改写要求的参考，不写入简历。
+                  </p>
+                </div>
+              ) : null}
+            </div>
+
             {/* 模式选择 */}
             <div className="relative">
               <button
@@ -910,32 +978,66 @@ export function AssistantPanel({
               ) : null}
             </div>
 
-            {/* 模型选择 */}
+            {/* 已附带的文件 / 模板入口用小标识提示，不占宽度 */}
+            <button
+              type="button"
+              onClick={() => setShowTemplate((prev) => !prev)}
+              aria-label="参考模板"
+              title="参考模板 / 格式要求"
+              className={cn(
+                'flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-primary',
+                showTemplate && 'bg-brand-soft text-primary',
+              )}
+            >
+              <FileText className="size-3.5" />
+            </button>
+            <input
+              ref={templateFileRef}
+              type="file"
+              accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,.pdf,.docx,.doc,.txt,.md,.markdown,.json,.csv,.html,.htm"
+              className="hidden"
+              onChange={(event) => void handleTemplateFile(event)}
+            />
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1">
+            {/* 模型选择：图标 + 厂商 / 模型名，点开是模型列表 */}
             <div className="relative min-w-0">
               <button
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded={openMenu === 'model'}
+                aria-label={`当前模型：${modelLabel}`}
+                title={`当前模型：${modelLabel}`}
                 onClick={() => {
                   if (openMenu !== 'model') void refreshModelInfo();
                   setOpenMenu((prev) => (prev === 'model' ? null : 'model'));
                 }}
-                className="inline-flex h-7 max-w-[150px] items-center gap-1 rounded-lg px-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                className="inline-flex h-7 max-w-[168px] items-center gap-1.5 rounded-lg px-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
-                <Cpu className="size-3.5 shrink-0" />
+                <span
+                  className="flex size-4 shrink-0 items-center justify-center rounded-[5px] text-white"
+                  style={{ backgroundColor: activeProvider.color }}
+                >
+                  <ProviderIcon provider={activeProvider.id} size={11} />
+                </span>
                 <span className="truncate">{modelLabel}</span>
                 <ChevronDown className="size-3 shrink-0 opacity-60" />
               </button>
               {openMenu === 'model' ? (
                 <div
                   role="menu"
-                  className="absolute bottom-full left-0 z-40 mb-1.5 w-56 rounded-xl border border-border bg-card p-1 shadow-panel"
+                  className="absolute right-0 bottom-full left-auto z-40 mb-1.5 w-60 rounded-xl border border-border bg-card p-1 shadow-panel"
                 >
                   {modelChoices.length > 0 ? (
                     modelChoices.map((name) => {
                       const isShared =
                         settings?.shared.enabled && name === settings.shared.model && !settings.hasApiKey;
                       const active = isShared || (!isShared && settings?.model === name);
+                      const provider = providerFromModel(
+                        name,
+                        isShared ? '' : (settings?.baseUrl ?? ''),
+                      );
                       return (
                         <button
                           key={name}
@@ -958,6 +1060,12 @@ export function AssistantPanel({
                               : 'text-foreground hover:bg-secondary',
                           )}
                         >
+                          <span
+                            className="flex size-5 shrink-0 items-center justify-center rounded-md text-white"
+                            style={{ backgroundColor: provider.color }}
+                          >
+                            <ProviderIcon provider={provider.id} size={12} />
+                          </span>
                           <span className="min-w-0 flex-1 truncate">{name}</span>
                           {isShared ? (
                             <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] text-primary">
@@ -988,55 +1096,20 @@ export function AssistantPanel({
               ) : null}
             </div>
 
-            {/* 参考模板 */}
             <button
-              type="button"
-              onClick={() => setShowTemplate((prev) => !prev)}
-              aria-label="参考模板"
-              title="参考模板 / 格式要求"
-              className={cn(
-                'flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-primary',
-                showTemplate && 'bg-brand-soft text-primary',
-              )}
+              type="submit"
+              disabled={busy || !instruction.trim()}
+              aria-label={loading || answersLoading ? 'AI 正在处理' : '发送'}
+              title="发送（Enter）"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-cta text-white shadow-cta transition-[filter] hover:brightness-[1.04] disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none"
             >
-              <FileText className="size-3.5" />
-            </button>
-            <input
-              ref={templateFileRef}
-              type="file"
-              accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,.pdf,.docx,.doc,.txt,.md,.markdown,.json,.csv,.html,.htm"
-              className="hidden"
-              onChange={(event) => void handleTemplateFile(event)}
-            />
-            <button
-              type="button"
-              disabled={templateParsing}
-              onClick={() => templateFileRef.current?.click()}
-              aria-label="上传模板文件"
-              title="上传模板文件"
-              className="flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-primary disabled:opacity-60"
-            >
-              {templateParsing ? (
-                <Loader2 className="size-3.5 animate-spin" />
+              {loading || answersLoading ? (
+                <Loader2 className="size-4 animate-spin" />
               ) : (
-                <Upload className="size-3.5" />
+                <ArrowUp className="size-4" />
               )}
             </button>
           </div>
-
-          <button
-            type="submit"
-            disabled={busy || !instruction.trim()}
-            aria-label={loading || answersLoading ? 'AI 正在处理' : '发送'}
-            title="发送（Enter）"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-cta text-white shadow-cta transition-[filter] hover:brightness-[1.04] disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none"
-          >
-            {loading || answersLoading ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <ArrowUp className="size-4" />
-            )}
-          </button>
         </div>
 
         {templateFileName ? (
