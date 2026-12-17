@@ -229,8 +229,17 @@ export function AssistantPanel({
       const res = await api.getAiSettings();
       setSettings(res.settings);
       const cached = readCachedModels(res.settings.baseUrl);
+      // 只有在用户没有自己的 Key 时才把共享模型列进可选列表，避免点了没反应
+      const sharedModel =
+        !res.settings.hasApiKey && res.settings.shared.enabled ? res.settings.shared.model : '';
       setModelChoices(
-        Array.from(new Set([...(res.settings.model ? [res.settings.model] : []), ...cached])),
+        Array.from(
+          new Set([
+            ...(res.settings.model ? [res.settings.model] : []),
+            ...(sharedModel ? [sharedModel] : []),
+            ...cached,
+          ]),
+        ),
       );
     } catch {
       /* 读取模型配置失败时保持未配置状态 */
@@ -266,6 +275,16 @@ export function AssistantPanel({
 
   const currentMode = MODES.find((item) => item.id === mode) ?? MODES[0];
   const busy = loading || answersLoading || templateParsing;
+
+  /**
+   * 模型按钮的文案：优先显示用户自己配置的模型；
+   * 没配 Key 时显示平台共享模型，并标出剩余次数，避免被误认为「未配置」。
+   */
+  const modelLabel = settings?.model
+    ? settings.model
+    : settings?.shared.enabled
+      ? `${settings.shared.model}（平台）`
+      : '未配置模型';
 
   function updateTurn(id: string, patch: Partial<ChatTurn>) {
     setTurns((prev) => prev.map((turn) => (turn.id === id ? { ...turn, ...patch } : turn)));
@@ -904,17 +923,19 @@ export function AssistantPanel({
                 className="inline-flex h-7 max-w-[150px] items-center gap-1 rounded-lg px-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
                 <Cpu className="size-3.5 shrink-0" />
-                <span className="truncate">{settings?.model || '未配置模型'}</span>
+                <span className="truncate">{modelLabel}</span>
                 <ChevronDown className="size-3 shrink-0 opacity-60" />
               </button>
               {openMenu === 'model' ? (
                 <div
                   role="menu"
-                  className="absolute bottom-full left-0 z-40 mb-1.5 w-52 rounded-xl border border-border bg-card p-1 shadow-panel"
+                  className="absolute bottom-full left-0 z-40 mb-1.5 w-56 rounded-xl border border-border bg-card p-1 shadow-panel"
                 >
                   {modelChoices.length > 0 ? (
                     modelChoices.map((name) => {
-                      const active = settings?.model === name;
+                      const isShared =
+                        settings?.shared.enabled && name === settings.shared.model && !settings.hasApiKey;
+                      const active = isShared || (!isShared && settings?.model === name);
                       return (
                         <button
                           key={name}
@@ -922,7 +943,14 @@ export function AssistantPanel({
                           role="menuitemradio"
                           aria-checked={active}
                           disabled={savingModel}
-                          onClick={() => void changeModel(name)}
+                          onClick={() => {
+                            if (isShared) {
+                              // 平台共享模型不需要写入用户配置，直接用即可
+                              setOpenMenu(null);
+                              return;
+                            }
+                            void changeModel(name);
+                          }}
                           className={cn(
                             'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] transition-colors disabled:opacity-60',
                             active
@@ -931,6 +959,11 @@ export function AssistantPanel({
                           )}
                         >
                           <span className="min-w-0 flex-1 truncate">{name}</span>
+                          {isShared ? (
+                            <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] text-primary">
+                              平台
+                            </span>
+                          ) : null}
                           {active ? <Check className="size-3.5 shrink-0" /> : null}
                         </button>
                       );

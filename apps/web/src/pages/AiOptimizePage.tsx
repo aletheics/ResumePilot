@@ -594,7 +594,7 @@ export function AiOptimizePage() {
                 className="shrink-0 rounded-full"
                 onClick={openSettings}
               >
-                {settings?.hasApiKey ? '切换模型' : '配置模型'}
+                {settings?.hasApiKey ? '切换模型' : settings?.shared.enabled ? '更换模型' : '配置模型'}
               </Button>
             </CardContent>
           </Card>

@@ -298,7 +298,11 @@ export function NotificationMenu() {
       }
     }
 
-    if (settingsResult.status === 'fulfilled' && !settingsResult.value.settings.hasApiKey) {
+    if (
+      settingsResult.status === 'fulfilled' &&
+      !settingsResult.value.settings.hasApiKey &&
+      !settingsResult.value.settings.shared.enabled
+    ) {
       next.push({
         id: 'ai-setup',
         title: 'AI 接口尚未配置',
