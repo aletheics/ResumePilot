@@ -1047,7 +1047,6 @@ export function EditorPage() {
             <AssistantPanel
               data={data}
               targetJob={targetJob}
-              resumeId={resumeId}
               onApply={handleAssistantApply}
             />
           ) : null}

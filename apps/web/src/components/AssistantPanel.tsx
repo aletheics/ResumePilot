@@ -6,7 +6,6 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   ArrowUp,
   Bot,
@@ -30,6 +29,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { AiSettingsDialog } from '@/components/AiSettingsDialog';
 import { ProviderIcon } from '@/components/ProviderIcon';
 import { api, ApiError } from '../lib/api';
 import { providerFromModel } from '../lib/providers';
@@ -167,15 +167,12 @@ function readCachedModels(baseUrl: string): string[] {
 export function AssistantPanel({
   data,
   targetJob,
-  resumeId,
   onApply,
 }: {
   data: ResumeData;
   targetJob: string;
-  resumeId?: string;
   onApply: (next: ResumeData) => void;
 }) {
-  const navigate = useNavigate();
   const [mode, setMode] = useState<AssistantMode>('auto');
   const [instruction, setInstruction] = useState('');
   const [templateText, setTemplateText] = useState('');
@@ -198,6 +195,7 @@ export function AssistantPanel({
   });
 
   const [settings, setSettings] = useState<AiSettingsView | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [modelChoices, setModelChoices] = useState<string[]>([]);
   const [savingModel, setSavingModel] = useState(false);
   const [openMenu, setOpenMenu] = useState<'mode' | 'model' | 'attach' | null>(null);
@@ -866,8 +864,8 @@ export function AssistantPanel({
           aria-label="告诉 AI 你想怎么改简历"
         />
 
-        <div className="flex items-center justify-between gap-2 px-2 pb-2">
-          <div ref={menuRootRef} className="flex min-w-0 items-center gap-0.5">
+        <div ref={menuRootRef} className="flex items-center justify-between gap-2 px-2 pb-2">
+          <div className="flex min-w-0 items-center gap-0.5">
             {/* 附件菜单（参考 Claude / TRAE 的输入框：左侧 + 号弹出上传入口） */}
             <div className="relative">
               <button
@@ -1079,7 +1077,8 @@ export function AssistantPanel({
                     role="menuitem"
                     onClick={() => {
                       setOpenMenu(null);
-                      navigate(resumeId ? `/resumes/${resumeId}/ai` : '/ai');
+                      // 直接在当前页弹出配置，不再跳到 /ai 页面
+                      setSettingsOpen(true);
                     }}
                     className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] text-foreground transition-colors hover:bg-secondary"
                   >
@@ -1142,6 +1141,17 @@ export function AssistantPanel({
           </div>
         ) : null}
       </form>
+
+      {/* 模型配置弹窗：保存后立即刷新助手里的模型状态，不需要离开编辑器 */}
+      <AiSettingsDialog
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        settings={settings}
+        onSaved={(next) => {
+          setSettings(next);
+          void refreshModelInfo();
+        }}
+      />
     </div>
   );
 }
