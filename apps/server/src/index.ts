@@ -4,7 +4,7 @@ import path from 'node:path';
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { isAllowedOrigin, PORT, PUBLIC_DIR } from './config.js';
-import { DB_FILE } from './config.js';
+import { DB_FILE, DB_FILE_IS_EPHEMERAL } from './config.js';
 import { sharedAiStatus } from './lib/shared-ai.js';
 import aiRouter from './routes/ai.js';
 import applicationsRouter from './routes/applications.js';
@@ -35,6 +35,8 @@ app.get('/api/health', (_req, res) => {
     ok: true,
     service: 'resumepilot-server',
     dataFile: DB_FILE,
+    // true 表示数据落在临时目录，重启可能丢数据
+    dataFileEphemeral: DB_FILE_IS_EPHEMERAL,
     // 部署后用来确认平台共享模型是否生效，只暴露开关和模型名，不含 Key
     sharedAi: sharedAiStatus(),
   });
@@ -122,6 +124,17 @@ app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
 app.listen(PORT, () => {
   console.log(`ResumePilot API 已启动: http://localhost:${PORT}`);
   console.log(`数据文件: ${DB_FILE}`);
+  if (DB_FILE_IS_EPHEMERAL) {
+    console.warn(
+      '[警告] 数据文件位于临时目录，容器重启或重新部署后可能被清空。正式环境请用 DB_FILE 指向持久化目录。',
+    );
+  }
+  const shared = sharedAiStatus();
+  console.log(
+    shared.enabled
+      ? `平台共享模型已启用: ${shared.model}（每账号每天 ${shared.dailyLimit} 次）`
+      : '平台共享模型未启用：未配置 SHARED_AI_BASE_URL / SHARED_AI_API_KEY / SHARED_AI_MODEL',
+  );
 });
 
 export default app;

@@ -11,6 +11,12 @@ export const PORT = Number(process.env.PORT ?? 4000);
 export const DB_FILE = process.env.DB_FILE
   ? path.resolve(serverRoot, process.env.DB_FILE)
   : path.join(serverRoot, 'data', 'db.json');
+/**
+ * 数据文件放在临时目录（/tmp、TEMP）时，容器重启或重新部署可能被清空。
+ * 这里只给出提醒，不阻塞启动：演示环境接受，正式部署请用 DB_FILE 指到挂载卷。
+ */
+export const DB_FILE_IS_EPHEMERAL =
+  /^(?:\/tmp|\/var\/tmp|[a-z]:\\users\\[^\\]+\\appdata\\local\\temp)(?:\\|\/)/i.test(DB_FILE);
 export const JWT_SECRET = process.env.JWT_SECRET ?? 'resumepilot-dev-secret-change-in-production';
 /** 前端固定端口，与 apps/web/vite.config.ts 的 server.port 保持一致 */
 export const FRONTEND_PORT = 5173;

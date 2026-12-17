@@ -48,11 +48,32 @@ pnpm dev
 PORT=4000
 CORS_ORIGIN=http://localhost:5173
 JWT_SECRET=resumepilot-dev-secret
+# 可选：平台共享 AI，用户没填自己的 Key 时使用
+SHARED_AI_BASE_URL=https://api.deepseek.com/v1
+SHARED_AI_API_KEY=sk-xxxxxxxx
+SHARED_AI_MODEL=deepseek-chat
+SHARED_AI_DAILY_LIMIT=20
 ```
 
 前端（`apps/web/.env.example`）：默认通过 Vite 代理访问 `/api`，部署时可设置 `VITE_API_BASE_URL`。
 
-AI 接口配置在应用内「AI 设置」中填写 Base URL、模型名与 API Key。
+AI 接口配置在应用内「AI 设置」中填写 Base URL、模型名与 API Key。没有填 Key 时：
+配置了 `SHARED_AI_*` 就调用平台共享模型（每账号每天 `SHARED_AI_DAILY_LIMIT` 次，北京时间 0 点恢复），
+否则回落到本地规则分析。共享 Key 只在服务端使用，不会下发给浏览器。
+
+## 部署
+
+```bash
+pnpm install
+pnpm build
+cp -r apps/web/dist apps/server/dist/web   # 后端同源托管前端产物（PUBLIC_DIR 默认找 dist/web）
+DB_FILE=/data/db.json CORS_ORIGIN=https://你的域名 node apps/server/dist/index.js
+```
+
+- `DB_FILE` 必须指向持久化目录。放在 `/tmp` 或容器临时目录时，`/api/health` 会返回
+  `dataFileEphemeral: true`，并在启动日志里打印警告——重新部署会丢数据。
+- 简历「分享」标签页可开启公开只读链接 `/r/<token>`，关闭后旧链接立即失效。
+- 登录 / 注册按来源限流：每 10 分钟 30 次。
 
 ## 开发约定
 

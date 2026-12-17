@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { Toaster } from '@/components/ui/sonner';
 import { ThemeProvider } from '@/lib/theme';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { AuthProvider } from './auth/AuthProvider';
 import { RequireAuth } from './auth/RequireAuth';
 import { AiOptimizePage } from './pages/AiOptimizePage';
@@ -38,34 +39,36 @@ function RouteFallback() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ThemeProvider>
-        <AuthProvider>
-        <Suspense fallback={<RouteFallback />}>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<LoginPage />} />
-            {/* 公开简历分享页：不需要登录，任何拿到链接的人都能只读查看 */}
-            <Route path="/r/:token" element={<SharedResumePage />} />
-            <Route element={<RequireAuth />}>
-              <Route path="/" element={<DashboardPage />} />
-              <Route path="/resumes" element={<ResumeListPage />} />
-              <Route path="/resumes/:resumeId/edit" element={<EditorPage />} />
-              <Route path="/resumes/:resumeId/ai" element={<AiOptimizePage />} />
-              <Route path="/letters" element={<LettersPage />} />
-              <Route path="/ai" element={<AiToolsPage />} />
-              <Route path="/applications" element={<ApplicationsPage />} />
-              <Route path="/internships" element={<InternshipsPage />} />
-              <Route path="/career" element={<CareerPage />} />
-              <Route path="/trash" element={<TrashPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
-            </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
-        <Toaster position="top-center" richColors closeButton />
-        </AuthProvider>
-      </ThemeProvider>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <ThemeProvider>
+          <AuthProvider>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<LoginPage />} />
+                {/* 公开简历分享页：不需要登录，任何拿到链接的人都能只读查看 */}
+                <Route path="/r/:token" element={<SharedResumePage />} />
+                <Route element={<RequireAuth />}>
+                  <Route path="/" element={<DashboardPage />} />
+                  <Route path="/resumes" element={<ResumeListPage />} />
+                  <Route path="/resumes/:resumeId/edit" element={<EditorPage />} />
+                  <Route path="/resumes/:resumeId/ai" element={<AiOptimizePage />} />
+                  <Route path="/letters" element={<LettersPage />} />
+                  <Route path="/ai" element={<AiToolsPage />} />
+                  <Route path="/applications" element={<ApplicationsPage />} />
+                  <Route path="/internships" element={<InternshipsPage />} />
+                  <Route path="/career" element={<CareerPage />} />
+                  <Route path="/trash" element={<TrashPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+                </Route>
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+            <Toaster position="top-center" richColors closeButton />
+          </AuthProvider>
+        </ThemeProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
